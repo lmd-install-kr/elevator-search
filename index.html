@@ -16,7 +16,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-app
 .in{max-width:640px;margin:auto;padding-inline:16px}
 button,input{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
-button:active{opacity:.6}
+button{transition:transform .15s,opacity .15s}button:active{opacity:.7;transform:scale(.97)}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 h1{font-size:30px;line-height:1.2;letter-spacing:-.02em;margin:0;font-weight:700}
 h2{font-size:22px;line-height:1.3;letter-spacing:-.01em;margin:0;font-weight:700}
@@ -41,9 +41,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #q::placeholder{color:var(--soft);opacity:1}#q::-webkit-search-cancel-button{display:none}
 #clear{position:absolute;right:0;top:1px;width:44px;height:48px}
 #clear span{display:grid;place-items:center;width:22px;height:22px;margin:auto;border-radius:50%;background:var(--soft);color:var(--card);font-size:15px;line-height:1}
+/* 핵심 버튼. 화면마다 하나만 진하게 채운다. 결과를 보는 동안(.calm) 검색은 옅은 색으로 물러난다. */
 #search{flex:none;height:50px;border-radius:14px;background:var(--key);color:var(--onkey);font-weight:700;padding:0 16px}
-#paste{display:none;height:52px;border-radius:14px;background:var(--card);border:1px solid var(--key);color:var(--hot);font-weight:600;width:100%}
-.home #back{display:none}.home .tools{flex-wrap:wrap}.home #bar{padding-top:14px;background:none}.home #bar .glass{border-radius:28px;padding:13px}.home .field{flex-basis:100%}.home #q{height:54px}.home #clear{top:3px}.home #search{width:100%;height:56px;font-size:19px}.home #paste{display:block}
+.calm #search{background:var(--tint);color:var(--hot)}.calm .tools:has(#q:focus) #search{background:var(--key);color:var(--onkey)}
+#paste{display:none;height:54px;border-radius:16px;background:var(--card);color:var(--hot);font-weight:600;width:100%}
+.home #back{display:none}.home .tools{flex-wrap:wrap}.home #bar{padding-top:14px;background:none}.home #bar .glass{border-radius:28px;padding:13px}.home .field{flex-basis:100%}.home #q{height:54px;border-radius:16px}.home #clear{top:3px}.home #search{width:100%;height:64px;font-size:21px;border-radius:16px}.home #paste{display:block}
 main{padding-block:18px 40px}
 #hint{color:var(--hot);background:var(--card);border-radius:12px;margin-top:7px;padding:8px 12px;font-size:15px}
 .head{display:flex;justify-content:space-between;align-items:center;margin:14px 0 4px;min-height:48px}.head h2{font-size:19px}
@@ -56,19 +58,21 @@ main{padding-block:18px 40px}
 .live{display:flex;align-items:center;gap:10px;min-height:50px;border-radius:14px;padding:4px 14px;margin-bottom:12px;background:var(--card);font-size:15px;line-height:1.35}
 .live span{flex:1}.live button{min-height:44px;color:var(--hot);font-weight:700;padding:0 2px;flex:none}
 .live.ok{color:var(--good)}.live.bad{background:var(--tint)}
-.spin{flex:none;width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--key);animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
-.seek{background:var(--card);border-radius:18px;padding:34px 20px 24px;text-align:center;margin-top:8px}.seek .spin{width:52px;height:52px;border-width:5px;margin:0 auto 18px}.seek p{margin-top:8px}.seek .big{margin-right:0}
-#pop{position:fixed;z-index:3;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:520px;margin:auto;padding:13px;border-radius:32px}
-.plate{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:#1c1c1e;color:#fff}
+/* 꼬리가 옅어지는 고리 */
+.spin{--w:4px;display:block;position:relative;flex:none;width:48px;height:48px;color:var(--hot);animation:spin 1s linear infinite}.spin::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(transparent 6%,currentColor);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - var(--w) - .5px),#000 calc(100% - var(--w)));mask:radial-gradient(closest-side,transparent calc(100% - var(--w) - .5px),#000 calc(100% - var(--w)))}.spin::after{content:"";position:absolute;top:0;left:calc(50% - var(--w)/2);width:var(--w);height:var(--w);border-radius:50%;background:currentColor}@keyframes spin{to{transform:rotate(1turn)}}
+.seek{background:var(--card);border-radius:18px;padding:34px 20px 24px;text-align:center;margin-top:8px}.seek .spin{--w:7px;width:84px;height:84px;margin:0 auto 18px}.seek p{margin-top:8px}.seek .big{margin-right:0}
+#pop{position:fixed;z-index:3;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:520px;margin:auto;padding:12px;border-radius:32px}
+.plate{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:#1c1c1e;color:#fff}
 .plate>div{flex:1}#pop b{display:block;font-size:20px;line-height:1.3}#poptext{font-size:15px;color:#d4d4da}#pop button{min-width:52px;min-height:48px;color:#ffb3c6;font-weight:700}
-#pop .spin{width:38px;height:38px;border-width:4px;border-color:#ffffff40;border-top-color:#ff8fab}body.busy main{padding-bottom:130px}
+#pop .spin{--w:5px;width:50px;height:50px;color:#ff8fab}body.busy main{padding-bottom:130px}
 .wait .spin{margin:0 auto 12px}.wait{text-align:center;align-content:center}
 @media(prefers-reduced-motion:reduce){.spin{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}}
 .dongs{display:flex;gap:8px;margin:8px 0 12px;align-items:center}
-.dongs input{flex:none;width:92px;height:46px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
+.dongs input{flex:none;width:92px;height:52px;border:1px solid var(--line);border-radius:15px;background:var(--card);padding:0 12px;font-size:16px}
 .dongs input::placeholder{color:var(--soft);opacity:1}
-.strip{display:flex;gap:8px;overflow-x:auto;position:relative;scrollbar-width:none;margin-right:-16px;padding:2px 16px 2px 2px;flex:1}.strip::-webkit-scrollbar{display:none}
-.chip{flex:none;height:46px;border-radius:12px;background:var(--fill);padding:0 14px;font-weight:500;white-space:nowrap}.chip[aria-pressed=true]{background:var(--key);color:var(--onkey);font-weight:600}
+/* 한 판에 붙은 묶음 버튼. 고른 동만 진한 색으로 떠 보인다. */
+.strip{flex:1;border-radius:15px 0 0 15px;overflow-x:auto;position:relative;scrollbar-width:none;margin-right:-16px;padding-right:16px}.strip::-webkit-scrollbar{display:none}.seg{display:flex;width:max-content;padding:3px;border-radius:15px;background:var(--fill)}
+.chip{flex:none;position:relative;height:46px;min-width:56px;border-radius:12px;padding:0 14px;font-weight:500;white-space:nowrap}.chip+.chip::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--steel)}.chip[aria-pressed=true]{background:var(--key);color:var(--onkey);font-weight:700;padding:0 18px;box-shadow:0 2px 6px var(--shade)}.chip[aria-pressed=true]::before,.chip[aria-pressed=true]+.chip::before{display:none}
 .tell{background:var(--tint);border-radius:14px;padding:10px 14px;margin:8px 0 12px;font-size:15px}
 .lift{background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:12px}
 .lift .warn{color:var(--hot);font-weight:600;font-size:15px;margin-top:2px}
@@ -78,7 +82,7 @@ main{padding-block:18px 40px}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;border-top:1px solid var(--line);padding-top:10px;font-size:15px}dt{color:var(--soft)}dd{margin:0}
 .empty{padding:20px 0}.empty p{margin-top:8px}
 .wait{height:210px;border-radius:18px;background:var(--card);display:grid;place-items:center;color:var(--soft)}
-.big{height:50px;border-radius:14px;background:var(--key);color:var(--onkey);font-weight:600;padding:0 22px;margin:14px 8px 0 0}.big.calm{background:var(--fill);color:var(--ink)}
+.big{height:54px;border-radius:16px;background:var(--key);color:var(--onkey);font-weight:700;font-size:18px;padding:0 28px;margin:14px 8px 0 0}.big.calm{background:var(--fill);color:var(--ink)}
 .page{background:var(--card);border-radius:18px;padding:16px;margin-top:12px}.page p{margin-top:8px}
 .page input{width:100%;height:50px;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 14px}
 @media(prefers-reduced-motion:no-preference){main>*{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}main.still>*{animation:none}}
@@ -507,15 +511,15 @@ function remember(g, dong, floor) {
   if (st.v === 'q' && document.activeElement === q) { seen = null; seenTimer = setTimeout(() => { seen = mine; save(); }, 1500); } else save();
 }
 
-// 위에서 내려다본 카 그림. 모두 같은 축척(가로 2,400mm, 더 큰 카만 예외)이라 크기를 눈으로 비교할 수 있다.
+// 위에서 내려다본 승강기 내부 그림. 모두 같은 축척(가로 2,400mm, 더 큰 것만 예외)이라 크기를 눈으로 비교할 수 있다.
 function plan(r) {
   const [dw, , cw, cd] = [r[6], r[7], r[8], r[9]];
   if (!cw || !cd) return '<div class="soft">치수 자료 없음</div>';
   const k = 200 / Math.max(2400, cw * 1.12), w = cw * k, d = cd * k, x = (200 - w) / 2, o = Math.min(dw || 0, cw) * k, top = 5, by = top + d;
-  return `<svg viewBox="0 0 200 ${Math.ceil(d + 38)}" role="img" aria-label="카 폭 ${num(cw)}, 안길이 ${num(cd)}, 문 폭 ${num(dw) ?? '자료 없음'}">
+  return `<svg viewBox="0 0 200 ${Math.ceil(d + 38)}" role="img" aria-label="내부 폭 ${num(cw)}, 깊이 ${num(cd)}, 문 폭 ${num(dw) ?? '자료 없음'}">
 <rect x="${x}" y="${top}" width="${w}" height="${d}" rx="5" fill="var(--floor)" stroke="var(--steel)" stroke-width="5"/>
 ${o ? `<path d="M${100 - o / 2} ${by}h${o}" stroke="var(--card)" stroke-width="8"/><path d="M${100 - o / 2} ${by}h${o}" stroke="var(--hot)" stroke-width="4"/>` : ''}
-<text x="100" y="${top + d / 2 + 6}" text-anchor="middle" font-size="17" fill="var(--soft)">카 바닥</text>
+<text x="100" y="${top + d / 2 + 6}" text-anchor="middle" font-size="17" fill="var(--soft)">내부 바닥</text>
 ${o ? `<text x="100" y="${by + 25}" text-anchor="middle" font-size="19" font-weight="700" fill="var(--hot)">문 ${num(dw)}</text>` : ''}</svg>`;
 }
 function card(rows, floor, manyNames) {
@@ -526,17 +530,17 @@ function card(rows, floor, manyNames) {
   if (r[6] && (r[6] < 500 || r[7] < 1500)) warn.push('문 치수가 너무 작아 입력 오류일 수 있습니다.');
   const places = rows.map(x => String(x[3])), few = places.slice(0, 8).map(esc).join(', ') + (places.length > 8 ? ` 외 ${places.length - 8}대` : '');
   return `<article class="lift"><h3>${esc(r[5])} ${rows.length}대</h3>${warn.map(w => `<p class="warn">${w}</p>`).join('')}
-<div class="size"><div>${plan(r)}</div><div><span class="dim">문 폭 × 높이(mm)<b>${size(r[6], r[7])}</b></span><span class="dim">카 폭 × 안길이(mm)<b>${size(r[8], r[9])}</b></span></div></div>
+<div class="size"><div>${plan(r)}</div><div><span class="dim">문 폭 × 높이(mm)<b>${size(r[6], r[7])}</b></span><span class="dim">내부 폭 × 깊이(mm)<b>${size(r[8], r[9])}</b></span></div></div>
 <dl><dt>적재하중</dt><dd>${r[10] ? num(r[10]) + 'kg' : '자료 없음'}${r[11] ? ', ' + r[11] + '명' : ''}</dd><dt>운행 층</dt><dd>${esc(r[12] || '자료 없음')}</dd>
 <dt>설치 위치</dt><dd>${few}</dd>${manyNames ? `<dt>건물명</dt><dd>${esc([...new Set(rows.map(x => x[0]))].slice(0, 3).join(', '))}</dd>` : ''}</dl></article>`;
 }
 function dongBar(g, dong) {
   if (g.dongList.length < 2) return '';
   const chip = (v, t, on) => `<button class="chip" data-dong="${esc(v)}" aria-pressed="${on}">${esc(t)}</button>`;
-  return `<div class="dongs" role="group" aria-label="동 고르기">${g.dongList.length > 8 ? '<input id="dong" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-label="동 번호로 찾기" placeholder="동 번호">' : ''}<div class="strip">${chip('', '전체', !dong)}${g.dongList.map(d => chip(d, d + '동', d === dong)).join('')}</div></div>`;
+  return `<div class="dongs" role="group" aria-label="동 고르기">${g.dongList.length > 8 ? '<input id="dong" inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-label="동 번호로 찾기" placeholder="동 번호">' : ''}<div class="strip"><div class="seg">${chip('', '전체', !dong)}${g.dongList.map(d => chip(d, d + '동', d === dong)).join('')}</div></div></div>`;
 }
 const line = () => status ? `<div class="live ${status.kind || ''}" role="status">${status.kind === 'ok' ? '<b aria-hidden="true">✓</b>' : ''}<span>${esc(status.text)}</span>${status.act ? `<button type="button" data-act="${status.act}">${esc(status.label)}</button>` : ''}</div>` : '';
-const loading = t => `<div class="wait"><div><i class="spin" style="display:block"></i>${t}</div></div>`;
+const loading = t => `<div class="wait"><div><i class="spin"></i>${t}</div></div>`;
 
 function building(g, dong, floor) {
   const head = line() + `<div><h2>${esc(g.name)}${dong ? ` ${esc(dong)}동` : ''}</h2><p class="sub">${esc(g.address)}</p>`;
@@ -548,7 +552,7 @@ function building(g, dong, floor) {
   const count = `승강기 ${res.rows.length}대${floor ? `, 배송 층 ${floor}층` : ''}`;
   const tell = dong && !res.matched ? `<p class="tell">${esc(dong)}동을 자료에서 구분하지 못해 모두 보여드립니다. 현장에서 확인하세요.</p>` : '';
   return head + `<p class="sub">${count}</p></div>${dongBar(g, res.matched ? dong : null)}${tell}${cards.map(c => card(c, floor, g.names.size > 1)).join('')}
-<p class="foot">카 높이는 자료에 없습니다. 반입 전에 현장에서 확인하세요.${res.matched ? ' 동은 설치 위치 표시로 골랐습니다.' : ''}</p>`;
+<p class="foot">내부 높이는 자료에 없습니다. 반입 전에 현장에서 확인하세요.${res.matched ? ' 동은 설치 위치 표시로 골랐습니다.' : ''}</p>`;
 }
 function list(r) {
   const head = r.why === 'address' ? '같은 주소에 여러 곳이 있습니다' : r.why === 'name' ? '주소는 못 찾았고, 이름이 비슷한 곳입니다' : r.why === 'similar' ? '비슷한 이름을 찾았습니다' : `${num(r.groups.length)}곳을 찾았습니다`;
@@ -561,14 +565,14 @@ function home() {
     : `<div class="head"><h2>이렇게 찾아보세요</h2></div><div class="group">${EXAMPLES.map(e => `<div class="row"><button class="go" data-q="${esc(e)}">${esc(e)}</button></div>`).join('')}</div>`) +
     `<p class="foot">찾을 수 있는 지역: ${esc(SET.label)}${LiftLive.hasKey() ? '. 아파트 이름은 전국' : ''}</p>`;
 }
-const info = () => `<h2>안내</h2><div class="page"><h3>자료</h3><p>한국승강기안전공단 공공데이터를 ${esc(SET.date)}에 받았습니다. ${esc(SET.label)}를 찾을 수 있습니다.</p><p>카 높이는 자료에 없고, 치수 단위는 표시가 없어 mm로 보았습니다. 시험판이니 반입 전에 현장에서 확인하세요.</p></div>
+const info = () => `<h2>안내</h2><div class="page"><h3>자료</h3><p>한국승강기안전공단 공공데이터를 ${esc(SET.date)}에 받았습니다. ${esc(SET.label)}를 찾을 수 있습니다.</p><p>내부 높이는 자료에 없고, 치수 단위는 표시가 없어 mm로 보았습니다. 시험판이니 반입 전에 현장에서 확인하세요.</p></div>
 <div class="page"><h3>개인정보</h3><p>최근 검색은 이 휴대폰에만 두고 하루가 지나면 지웁니다. 호수는 남기지 않습니다. ${LiftLive.app ? '실시간 조회 때는 건물 이름만 공공데이터 서버로 보냅니다.' : '입력한 주소는 밖으로 보내지 않습니다.'}</p></div>` +
   (LiftLive.builtIn ? '<div class="page"><h3>전국 실시간 조회</h3><p>아파트 이름을 넣고 검색을 누르면 전국에서 찾습니다. 따로 등록할 것은 없습니다.</p></div>' : LiftLive.app ? `<div class="page"><h3>전국 실시간 조회</h3><p>${LiftLive.hasKey() ? '인증키가 등록되어 있습니다.' : '담당자에게 받은 인증키를 넣으면 아파트 이름을 전국에서 찾습니다. 키가 없어도 저장 자료는 찾을 수 있습니다.'}</p><input id="key" type="password" aria-label="인증키" placeholder="인증키 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="warn" id="keybad" role="alert" hidden>인증키 형식이 아닙니다. 앞뒤가 잘리지 않았는지 확인하세요.</p><button class="big" data-act="keysave">저장</button>${LiftLive.hasKey() ? '<button class="big calm" data-act="keydel">키 지우기</button>' : ''}</div>` : '');
 
 const blank = (title, text, act, label) => `<div class="empty"><h2>${title}</h2>${text.map(t => `<p>${t}</p>`).join('')}${act ? `<button class="big" data-act="${act}">${label}</button>` : ''}</div>`;
 const NAME = () => LiftLive.hasKey() ? '아파트 이름을 넣고 검색을 누르면 전국에서 찾습니다.' : '';
 // 실시간으로만 찾을 수 있을 때, 기다리는 동안 보여줄 화면
-const searching = () => `<div class="seek" role="status"><i class="spin" style="display:block"></i><h2>전국에서 검색 중</h2><p class="soft"><span id="slow">잠시만 기다려 주세요.</span> <span id="sec" aria-hidden="true">0초</span></p><button class="big calm" data-act="stop">그만하기</button></div>`;
+const searching = () => `<div class="seek" role="status"><i class="spin"></i><h2>전국에서 검색 중</h2><p class="soft"><span id="slow">잠시만 기다려 주세요.</span> <span id="sec" aria-hidden="true">0초</span></p><button class="big calm" data-act="stop">그만하기</button></div>`;
 const FAIL = {
   network: ['연결이 되지 않아 찾지 못했습니다', '휴대폰의 와이파이나 데이터가 켜져 있는지 보고 다시 눌러 주세요.', '다시 찾기'],
   slow: ['시간이 오래 걸려 멈췄습니다', '공공데이터 서버가 느릴 때가 있습니다. 잠시 뒤 다시 눌러 주세요.', '다시 찾기'],
@@ -596,6 +600,7 @@ function draw(still) {
   else if (r.kind === 'short') out.innerHTML = '<p class="soft">두 글자 이상 넣어 주세요.</p>';
   else if (r.kind === 'none') out.innerHTML = blank('승강기 정보를 찾지 못했습니다', ['승강기가 없다는 뜻은 아닙니다. 이름이나 주소 표기가 다를 수 있으니 바꿔 찾아보거나 현장에서 확인하세요.', NAME()].filter(Boolean));
   if (typing != null && $('dong')) { $('dong').value = typing; $('dong').focus({ preventScroll: true }); }
+  document.body.classList.toggle('calm', st.v === 'b' || st.v === 'info' || !!st.done || !!out.querySelector('.big:not(.calm)'));
   const strip = out.querySelector('.strip'), on = strip?.querySelector('[aria-pressed=true]');
   if (on) strip.scrollLeft = on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2;
 }
@@ -1224,7 +1229,7 @@ class Container {
     const text = (r, s, t) => r.width && list.push({ x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height, t, font: `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`, c: s.color });
     const walk = el => {
       const s = getComputedStyle(el);
-      if (s.display === 'none') return;
+      if (s.display === 'none' || el.classList.contains('spin')) return;
       const r = el.getBoundingClientRect(), svg = el instanceof SVGElement;
       const base = { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height };
       if (svg) {
