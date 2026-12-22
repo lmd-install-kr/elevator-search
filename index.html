@@ -8,8 +8,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'self';img-src data:">
 <link rel="icon" href="data:,">
 <style>
-:root{color-scheme:light dark;--bg:#f4f4f6;--card:#fff;--ink:#1c1c1e;--soft:#62626a;--line:#e2e2e7;--fill:#e9e9ed;--key:#9c1136;--onkey:#fff;--hot:#9c1136;--tint:#fbe9ee;--steel:#c9cbd1;--floor:#f1f2f4;--bar:#f4f4f6e6;--good:#1b6b3c}
-@media(prefers-color-scheme:dark){:root{--bg:#0f0f11;--card:#1c1c1f;--ink:#f4f4f6;--soft:#a6a6ae;--line:#323237;--fill:#2a2a2f;--key:#c2244f;--hot:#ff8fab;--tint:#3a1622;--steel:#5b5d64;--floor:#2a2a2f;--bar:#0f0f11e6;--good:#7fd6a0}}
+:root{color-scheme:light dark;--bg:#f4f4f6;--card:#fff;--ink:#1c1c1e;--soft:#5a5a62;--line:#e2e2e7;--fill:#e9e9ed;--key:#9c1136;--onkey:#fff;--hot:#9c1136;--tint:#fbe9ee;--steel:#c9cbd1;--floor:#f1f2f4;--glass1:#ffffffcc;--glass2:#ffffff8c;--rim:#ffffffcc;--shine:#fff;--shade:#3a101c2e;--solid:#fff;--wash1:#f7ccd7;--wash2:#d6def3;--good:#1b6b3c}
+@media(prefers-color-scheme:dark){:root{--bg:#0f0f11;--card:#1c1c1f;--ink:#f4f4f6;--soft:#a6a6ae;--line:#323237;--fill:#2a2a2f;--key:#c2244f;--hot:#ff8fab;--tint:#3a1622;--steel:#5b5d64;--floor:#2a2a2f;--glass1:#44444dc4;--glass2:#26262c94;--rim:#ffffff38;--shine:#ffffff66;--shade:#0009;--solid:#2a2a2f;--wash1:#5a1830;--wash2:#1d2b4d;--good:#7fd6a0}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
@@ -24,19 +24,28 @@ h3{font-size:17px;line-height:1.4;margin:0;font-weight:600}
 p{margin:0}.soft{color:var(--soft);font-size:15px}
 #top{display:flex;justify-content:space-between;align-items:center;padding-top:28px}
 #top button,.text{color:var(--hot);min-height:48px;padding:0 4px;font-weight:600}
-#bar{position:sticky;top:0;z-index:2;background:var(--bar);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);padding-block:8px}
-#bar .in{display:flex;gap:8px;align-items:center}
-#back{width:40px;height:48px;margin-left:-10px;flex:none}#back svg{display:block;margin:auto}
+/* 유리 효과는 테두리 판에만 쓴다. 글씨와 숫자, 입력칸은 늘 불투명한 바탕에 둔다. */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle 230px at 96% 270px,var(--wash1),transparent),radial-gradient(circle 280px at 0 560px,var(--wash2),transparent)}
+.glass{background:linear-gradient(160deg,var(--glass1),var(--glass2));-webkit-backdrop-filter:blur(14px) saturate(190%);backdrop-filter:blur(14px) saturate(190%);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--shine),inset 0 -1px 0 var(--rim),0 8px 24px var(--shade)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--solid)}}
+@media(prefers-reduced-transparency:reduce){.glass{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* liquid-glass-js가 켜지면 유리를 canvas로 그린다. 켜지지 않는 휴대폰은 위의 CSS 유리를 그대로 쓴다. */
+.glass-canvas{display:none}.lg .glass{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;isolation:isolate}#bar .glass{position:relative}
+.lg .glass-canvas{display:block;position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);z-index:-1;border-radius:inherit;pointer-events:none}
+#bar{position:sticky;top:0;z-index:2;padding:8px 8px 0;pointer-events:none;background:linear-gradient(var(--bg) 8px,transparent 22px)}
+#bar .glass{max-width:640px;margin:auto;padding:10px;border-radius:26px;pointer-events:auto}
+.tools{display:flex;gap:7px;align-items:center}
+#back{width:44px;height:50px;border-radius:14px;background:var(--card);flex:none}#back svg{display:block;margin:auto}
 .field{flex:1;position:relative}
 #q{width:100%;height:50px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 44px 0 14px;font-size:17px;appearance:none;-webkit-appearance:none}
 #q::placeholder{color:var(--soft);opacity:1}#q::-webkit-search-cancel-button{display:none}
 #clear{position:absolute;right:0;top:1px;width:44px;height:48px}
 #clear span{display:grid;place-items:center;width:22px;height:22px;margin:auto;border-radius:50%;background:var(--soft);color:var(--card);font-size:15px;line-height:1}
-#search{flex:none;height:50px;border-radius:14px;background:var(--key);color:var(--onkey);font-weight:700;padding:0 18px}
+#search{flex:none;height:50px;border-radius:14px;background:var(--key);color:var(--onkey);font-weight:700;padding:0 16px}
 #paste{display:none;height:52px;border-radius:14px;background:var(--card);border:1px solid var(--key);color:var(--hot);font-weight:600;width:100%}
-.home #back{display:none}.home #bar .in{flex-wrap:wrap}.home .field{flex-basis:100%}.home #q{height:54px}.home #clear{top:3px}.home #search{width:100%;height:56px;font-size:19px}.home #paste{display:block}
-main{padding-block:12px 40px}
-#hint{color:var(--hot);padding-top:4px;font-size:15px}
+.home #back{display:none}.home .tools{flex-wrap:wrap}.home #bar{padding-top:14px;background:none}.home #bar .glass{border-radius:28px;padding:13px}.home .field{flex-basis:100%}.home #q{height:54px}.home #clear{top:3px}.home #search{width:100%;height:56px;font-size:19px}.home #paste{display:block}
+main{padding-block:18px 40px}
+#hint{color:var(--hot);background:var(--card);border-radius:12px;margin-top:7px;padding:8px 12px;font-size:15px}
 .head{display:flex;justify-content:space-between;align-items:center;margin:14px 0 4px;min-height:48px}.head h2{font-size:19px}
 .group{background:var(--card);border-radius:18px;overflow:hidden}
 .row{display:flex;align-items:center}.row+.row{border-top:1px solid var(--line)}
@@ -49,8 +58,9 @@ main{padding-block:12px 40px}
 .live.ok{color:var(--good)}.live.bad{background:var(--tint)}
 .spin{flex:none;width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--key);animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
 .seek{background:var(--card);border-radius:18px;padding:34px 20px 24px;text-align:center;margin-top:8px}.seek .spin{width:52px;height:52px;border-width:5px;margin:0 auto 18px}.seek p{margin-top:8px}.seek .big{margin-right:0}
-#pop{position:fixed;z-index:3;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 24px),520px);display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:20px;background:#1c1c1e;color:#fff;border:1px solid #48484d;box-shadow:0 8px 30px #0006}
-#pop>div{flex:1}#pop b{display:block;font-size:20px;line-height:1.3}#poptext{font-size:15px;color:#d4d4da}#pop button{min-width:52px;min-height:48px;color:#ffb3c6;font-weight:700}
+#pop{position:fixed;z-index:3;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:520px;margin:auto;padding:13px;border-radius:32px}
+.plate{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:#1c1c1e;color:#fff}
+.plate>div{flex:1}#pop b{display:block;font-size:20px;line-height:1.3}#poptext{font-size:15px;color:#d4d4da}#pop button{min-width:52px;min-height:48px;color:#ffb3c6;font-weight:700}
 #pop .spin{width:38px;height:38px;border-width:4px;border-color:#ffffff40;border-top-color:#ff8fab}body.busy main{padding-bottom:130px}
 .wait .spin{margin:0 auto 12px}.wait{text-align:center;align-content:center}
 @media(prefers-reduced-motion:reduce){.spin{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}}
@@ -74,13 +84,13 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;b
 @media(prefers-reduced-motion:no-preference){main>*{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}main.still>*{animation:none}}
 </style></head><body class="home">
 <div id="top" class="in"><h1>승강기 검색</h1><button id="info" type="button">안내</button></div>
-<header id="bar"><div class="in">
+<header id="bar"><div class="glass"><div class="tools">
 <button id="back" type="button" aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 <div class="field"><input id="q" type="search" aria-label="아파트 이름이나 주소" placeholder="아파트 이름이나 주소, 동" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="clear" type="button" aria-label="지우기" hidden><span aria-hidden="true">×</span></button></div>
 <button id="search" type="button">검색</button><button id="paste" type="button">복사한 주소 붙여넣기</button></div>
-<div class="in"><p id="hint" role="status" hidden></p></div></header>
+<p id="hint" role="status" hidden></p></div></header>
 <main class="in" id="out"></main>
-<div id="pop" role="status" hidden><i class="spin"></i><div><b>검색 중 <span id="popsec" aria-hidden="true"></span></b><span id="poptext"></span></div><button type="button" id="popstop">그만</button></div>
+<div id="pop" class="glass" role="status" hidden><div class="plate"><i class="spin"></i><div><b>검색 중 <span id="popsec" aria-hidden="true"></span></b><span id="poptext"></span></div><button type="button" id="popstop">그만</button></div></div>
 <script>const SET = {"ver":"4a1695a3","region":{"cities":["강남구","강동구","강북구","강서구","관악구","광진구","구로구","금천구","노원구","도봉구","동대문구","동작구","마포구","서대문구","서초구","성동구","성북구","송파구","양천구","영등포구","용산구","은평구","종로구","중구","중랑구","안양시","광명시"],"gus":["만안구","동안구"],"provinces":["서울","경기"]},"date":"2026.12.22","label":"서울, 안양시, 광명시"};</script>
 <script>
 // 주소 문자열에서 도로명/지번, 동, 호를 뽑아 승강기 자료와 맞추는 규칙. 화면 코드는 index.html에 있다.
@@ -756,5 +766,562 @@ history.replaceState(st, '');
 q.value = st.q || '';
 render(); openIndex();
 }
+</script>
+<script>
+/*
+liquid-glass-js의 container.js를 이 화면에 맞게 고친 것. https://github.com/dashersw/liquid-glass-js
+고친 점: 이미 있는 요소에 붙임. html2canvas로 페이지 전체를 한 번 찍는 대신 source()가 유리 뒤 부분만 그때그때 그려 줌.
+픽셀마다 693번 읽던 평균색 계산을 뺌. 색조를 밝은 모드와 어두운 모드로 나눔. 긴 화면에서 어긋나지 않게 highp 사용.
+
+MIT License
+
+Copyright (c) 2025 Armagan Amcalar
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+class Container {
+  // element: 유리를 붙일 요소, source(rect, margin): 뒤 화면을 그린 canvas, tint(): [위 색, 아래 색, 진하기]
+  constructor({ element, source, tint, borderRadius }) {
+    Object.assign(this, { element, source, tint, borderRadius })
+    this.width = this.height = 0
+    this.canvas = document.createElement('canvas')
+    this.canvas.setAttribute('aria-hidden', 'true')
+    this.canvas.className = 'glass-canvas'
+    this.gl = this.canvas.getContext('webgl', { premultipliedAlpha: true, antialias: false })
+    this.ready = !!this.gl && this.setupShader()
+    if (this.ready) element.prepend(this.canvas)
+  }
+
+  render() {
+    const gl = this.gl, refs = this.gl_refs, margin = 52
+    const rect = this.element.getBoundingClientRect(), w = Math.ceil(rect.width), h = Math.ceil(rect.height)
+    if (!w || !h) return
+    if (w !== this.width || h !== this.height) {
+      this.canvas.width = this.width = w
+      this.canvas.height = this.height = h
+      gl.viewport(0, 0, w, h)
+      gl.uniform2f(refs.resolutionLoc, w, h)
+    }
+    const image = this.source(rect, margin), [top, bottom, opacity] = this.tint()
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
+    gl.uniform2f(refs.textureSizeLoc, image.width, image.height)
+    gl.uniform2f(refs.containerPositionLoc, margin + rect.width / 2, margin + rect.height / 2)
+    gl.uniform3f(refs.tintTopLoc, ...top)
+    gl.uniform3f(refs.tintBottomLoc, ...bottom)
+    gl.uniform1f(refs.tintOpacityLoc, opacity)
+    gl.clear(gl.COLOR_BUFFER_BIT)
+    gl.drawArrays(gl.TRIANGLES, 0, 6)
+  }
+
+  setupShader() {
+    const gl = this.gl
+
+    const vsSource = `
+    attribute vec2 a_position;
+    attribute vec2 a_texcoord;
+    varying vec2 v_texcoord;
+
+    void main() {
+      gl_Position = vec4(a_position, 0, 1);
+      v_texcoord = a_texcoord;
+    }
+  `
+
+    const fsSource = `
+    precision highp float;
+      uniform vec3 u_tintTop;
+      uniform vec3 u_tintBottom;
+      uniform float u_refractSize;
+    uniform sampler2D u_image;
+    uniform vec2 u_resolution;
+      uniform vec2 u_textureSize;
+      uniform float u_scrollY;
+      uniform float u_pageHeight;
+      uniform float u_viewportHeight;
+      uniform float u_blurRadius;
+      uniform float u_borderRadius;
+      uniform vec2 u_containerPosition;
+      uniform float u_warp;
+      uniform float u_edgeIntensity;
+      uniform float u_rimIntensity;
+      uniform float u_baseIntensity;
+      uniform float u_edgeDistance;
+      uniform float u_rimDistance;
+      uniform float u_baseDistance;
+      uniform float u_cornerBoost;
+      uniform float u_rippleEffect;
+      uniform float u_tintOpacity;
+    varying vec2 v_texcoord;
+
+      // Function to calculate distance from rounded rectangle edge
+      float roundedRectDistance(vec2 coord, vec2 size, float radius) {
+        vec2 center = size * 0.5;
+        vec2 pixelCoord = coord * size;
+        vec2 toCorner = abs(pixelCoord - center) - (center - radius);
+        float outsideCorner = length(max(toCorner, 0.0));
+        float insideCorner = min(max(toCorner.x, toCorner.y), 0.0);
+        return (outsideCorner + insideCorner - radius);
+      }
+      
+      // Function to calculate distance from circle edge (negative inside, positive outside)
+      float circleDistance(vec2 coord, vec2 size, float radius) {
+        vec2 center = vec2(0.5, 0.5);
+        vec2 pixelCoord = coord * size;
+        vec2 centerPixel = center * size;
+        float distFromCenter = length(pixelCoord - centerPixel);
+        return distFromCenter - radius;
+      }
+      
+      // Check if this is a pill (border radius is approximately 50% of height AND width > height)
+      bool isPill(vec2 size, float radius) {
+        float heightRatioDiff = abs(radius - size.y * 0.5);
+        bool radiusMatchesHeight = heightRatioDiff < 2.0;
+        bool isWiderThanTall = size.x > size.y + 4.0; // Must be significantly wider
+        return radiusMatchesHeight && isWiderThanTall;
+      }
+      
+      // Check if this is a circle (border radius is approximately 50% of smaller dimension AND roughly square)
+      bool isCircle(vec2 size, float radius) {
+        float minDim = min(size.x, size.y);
+        bool radiusMatchesMinDim = abs(radius - minDim * 0.5) < 1.0;
+        bool isRoughlySquare = abs(size.x - size.y) < 4.0; // Width and height are similar
+        return radiusMatchesMinDim && isRoughlySquare;
+      }
+      
+      // Function to calculate distance from pill edge (capsule shape)
+      float pillDistance(vec2 coord, vec2 size, float radius) {
+        vec2 center = size * 0.5;
+        vec2 pixelCoord = coord * size;
+        
+        // Proper capsule: line segment with radius
+        // The capsule axis runs horizontally from (radius, center.y) to (size.x - radius, center.y)
+        vec2 capsuleStart = vec2(radius, center.y);
+        vec2 capsuleEnd = vec2(size.x - radius, center.y);
+        
+        // Project point onto the capsule axis (line segment)
+        vec2 capsuleAxis = capsuleEnd - capsuleStart;
+        float capsuleLength = length(capsuleAxis);
+        
+        if (capsuleLength > 0.0) {
+          vec2 toPoint = pixelCoord - capsuleStart;
+          float t = clamp(dot(toPoint, capsuleAxis) / dot(capsuleAxis, capsuleAxis), 0.0, 1.0);
+          vec2 closestPointOnAxis = capsuleStart + t * capsuleAxis;
+          return length(pixelCoord - closestPointOnAxis) - radius;
+        } else {
+          // Degenerate case: just a circle
+          return length(pixelCoord - center) - radius;
+        }
+      }
+
+    void main() {
+        vec2 coord = v_texcoord;
+        
+        // Calculate which area of the page should be visible through the container
+        float scrollY = u_scrollY;
+        vec2 containerSize = u_resolution;
+        vec2 textureSize = u_textureSize;
+        
+        // Container position in viewport coordinates
+        vec2 containerCenter = u_containerPosition + vec2(0.0, scrollY);
+        
+        // Convert container coordinates to page coordinates
+        vec2 containerOffset = (coord - 0.5) * containerSize;
+        vec2 pagePixel = containerCenter + containerOffset;
+        
+        // Convert to texture coordinate (0 to 1)
+        vec2 textureCoord = pagePixel / textureSize;
+        
+        // Glass refraction effects
+        float distFromEdgeShape;
+        vec2 shapeNormal; // Normal vector pointing away from shape surface
+        
+        if (isPill(u_resolution, u_borderRadius)) {
+          distFromEdgeShape = -pillDistance(coord, u_resolution, u_borderRadius);
+          
+          // Calculate normal for pill shape
+          vec2 center = vec2(0.5, 0.5);
+          vec2 pixelCoord = coord * u_resolution;
+          vec2 capsuleStart = vec2(u_borderRadius, center.y * u_resolution.y);
+          vec2 capsuleEnd = vec2(u_resolution.x - u_borderRadius, center.y * u_resolution.y);
+          vec2 capsuleAxis = capsuleEnd - capsuleStart;
+          float capsuleLength = length(capsuleAxis);
+          
+          if (capsuleLength > 0.0) {
+            vec2 toPoint = pixelCoord - capsuleStart;
+            float t = clamp(dot(toPoint, capsuleAxis) / dot(capsuleAxis, capsuleAxis), 0.0, 1.0);
+            vec2 closestPointOnAxis = capsuleStart + t * capsuleAxis;
+            vec2 normalDir = pixelCoord - closestPointOnAxis;
+            shapeNormal = length(normalDir) > 0.0 ? normalize(normalDir) : vec2(0.0, 1.0);
+          } else {
+            shapeNormal = normalize(coord - center);
+          }
+        } else if (isCircle(u_resolution, u_borderRadius)) {
+          distFromEdgeShape = -circleDistance(coord, u_resolution, u_borderRadius);
+          vec2 center = vec2(0.5, 0.5);
+          shapeNormal = normalize(coord - center);
+        } else {
+          distFromEdgeShape = -roundedRectDistance(coord, u_resolution, u_borderRadius);
+      vec2 center = vec2(0.5, 0.5);
+          shapeNormal = normalize(coord - center);
+        }
+        distFromEdgeShape = max(distFromEdgeShape, 0.0);
+        
+        float distFromLeft = coord.x;
+        float distFromRight = 1.0 - coord.x;
+        float distFromTop = coord.y;
+        float distFromBottom = 1.0 - coord.y;
+        float distFromEdge = distFromEdgeShape / min(u_resolution.x, u_resolution.y);
+        
+        // Smooth glass refraction using shape-aware normal
+        float normalizedDistance = distFromEdge * min(u_resolution.x, u_resolution.y);
+        float baseIntensity = 1.0 - exp(-normalizedDistance * u_baseDistance);
+        float edgeIntensity = exp(-normalizedDistance * u_edgeDistance);
+        float rimIntensity = exp(-normalizedDistance * u_rimDistance);
+        
+        // Apply center warping only if warp is enabled, keep edge and rim effects always
+        float baseComponent = u_warp > 0.5 ? baseIntensity * u_baseIntensity : 0.0;
+        float totalIntensity = baseComponent + edgeIntensity * u_edgeIntensity + rimIntensity * u_rimIntensity;
+        
+        vec2 baseRefraction = shapeNormal * totalIntensity;
+        
+        float cornerProximityX = min(distFromLeft, distFromRight);
+        float cornerProximityY = min(distFromTop, distFromBottom);
+        float cornerDistance = max(cornerProximityX, cornerProximityY);
+        float cornerNormalized = cornerDistance * min(u_resolution.x, u_resolution.y);
+        
+        float cornerBoost = exp(-cornerNormalized * 0.3) * u_cornerBoost;
+        vec2 cornerRefraction = shapeNormal * cornerBoost;
+        
+        vec2 perpendicular = vec2(-shapeNormal.y, shapeNormal.x);
+        float rippleEffect = sin(distFromEdge * 25.0) * u_rippleEffect * rimIntensity;
+        vec2 textureRefraction = perpendicular * rippleEffect;
+        
+        vec2 totalRefraction = baseRefraction + cornerRefraction + textureRefraction;
+        textureCoord += totalRefraction * u_refractSize / u_textureSize;
+        
+        // Gaussian blur
+        vec4 color = vec4(0.0);
+        vec2 texelSize = 1.0 / u_textureSize;
+        float sigma = u_blurRadius / 2.0;
+        vec2 blurStep = texelSize * sigma;
+        
+        float totalWeight = 0.0;
+        
+        for(float i = -6.0; i <= 6.0; i += 1.0) {
+          for(float j = -6.0; j <= 6.0; j += 1.0) {
+            float distance = length(vec2(i, j));
+            if(distance > 6.0) continue;
+            
+            float weight = exp(-(distance * distance) / (2.0 * sigma * sigma));
+            
+            vec2 offset = vec2(i, j) * blurStep;
+            color += texture2D(u_image, textureCoord + offset) * weight;
+            totalWeight += weight;
+          }
+        }
+        
+        color /= totalWeight;
+        
+        // Simple vertical gradient
+        float gradientPosition = coord.y;
+        vec3 topTint = u_tintTop;
+        vec3 bottomTint = u_tintBottom;
+        vec3 gradientTint = mix(topTint, bottomTint, gradientPosition);
+        vec3 tintedColor = mix(color.rgb, gradientTint, u_tintOpacity);
+        color = vec4(tintedColor, color.a);
+        
+        // Shape mask (rounded rectangle, circle, or pill)
+        float maskDistance;
+        if (isPill(u_resolution, u_borderRadius)) {
+          maskDistance = pillDistance(coord, u_resolution, u_borderRadius);
+        } else if (isCircle(u_resolution, u_borderRadius)) {
+          maskDistance = circleDistance(coord, u_resolution, u_borderRadius);
+        } else {
+          maskDistance = roundedRectDistance(coord, u_resolution, u_borderRadius);
+        }
+        float mask = 1.0 - smoothstep(-1.0, 1.0, maskDistance);
+        
+        gl_FragColor = vec4(color.rgb * mask, mask);
+      }
+    `
+
+    const program = this.createProgram(gl, vsSource, fsSource)
+    if (!program) return false
+
+    gl.useProgram(program)
+
+    // Set up geometry
+    const positionBuffer = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer)
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW)
+
+    const texcoordBuffer = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, texcoordBuffer)
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0]), gl.STATIC_DRAW)
+
+    // Get locations
+    const positionLoc = gl.getAttribLocation(program, 'a_position')
+    const texcoordLoc = gl.getAttribLocation(program, 'a_texcoord')
+    const resolutionLoc = gl.getUniformLocation(program, 'u_resolution')
+    const textureSizeLoc = gl.getUniformLocation(program, 'u_textureSize')
+    const scrollYLoc = gl.getUniformLocation(program, 'u_scrollY')
+    const pageHeightLoc = gl.getUniformLocation(program, 'u_pageHeight')
+    const viewportHeightLoc = gl.getUniformLocation(program, 'u_viewportHeight')
+    const blurRadiusLoc = gl.getUniformLocation(program, 'u_blurRadius')
+    const borderRadiusLoc = gl.getUniformLocation(program, 'u_borderRadius')
+    const containerPositionLoc = gl.getUniformLocation(program, 'u_containerPosition')
+    const warpLoc = gl.getUniformLocation(program, 'u_warp')
+    const edgeIntensityLoc = gl.getUniformLocation(program, 'u_edgeIntensity')
+    const rimIntensityLoc = gl.getUniformLocation(program, 'u_rimIntensity')
+    const baseIntensityLoc = gl.getUniformLocation(program, 'u_baseIntensity')
+    const edgeDistanceLoc = gl.getUniformLocation(program, 'u_edgeDistance')
+    const rimDistanceLoc = gl.getUniformLocation(program, 'u_rimDistance')
+    const baseDistanceLoc = gl.getUniformLocation(program, 'u_baseDistance')
+    const cornerBoostLoc = gl.getUniformLocation(program, 'u_cornerBoost')
+    const rippleEffectLoc = gl.getUniformLocation(program, 'u_rippleEffect')
+    const tintOpacityLoc = gl.getUniformLocation(program, 'u_tintOpacity')
+    const tintTopLoc = gl.getUniformLocation(program, 'u_tintTop')
+    const tintBottomLoc = gl.getUniformLocation(program, 'u_tintBottom')
+    const refractSizeLoc = gl.getUniformLocation(program, 'u_refractSize')
+    const imageLoc = gl.getUniformLocation(program, 'u_image')
+
+    // Create texture
+    const texture = gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D, texture)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+
+    // Store references
+    this.gl_refs = {
+      gl,
+      texture,
+      textureSizeLoc,
+      scrollYLoc,
+      positionLoc,
+      texcoordLoc,
+      resolutionLoc,
+      pageHeightLoc,
+      viewportHeightLoc,
+      blurRadiusLoc,
+      borderRadiusLoc,
+      containerPositionLoc,
+      warpLoc,
+      edgeIntensityLoc,
+      rimIntensityLoc,
+      baseIntensityLoc,
+      edgeDistanceLoc,
+      rimDistanceLoc,
+      baseDistanceLoc,
+      cornerBoostLoc,
+      rippleEffectLoc,
+      tintOpacityLoc,
+      imageLoc,
+      tintTopLoc,
+      tintBottomLoc,
+      refractSizeLoc,
+      positionBuffer,
+      texcoordBuffer
+    }
+
+    // Set up viewport and attributes
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height)
+    gl.clearColor(0, 0, 0, 0)
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer)
+    gl.enableVertexAttribArray(positionLoc)
+    gl.vertexAttribPointer(positionLoc, 2, gl.FLOAT, false, 0, 0)
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, texcoordBuffer)
+    gl.enableVertexAttribArray(texcoordLoc)
+    gl.vertexAttribPointer(texcoordLoc, 2, gl.FLOAT, false, 0, 0)
+
+    // Set uniforms
+    gl.uniform2f(resolutionLoc, this.canvas.width, this.canvas.height)
+    gl.uniform1f(refractSizeLoc, 360)
+    gl.uniform1f(blurRadiusLoc, window.glassControls?.blurRadius || 5.0)
+    gl.uniform1f(borderRadiusLoc, this.borderRadius)
+    gl.uniform1f(warpLoc, this.warp ? 1.0 : 0.0)
+    gl.uniform1f(edgeIntensityLoc, window.glassControls?.edgeIntensity || 0.01)
+    gl.uniform1f(rimIntensityLoc, window.glassControls?.rimIntensity || 0.05)
+    gl.uniform1f(baseIntensityLoc, window.glassControls?.baseIntensity || 0.01)
+    gl.uniform1f(edgeDistanceLoc, window.glassControls?.edgeDistance || 0.15)
+    gl.uniform1f(rimDistanceLoc, window.glassControls?.rimDistance || 0.8)
+    gl.uniform1f(baseDistanceLoc, window.glassControls?.baseDistance || 0.1)
+    gl.uniform1f(cornerBoostLoc, window.glassControls?.cornerBoost || 0.02)
+    gl.uniform1f(rippleEffectLoc, window.glassControls?.rippleEffect || 0.1)
+    gl.uniform1f(tintOpacityLoc, 0.2)
+
+    gl.activeTexture(gl.TEXTURE0)
+    gl.bindTexture(gl.TEXTURE_2D, texture)
+    gl.uniform1i(imageLoc, 0)
+
+    return true
+  }
+
+  createProgram(gl, vsSource, fsSource) {
+    const vs = this.compileShader(gl, gl.VERTEX_SHADER, vsSource)
+    const fs = this.compileShader(gl, gl.FRAGMENT_SHADER, fsSource)
+    if (!vs || !fs) return null
+
+    const program = gl.createProgram()
+    gl.attachShader(program, vs)
+    gl.attachShader(program, fs)
+    gl.linkProgram(program)
+
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      console.error('Program link error:', gl.getProgramInfoLog(program))
+      return null
+    }
+
+    return program
+  }
+
+  compileShader(gl, type, source) {
+    const shader = gl.createShader(type)
+    gl.shaderSource(shader, source)
+    gl.compileShader(shader)
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      console.error('Shader compile error:', gl.getShaderInfoLog(shader))
+      return null
+    }
+    return shader
+  }
+}
+</script>
+<script>
+// 검색줄과 "검색 중" 팝업에 liquid-glass-js(Container)를 붙인다.
+// 라이브러리는 유리 뒤 화면의 그림이 필요하다. 유리에 걸린 부분만 작은 canvas에 다시 그려 넘긴다.
+// WebGL이 없거나, 느리거나, 투명 효과를 줄이도록 설정한 휴대폰에서는 켜지 않고 CSS 유리를 쓴다.
+(() => {
+  const $ = id => document.getElementById(id);
+  const LIMIT = window.glassLimit ?? 10; // 한 번 그리는 데 이보다 오래(ms) 걸리면 끈다
+  const root = document.documentElement, main = $('out'), dark = matchMedia('(prefers-color-scheme:dark)');
+  if (matchMedia('(prefers-reduced-transparency:reduce)').matches) return;
+  const cv = document.createElement('canvas'), g = cv.getContext('2d');
+  let kept = new WeakMap(), color = {}, on = true, times = [], frame = 0;
+
+  // 한 덩어리(카드 등)의 바탕, 테두리, 글씨를 그 덩어리 왼쪽 위 기준으로 적어 둔다.
+  function record(top) {
+    const o = top.getBoundingClientRect(), list = [], range = document.createRange();
+    const text = (r, s, t) => r.width && list.push({ x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height, t, font: `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`, c: s.color });
+    const walk = el => {
+      const s = getComputedStyle(el);
+      if (s.display === 'none') return;
+      const r = el.getBoundingClientRect(), svg = el instanceof SVGElement;
+      const base = { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height };
+      if (svg) {
+        if (el.tagName === 'text') return void list.push({ ...base, t: el.textContent, font: `${s.fontWeight} ${r.height * .8}px ${s.fontFamily}`, c: s.fill });
+        if (el.tagName === 'rect') list.push({ ...base, r: 3, bg: s.fill, line: s.stroke, lw: 3 });
+        if (el.tagName === 'path') list.push({ ...base, h: Math.max(3, r.height), r: 0, bg: s.stroke });
+      } else {
+        const lw = parseFloat(s.borderTopWidth);
+        if (s.backgroundColor !== 'rgba(0, 0, 0, 0)' || lw) list.push({ ...base, r: parseFloat(s.borderTopLeftRadius) || 0, bg: s.backgroundColor, line: s.borderTopColor, lw: s.borderLeftWidth === '0px' ? 0 : lw });
+      }
+      for (const n of el.childNodes) {
+        if (n.nodeType === 1) { walk(n); continue; }
+        if (n.nodeType !== 3 || !n.data.trim()) continue;
+        range.selectNodeContents(n);
+        if (range.getClientRects().length === 1) { text(range.getBoundingClientRect(), s, n.data.trim()); continue; }
+        for (const m of n.data.matchAll(/\S+/g)) { range.setStart(n, m.index); range.setEnd(n, m.index + m[0].length); text(range.getBoundingClientRect(), s, m[0]); }
+      }
+    };
+    walk(top);
+    return list;
+  }
+
+  function wash(x, y, r, c) {
+    const f = g.createRadialGradient(x, y, 0, x, y, r);
+    f.addColorStop(0, c); f.addColorStop(1, c + '00');
+    g.fillStyle = f; g.fillRect(0, 0, innerWidth, innerHeight);
+  }
+
+  // 화면 좌표 rect와 둘레 margin만큼을 그린다.
+  function source(rect, margin) {
+    cv.width = Math.ceil(rect.width) + margin * 2; cv.height = Math.ceil(rect.height) + margin * 2;
+    const x0 = rect.left - margin, y0 = rect.top - margin, y1 = y0 + cv.height;
+    g.fillStyle = color.bg; g.fillRect(0, 0, cv.width, cv.height);
+    g.setTransform(1, 0, 0, 1, -x0, -y0);
+    wash(innerWidth * .96, 270, 230, color.wash1); wash(0, 560, 280, color.wash2);
+    g.textBaseline = 'middle';
+    for (const el of [$('top'), ...main.children]) {
+      const o = el.getBoundingClientRect();
+      if (o.bottom < y0 || o.top > y1 || !o.height) continue;
+      // 처음 화면의 제목은 유리에 겹칠 때만 비친다. 가까이 있을 뿐인데 비치면 얼룩처럼 보인다.
+      if (el.id === 'top' && scrollY < 12) continue;
+      let list = kept.get(el);
+      if (!list) kept.set(el, list = record(el));
+      for (const i of list) {
+        const x = i.x + o.left, y = i.y + o.top;
+        if (y > y1 || y + i.h < y0) continue;
+        if (i.t) { g.font = i.font; g.fillStyle = i.c; g.fillText(i.t, x, y + i.h / 2); continue; }
+        g.beginPath(); g.roundRect ? g.roundRect(x, y, i.w, i.h, i.r) : g.rect(x, y, i.w, i.h);
+        if (i.bg !== 'none') { g.fillStyle = i.bg; g.fill(); }
+        if (i.lw) { g.strokeStyle = i.line; g.lineWidth = i.lw; g.stroke(); }
+      }
+    }
+    return cv;
+  }
+
+  const tint = () => dark.matches ? [[.36, .36, .4], [.16, .16, .19], .3] : [[1, 1, 1], [.9, .9, .93], .2];
+  const colors = () => { const s = getComputedStyle(root); for (const k of ['bg', 'wash1', 'wash2']) color[k] = s.getPropertyValue('--' + k).trim(); };
+  function stop() { on = false; root.classList.remove('lg'); }
+
+  window.glassControls = { blurRadius: 3.6, edgeIntensity: .05, rimIntensity: .09, edgeDistance: .13, rimDistance: .5, cornerBoost: .03, rippleEffect: .12 };
+  let glass;
+  try {
+    colors();
+    glass = [...document.querySelectorAll('.glass')].map(element => new Container({ element, source, tint, borderRadius: 24 }));
+  } catch { return; }
+  if (!glass.every(x => x.ready)) { document.querySelectorAll('.glass-canvas').forEach(c => c.remove()); return; }
+  glass.forEach(x => x.canvas.addEventListener('webglcontextlost', stop));
+
+  function paint() {
+    frame = 0;
+    if (!on) return;
+    const t = performance.now(), px = new Uint8Array(4);
+    try {
+      for (const x of glass) {
+        x.gl.uniform1f(x.gl_refs.borderRadiusLoc, parseFloat(getComputedStyle(x.element).borderTopLeftRadius));
+        x.render();
+        // 처음 몇 번만 그리기가 끝날 때까지 기다려 실제 걸린 시간을 잰다.
+        if (times.length < 12) x.gl.readPixels(0, 0, 1, 1, x.gl.RGBA, x.gl.UNSIGNED_BYTE, px);
+      }
+    } catch { return stop(); }
+    if (times.length < 12) {
+      times.push(performance.now() - t);
+      if (times.length === 12 && times.slice(4).sort((a, b) => a - b)[4] > LIMIT) return stop();
+    }
+    root.classList.add('lg');
+  }
+  const ask = () => { frame ||= requestAnimationFrame(paint); };
+  const again = () => { kept = new WeakMap(); ask(); };
+  addEventListener('scroll', ask, { passive: true });
+  main.addEventListener('scroll', e => { for (const c of main.children) if (c.contains(e.target)) kept.delete(c); ask(); }, { passive: true, capture: true });
+  addEventListener('resize', again);
+  dark.addEventListener('change', () => { colors(); again(); });
+  new MutationObserver(again).observe(main, { childList: true });
+  const size = new ResizeObserver(ask);
+  glass.forEach(x => size.observe(x.element));
+  document.fonts?.ready.then(again);
+  window.LiftGlass = { times, get on() { return on && root.classList.contains('lg'); } };
+})();
 </script>
 </body></html>
