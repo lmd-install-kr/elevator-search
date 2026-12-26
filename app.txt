@@ -1,5 +1,5 @@
-code=20
-name=0.20
+code=21
+name=0.21
 min=26
-note=화면을 더 보기 쉽게 정리하고 검색 준비 시간을 줄였습니다. 
-file=elevator-0.20.apk 13310323 fb533a3d702bf967af4d5c79ad50aa51c6f06688313d024140b88edef620657e
+note=검색 중 창을 밝게 바꾸고 화면을 정리했습니다. 
+file=elevator-0.21.apk 13310323 bdce13878a88c5e8bc4cf38bd57ca02b6fd6c91443684f34c56cf576dc14fcfd
