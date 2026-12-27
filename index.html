@@ -962,12 +962,26 @@ const LiftSim = (() => {
     const u = p[i - 1] || p[0], v = p[i] || u, k = v.at > u.at ? Math.max(0, Math.min(1, (t - u.at) / (v.at - u.at))) : 1, mix = n => u[n] + (v[n] - u[n]) * k;
     return { x: mix('x'), y: mix('y'), a: mix('a') };
   }
-  return { walk, smooth, pose, free, R, SILL };
+  // 세운 높이 H가 문 높이 dh보다 큰 박스를 얇은 쪽(T)으로 기울여 문 단면을 지나는 각도. 기울인 채 들어가 안에서도 그대로 두므로 내부 높이가 문보다 높을 필요는 없다.
+  // 답: 문 폭과 문 높이의 여유가 가장 고른 각도(먼저)와 가장 적게 기울인 각도. { deg, wide: 바닥에서 차지하는 폭, high: 기울인 높이, spare }. 없으면 빈 배열
+  function leans(T, H, door, dh) {
+    let least = null, best = null;
+    for (let deg = .5; deg <= 60; deg += .5) {
+      const s = Math.sin(deg * Math.PI / 180), c = Math.cos(deg * Math.PI / 180), wide = Math.ceil(T * c + H * s), high = Math.ceil(H * c + T * s);
+      if (wide > door) break;
+      if (high > dh) continue;
+      const x = { deg, wide, high, spare: Math.min(door - wide, dh - high) };
+      least = least || x;
+      if (!best || x.spare > best.spare) best = x;
+    }
+    return best ? [best, least] : [];
+  }
+  return { walk, leans, smooth, pose, free, R, SILL };
 })();
 if (typeof module !== 'undefined') module.exports = LiftSim;
 
 // 반입 모습 그리기. 라이브러리와 WebGL 없이 canvas 2D만 쓴다(오래된 안드로이드, 인터넷 없음).
-// scene: { box:{L,T,H}(지금 자세의 바닥 긴 변, 두께, 높이), side(짧은 쪽을 바닥에 댄 자세), door, dh, W, D, off, at:{x,y,a}, out(못 들어간 채 멈춤), shut(문 닫힘 0~1) }
+// scene: { box:{L,T,H}(지금 자세의 바닥 긴 변, 두께, 높이), side(짧은 쪽을 바닥에 댄 자세), door, dh, W, D, off, at:{x,y,a}, out(못 들어간 채 멈춤), shut(문 닫힘 0~1), roll(얇은 쪽으로 기운 각도), leans(기울여 넣는 박스) }
 const LiftDraw = (() => {
   const num = n => Math.round(n).toLocaleString('ko-KR');
   function setup(cv) {
@@ -1021,20 +1035,22 @@ const LiftDraw = (() => {
     face([[-W / 2, D, 0], [W / 2, D, 0], [W / 2, D, top], [-W / 2, D, top]], C.back, C.line);
     for (const e of [-1, 1]) if (sees([e * W / 2, 0, 0], [-e, 0, 0])) face([[e * W / 2, 0, 0], [e * W / 2, D, 0], [e * W / 2, D, top], [e * W / 2, 0, top]], C.wall3, C.line);
     // 박스. 문선에서 둘로 나누어 안쪽을 먼저 그리고 앞벽을 그린 뒤 바깥쪽을 그린다.
-    const { L, T, H } = s.box, l = L / 2, t = T / 2, q = (u, v, z) => place(s, u, v, z);
-    const sides = [[[-l, -t], [l, -t], C.face], [[l, -t], [l, t], C.front], [[l, t], [-l, t], C.face], [[-l, t], [-l, -t], C.front]];
-    const part = inside => {
-      face(cut([q(-l, -t, 0), q(l, -t, 0), q(l, t, 0), q(-l, t, 0)].map(p => [p[0] + 40, p[1] + (inside ? 40 : 0), 0]), inside), C.shade);
-      for (const [a, b, c] of sides) {
-        const A = q(a[0], a[1], 0), B = q(b[0], b[1], 0);
-        if (!sees(A, [B[1] - A[1], A[0] - B[0], 0])) continue;
-        face(cut([A, B, [B[0], B[1], H], [A[0], A[1], H]], inside), c, C.edge, 1.2);
-        if (c !== C.face) continue;
+    // 얇은 쪽으로 기울인 박스(roll, 도)는 아래 모서리로 바닥에 닿은 채 기울고, 차지하는 폭의 한가운데가 at에 온다.
+    const { L, T, H } = s.box, l = L / 2, t = T / 2, ro = (s.roll || 0) * Math.PI / 180, rc = Math.cos(ro), rs = Math.sin(ro), q = (u, v, z) => place(s, u, v, z);
+    const at3 = (u, v, z) => q(u, v * rc + z * rs - H * rs / 2, z * rc - v * rs + t * rs), foot = T * rc + H * rs, ground = [q(-l, -foot / 2, 0), q(l, -foot / 2, 0), q(l, foot / 2, 0), q(-l, foot / 2, 0)];
+    // 면마다 네 꼭짓점과 바깥쪽 방향(u, v, z)
+    const faces = [[[-l, -t, 0], [l, -t, 0], [l, -t, H], [-l, -t, H], [0, -1, 0], C.face], [[l, t, 0], [-l, t, 0], [-l, t, H], [l, t, H], [0, 1, 0], C.face], [[l, -t, 0], [l, t, 0], [l, t, H], [l, -t, H], [1, 0, 0], C.front], [[-l, t, 0], [-l, -t, 0], [-l, -t, H], [-l, t, H], [-1, 0, 0], C.front], [[-l, -t, H], [l, -t, H], [l, t, H], [-l, t, H], [0, 0, 1], C.top]];
+    const part = (inside, red) => {
+      if (!red) face(cut(ground.map(p => [p[0] + 40, p[1] + (inside ? 40 : 0), 0]), inside), C.shade);
+      for (const f of faces) {
+        const p = f.slice(0, 4).map(c => at3(c[0], c[1], c[2])), O = at3(0, 0, 0), N = at3(f[4][0], f[4][1], f[4][2]);
+        if (!sees(p[0], [N[0] - O[0], N[1] - O[1], N[2] - O[2]])) continue;
+        face(cut(p, inside), red || f[5], red ? 0 : C.edge, 1.2);
+        if (red || f[5] !== C.face) continue;
         // 박스의 위쪽 화살표. 짧은 쪽을 바닥에 대면 화살표도 함께 눕는다.
-        const n = Math.min(L, H) * .2, on = (u, z) => { const f = .5 + u / L; return [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, H / 2 + z]; }, R = (u, z) => s.side ? on(z, -u) : on(u, z);
+        const n = Math.min(L, H) * .2, m = f[4][1], on = (u, z) => at3(-u * m, m * t, H / 2 + z), R = (u, z) => s.side ? on(z, -u) : on(u, z);
         face(cut([R(-n, 0), R(n, 0), R(0, n * 1.1)], inside), C.mark); face(cut([R(-n * .4, -n), R(n * .4, -n), R(n * .4, 2), R(-n * .4, 2)], inside), C.mark);
       }
-      face(cut([q(-l, -t, H), q(l, -t, H), q(l, t, H), q(-l, t, H)], inside), C.top, C.edge, 1.2);
     };
     // 넘어가는 박스. 넓은 면(두 장)과 둘레(네 장)를 함께 돌린다.
     const tip = () => {
@@ -1060,8 +1076,8 @@ const LiftDraw = (() => {
     if (s.shut > 0) for (const e of [[dl, dl + door / 2 * s.shut], [dr - door / 2 * s.shut, dr]]) face([[e[0], 0, 0], [e[1], 0, 0], [e[1], 0, dh], [e[0], 0, dh]], C.leaf, C.door, 1.5);
     face([[dl, 0, 0], [dl, 0, dh], [dr, 0, dh], [dr, 0, 0]], 0, C.door, 4);
     if (lean) tip(); else part(false);
-    if (s.out) { const b = [q(-l, -t, 0), q(l, -t, 0), q(l, t, 0), q(-l, t, 0)], o = cut(b, false); if (o.length > 2) { for (let i = 0; i < o.length; i++) { const A = o[i], B = o[(i + 1) % o.length]; if (sees(A, [B[1] - A[1], A[0] - B[0], 0])) face([A, B, [B[0], B[1], H], [A[0], A[1], H]], C.bad); } face(o.map(p => [p[0], p[1], H]), C.bad); } }
-    if (H > dh) { const y = Math.min(...[q(-l, -t, 0), q(l, -t, 0), q(l, t, 0), q(-l, t, 0)].map(p => p[1])); face([[dl, 0, dh], [dr, 0, dh], [dr, 0, H], [dl, 0, H]], C.bad); }
+    if (s.out) part(false, C.bad);
+    if (H > dh && !s.leans) face([[dl, 0, dh], [dr, 0, dh], [dr, 0, H], [dl, 0, H]], C.bad);
     const m = P([off, 0, dh]); label(g, `문 ${num(door)} × ${num(dh)}`, m[0], m[1] - 15, C.door, 15, C.card);
     const f = P([0, D, top]); label(g, `내부 ${num(W)} × ${num(D)}`, f[0], Math.max(16, f[1] - 13), C.ink, 15, C.card);
   }
@@ -1078,10 +1094,13 @@ const LiftView = (() => {
   // 옆으로 세웠을 때의 판단. 납작한 박스가 아니거나 들어가지 않으면 null
   function side(b, r) {
     if (!flat(b)) return null;
-    const v = check(b.h, b.w, b.t, r);
+    const v = check(b.h, b.w, b.t, r), lean = v.level === 'no' && leaning(b, r);
+    if (lean) return { level: 'tight', lean };
     if (v.level !== 'ok' && v.level !== 'tight') return null;
     return v.level === 'ok' || passes(b.h, b.t, r) ? v : null;
   }
+  // 옆으로 세우면 문보다 높은 박스를 기울인 채 넣는 경우. 비스듬히 돌릴 때는 기울여 넓어진 폭으로 계산해 조심스럽게 본다.
+  const leaning = (b, r) => b.w > r[7] && LiftSim.leans(b.t, b.w, r[6], r[7]).find(x => passes(b.h, x.wide, r)) || null;
   // 문을 지나 들어가는 길이 있는지. 단지 하나에 카드가 수십 장일 수 있어, 치수가 같으면 다시 계산하지 않는다.
   const known = new Map();
   function passes(L, T, r) {
@@ -1119,12 +1138,13 @@ const LiftView = (() => {
   // i는 카드 번호. 단추(data-sim)를 누르면 그 카드의 승강기로 연다. -1이면 단추를 빼고 그린다(사용 방법의 예시).
   function card(b, r, i, boxText) {
     const up = tell(b.w, b.h, b.t, r), s = up.go || !up.level ? null : side(b, r);
-    const level = s ? 'tight' : up.level || '', text = !s ? up.text : s.level === 'ok' ? '옆으로 세우면 들어갑니다.' : '옆으로 세우면 빠듯합니다.';
+    const level = s ? 'tight' : up.level || '', text = !s ? up.text : s.lean ? '옆으로 세워 기울이면 빠듯합니다.' : s.level === 'ok' ? '옆으로 세우면 들어갑니다.' : '옆으로 세우면 빠듯합니다.';
     return `<div class="verdict ${level}">${text}<div class="has"><small>${boxText}${level === 'no' ? ' <span>사다리차 확인</span>' : ''}</small>${up.level && i >= 0 ? `<button type="button" class="see" data-sim="${i}" aria-label="반입 모습 ${NAME}">${NAME}</button>` : ''}</div></div>`;
   }
 
   let now = null, box, row, pose = 0, door = 0, t = 0, raf = 0, colors, az = 30, grab = null, from = null;
   let goal = null, tilt = null; // 자세를 바꾸는 중: 바꿀 자세, 옆으로 기운 정도(0은 똑바로, 1은 옆으로)
+  const LEAN = .16; // 기울이는 데 쓰는 시간의 비율
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   const paint = () => { const c = getComputedStyle($('sim')), v = n => c.getPropertyValue('--' + n).trim(); colors = { ink: v('ink'), card: v('card'), hall: v('hall'), wall3: v('wall3'), back: v('back3'), floor: v('floor'), line: v('edge'), door: v('hot'), glass: v('pane3'), leaf: v('leaf'), top: v('b-top'), face: v('b-face'), front: v('b-front'), edge: v('b-edge'), mark: v('b-edge'), bad: v('bad'), shade: v('shade3') }; };
   function make() {
@@ -1155,13 +1175,14 @@ const LiftView = (() => {
     matchMedia('(prefers-color-scheme:dark)').addListener(() => { if (on()) { paint(); draw(); } });
   }
   function plan() {
-    const L = pose ? box.h : Math.max(box.w, box.t), H = pose ? box.w : box.h, T = Math.min(box.w, box.t), dh = row[7], high = H > dh, wide = T > row[6];
-    const v = pose ? tell(box.h, box.w, box.t, row) : tell(box.w, box.h, box.t, row), mid = way(L, T, row, 0), other = !mid.inside && !high && !wide && v.level === 'tight' ? beside(L, T, row) : null;
+    const L = pose ? box.h : Math.max(box.w, box.t), H = pose ? box.w : box.h, T = Math.min(box.w, box.t), dh = row[7], lean = pose ? (side(box, row) || {}).lean : null, high = H > dh && !lean, wide = T > row[6], F = lean ? lean.wide : T;
+    const v = lean ? { level: 'tight', text: '기울어진 채 들어갑니다.', why: `박스 높이 ${cm(H)}cm, 문 높이 ${cm(dh)}cm. 안에서도 기울어진 상태입니다.` } : pose ? tell(box.h, box.w, box.t, row) : tell(box.w, box.h, box.t, row), mid = way(L, F, row, 0), other = !mid.inside && !high && !wide && v.level === 'tight' ? beside(L, F, row) : null;
+    if (pose && high && v.level) v.why += ' 기울여도 들어가지 않습니다.';
     const w = other && door ? other : mid;
     let p = LiftSim.smooth(w);
     // 박스가 문보다 높으면 문 앞에서 멈춘다
     if (high) { p = p.slice(0, Math.max(2, p.findIndex(s => s.y + L / 2 > -LiftSim.SILL - 30))); const e = p[p.length - 1].at || 1; p.forEach(s => { s.at /= e; }); }
-    now = { p, inside: w.inside && !high, left: w.left, high, wide, other, v, scene: { box: { L, T, H }, side: !!pose, door: row[6], dh, W: row[8], D: row[9], off: w.m.off } };
+    now = { p, lean, inside: w.inside && !high, left: w.left, high, wide, other, v, scene: { box: { L, T, H }, side: !!pose, door: row[6], dh, W: row[8], D: row[9], off: w.m.off } };
     $('simpose').hidden = !flat(box); $('simdoor').hidden = !other;
     press('simpose', pose); press('simdoor', door);
   }
@@ -1175,7 +1196,7 @@ const LiftView = (() => {
   const ladder = () => check(box.w, box.h, box.t, row).level === 'no' && !side(box, row) ? '<br>사다리차가 필요할 수 있습니다.' : '';
   function words() {
     const n = now, s = n.scene, q = s.at, [head, more, cls] = goal != null || tilt != null ? [(goal != null ? goal : pose) ? '옆으로 세우는 중' : '똑바로 세우는 중', `박스 ${cm(box.w)}×${cm(box.h)}×${cm(box.t)}cm`, ''] : t < .995
-      ? q.y + s.box.L / 2 < 0 ? ['문 앞', `문 폭 ${cm(s.door)}cm, 박스 두께 ${cm(s.box.T)}cm`, ''] : q.a > 80 ? ['문을 지나는 중', '박스가 곧게 들어갑니다.', ''] : ['안에서 도는 중', '앞쪽이 구석으로 가고 뒤쪽이 들어옵니다.', '']
+      ? n.lean && t < LEAN ? ['기울이는 중', `박스 높이 ${cm(s.box.H)}cm, 문 높이 ${cm(s.dh)}cm`, ''] : q.y + s.box.L / 2 < 0 ? ['문 앞', `문 폭 ${cm(s.door)}cm, 박스 두께 ${cm(s.box.T)}cm`, ''] : q.a > 80 ? ['문을 지나는 중', n.lean ? '기울어진 채 들어갑니다.' : '박스가 곧게 들어갑니다.', ''] : ['안에서 도는 중', '앞쪽이 구석으로 가고 뒤쪽이 들어옵니다.', '']
       : !n.inside && n.v.level === 'tight' ? n.other ? ['가운데 문이면 안 들어갈 수 있습니다.', '문이 한쪽에 있으면 들어가는 크기입니다.', 'tight'] : [n.v.text, n.v.why, 'tight']
       : n.other ? ['한쪽 문이면 들어가는 크기입니다.', '문 위치는 정보에 없습니다. 현장에서 확인해 주세요.', 'tight']
       : [n.v.text, n.v.why + (n.v.level === 'no' ? ladder() : ''), n.v.level];
@@ -1185,7 +1206,10 @@ const LiftView = (() => {
   function draw() {
     if (!on()) return;
     const s = now.scene;
-    s.at = LiftSim.pose(now.p, Math.min(1, t / .9)); s.out = goal == null && t >= .995 && !now.inside && !now.high; s.shut = now.inside ? Math.max(0, (t - .9) / .1) : 0;
+    // 기울여 넣는 박스는 문 앞에서 먼저 기울인다
+    const rest = now.lean ? LEAN : 0, k = rest ? Math.min(1, t / rest) : 0;
+    s.roll = now.lean && tilt == null ? now.lean.deg * k * k * (3 - 2 * k) : 0; s.leans = !!now.lean;
+    s.at = LiftSim.pose(now.p, Math.max(0, Math.min(1, (t - rest) / (.9 - rest)))); s.out = goal == null && t >= .995 && !now.inside && !now.high; s.shut = now.inside ? Math.max(0, (t - .9) / .1) : 0;
     s.tilt = tilt == null ? null : { k: tilt, way: az < 0 ? -1 : 1, L: box.w, H: box.h };
     LiftDraw.solid($('sim').querySelector('canvas'), s, colors, { az, el: 38 });
     $('simslide').value = Math.round(t * 1000); words();
