@@ -202,8 +202,9 @@ summary{min-height:52px;padding:12px 16px;border-radius:var(--r-card);background
 @keyframes shut{from{clip-path:inset(0 0 calc(100% - 100vh) 0 round 18px);opacity:1}to{clip-path:inset(0 0 calc(100% - 48px) 0 round 18px);opacity:0}}
 ::view-transition-old(lift0),::view-transition-new(lift0){height:auto}::view-transition-group(lift0){overflow:clip;border-radius:18px;z-index:1}::view-transition-old(lift1),::view-transition-new(lift1){height:auto}::view-transition-group(lift1){overflow:clip;border-radius:18px;z-index:1}::view-transition-old(lift2),::view-transition-new(lift2){height:auto}::view-transition-group(lift2){overflow:clip;border-radius:18px;z-index:1}::view-transition-old(lift3),::view-transition-new(lift3){height:auto}::view-transition-group(lift3){overflow:clip;border-radius:18px;z-index:1}
 /* 카드의 단추와 반입 모습 화면(view.js) */
-.has{display:flex;flex-wrap:wrap;align-items:center;margin-left:-8px}.has small{flex:1 1 10em;margin-left:8px}.has small span{display:block}
-.see{flex:none;margin-left:8px;white-space:nowrap;min-height:48px;padding:0 14px;border-radius:var(--r-btn);background:var(--card);color:var(--ink);font-size:16px;font-weight:600}
+.has{display:flex;flex-wrap:wrap;align-items:center;margin-left:-8px}.has small{flex:1 1 9em;margin-left:8px}
+@media(max-width:345px){.word{display:none}}
+button.verdict{width:100%;text-align:start}.open{flex:none;margin-left:8px;padding:0 12px;border-radius:12px;background:var(--card);color:var(--ink);font-size:16px;line-height:24px;font-weight:600}
 #sim{--hall:#e6e7eb;--back3:#dfe1e7;--wall3:#d0d3db;--pane3:#7c808c47;--leaf:#b9bdc8d9;--shade3:#0000001f;--sel:#fff;--b-top:#e9c48f;--b-face:#d3a062;--b-front:#b98549;--b-edge:#7a5424;--bad:#d4183de0;
 position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;background:var(--bg);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
 @media(prefers-color-scheme:dark){#sim{--hall:#242429;--back3:#43444d;--wall3:#4c4e58;--pane3:#a0a4b03d;--leaf:#5b5e69d9;--shade3:#0006;--sel:#5b5d64}}
@@ -216,8 +217,13 @@ position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;background:var(--bg);over
 #simwarn{flex:none;overflow:hidden;max-height:0}.flow #simwarn{transition:max-height .32s cubic-bezier(.32,.72,0,1)}#simwarn .warn{margin:0;padding-top:8px}
 #simview{flex:1 0 260px;position:relative;margin-top:8px;border-radius:var(--r-card);background:var(--card);overflow:hidden}
 #simview canvas{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:pan-y}
+.ruler{position:absolute;visibility:hidden;font-size:100px;line-height:1;width:0;overflow:hidden}
 #simsay{margin-top:8px;min-height:72px}#simslide{display:block;width:100%;height:48px;margin:0;accent-color:var(--key)}#sim .big{margin-top:0;flex:none}#sim .foot{margin-top:8px}
 body.sim{overflow:hidden}
+
+/* 가로 화면, 플립 커버처럼 낮으면 결과를 내려 보지 않게 한다. 넓으면 그림을 왼쪽에 두고, 좁으면 결과를 그림 위에 둔다. 세로 화면은 그대로다. */
+@media(max-height:480px){#sim h2{font-size:17px}#simview{order:1;flex:1 0 130px}#simslide,#simplay,#sim .foot{order:2}#simsay{min-height:0}}
+@media(max-height:480px) and (min-width:560px){#sim>div{display:block;position:relative;max-width:900px;padding-left:calc(50% + 8px);min-height:0}#simview{position:fixed;left:16px;left:max(16px,calc(50% - 434px));right:calc(50% + 8px);top:calc(16px + env(safe-area-inset-top));bottom:calc(16px + env(safe-area-inset-bottom));margin:0}}
 
 </style></head><body class="home">
 <div id="top" class="in"><h1><span id="brand"><img src="data:image/png;base64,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" alt="" width="28" height="28">엘베핏</span><span id="ask" hidden>어느 현장으로 가세요?</span></h1><button id="help" class="text" type="button">사용 방법</button></div>
@@ -837,7 +843,7 @@ const LiftLive = (() => {
 <script>
 // 박스(가로, 높이, 두께 mm)를 세운 채 승강기에 넣을 수 있는지 어림한다. 화면 코드는 ui.js에 있다.
 // 답: { level: 'ok' | 'tight' | 'no' | null(자료로 알 수 없음), why }
-// 내부 높이는 자료에 없어 보지 않는다. 문은 한가운데 있다고 본다(한쪽에 있으면 문에서 돌릴 자리가 오히려 넓다).
+// 내부 높이는 자료에 없어 보지 않는다. 문은 한가운데 있다고 본다.
 const LiftFit = (() => {
   const TURNS = Array.from({ length: 91 }, (_, i) => { const a = i * Math.PI / 180; return [Math.cos(a), Math.sin(a)]; });
   // 바닥에 비스듬히라도 놓이는지. L은 긴 쪽, T는 짧은 쪽
@@ -996,9 +1002,10 @@ const LiftDraw = (() => {
     if (fill) { g.closePath(); g.fillStyle = fill; g.fill(); }
     if (line) { if (fill) g.closePath(); g.strokeStyle = line; g.lineWidth = lw || 1; g.stroke(); }
   };
-  const label = (g, t, x, y, c, size, back) => {
+  const label = (g, t, x, y, c, size, back, W) => {
     g.font = `700 ${size || 15}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    if (back) { const w = g.measureText(t).width / 2 + 7, h = (size || 15) * .8; g.fillStyle = back; g.beginPath(); g.moveTo(x - w + 6, y - h); g.arcTo(x + w, y - h, x + w, y + h, 6); g.arcTo(x + w, y + h, x - w, y + h, 6); g.arcTo(x - w, y + h, x - w, y - h, 6); g.arcTo(x - w, y - h, x + w, y - h, 6); g.fill(); }
+    const half = g.measureText(t).width / 2 + 7; x = Math.max(half, Math.min(W - half, x)); // 옆으로 잘리지 않게
+    if (back) { const w = half, h = (size || 15) * .8; g.fillStyle = back; g.beginPath(); g.moveTo(x - w + 6, y - h); g.arcTo(x + w, y - h, x + w, y + h, 6); g.arcTo(x + w, y + h, x - w, y + h, 6); g.arcTo(x - w, y + h, x - w, y - h, 6); g.arcTo(x - w, y - h, x + w, y - h, 6); g.fill(); }
     g.fillStyle = c; g.fillText(t, x, y);
   };
   // y=0(문선)을 기준으로 안쪽이나 바깥쪽만 남긴다
@@ -1078,8 +1085,10 @@ const LiftDraw = (() => {
     if (lean) tip(); else part(false);
     if (s.out) part(false, C.bad);
     if (H > dh && !s.leans) face([[dl, 0, dh], [dr, 0, dh], [dr, 0, H], [dl, 0, H]], C.bad);
-    const m = P([off, 0, dh]); label(g, `문 ${num(door)} × ${num(dh)}`, m[0], m[1] - 15, C.door, 15, C.card);
-    const f = P([0, D, top]); label(g, `내부 ${num(W)} × ${num(D)}`, f[0], Math.max(16, f[1] - 13), C.ink, 15, C.card);
+    const z = 16 * (view.zoom || 1), m = P([off, 0, dh]);
+    if (h < 180 * (view.zoom || 1)) return; // 아주 낮은 화면에서는 글씨가 그림을 가린다. 같은 숫자가 카드에 있다
+    label(g, `문 ${num(door)} × ${num(dh)}`, m[0], m[1] - z, C.door, z, C.card, w);
+    const f = P([0, D, top]); label(g, `내부 ${num(W)} × ${num(D)}`, f[0], Math.max(z, Math.min(f[1] - 13, m[1] - z * 2.8)), C.ink, z, C.card, w);
   }
   return { solid };
 })();
@@ -1089,7 +1098,7 @@ const LiftDraw = (() => {
 // 냉장고, 세탁기처럼 두꺼운 박스는 똑바로 선 모습만 보인다.
 const LiftView = (() => {
   const NAME = 'View'; // 카드 단추의 이름(사용자 결정). 사용 방법의 글도 이것을 쓴다
-  const $ = id => document.getElementById(id), cm = v => String(Math.round(v / 10)), check = (w, h, t, r) => LiftFit.check({ w, h, t }, r);
+  const $ = id => document.getElementById(id), cm = v => String(Math.round(v) / 10), check = (w, h, t, r) => LiftFit.check({ w, h, t }, r);
   const flat = b => b.t <= 350 && b.t * 2 <= b.h && b.h < b.w;
   // 옆으로 세웠을 때의 판단. 납작한 박스가 아니거나 들어가지 않으면 null
   function side(b, r) {
@@ -1106,65 +1115,68 @@ const LiftView = (() => {
   function passes(L, T, r) {
     const key = [L, T, r[6], r[8], r[9]].join();
     if (!known.has(key)) {
-      const off = (r[8] - r[6]) / 2, go = o => LiftSim.walk(L, T, r[8], r[9], r[6], true, o);
       if (known.size > 500) known.clear();
-      known.set(key, go(0) || (off > 20 && (go(-off) || go(off))));
+      known.set(key, way(L, T, r, true));
     }
     return known.get(key);
   }
-  const way = (L, T, r, off) => LiftSim.walk(L, T, r[8], r[9], r[6], false, off);
-  // 문이 한쪽에 있으면 들어가는지. 문 위치는 자료에 없다.
-  function beside(L, T, r) { const off = (r[8] - r[6]) / 2; if (off > 20) for (const o of [-off, off]) { const x = way(L, T, r, o); if (x.inside) return x; } return null; }
+  // 문은 늘 가운데에 있다고 본다(사용자 결정. 문 위치는 자료에 없고, 아파트에는 한쪽 문이 거의 없다).
+  const way = (L, T, r, quick) => LiftSim.walk(L, T, r[8], r[9], r[6], quick);
 
-  // 한 자세의 판단을 짧은 문장 하나(text)와 근거가 되는 치수(why)로 적는다. 숫자는 계산한 값만 쓰고, 모자란 값은 올리고 남는 값은 내려서 적는다.
-  // 문 위치에 따라 달라지는 크기는 단정하지 않는다. go는 그 자세로 들어간다고 볼 수 있는지.
+  // 돌리지 않고 들어간 방향 그대로 실을 수 있는지(사용자 결정: 내부 깊이가 되면 돌리지 않는다). 깊이 여유가 5cm보다 적으면, 돌려서 여유 있게 들어가는 크기(ok)는 돌린다.
+  const straight = (L, D, level) => L + LiftFit.SPARE.long <= D || (L <= D && level !== 'ok');
+  // 곧게 들어가 문과 뒷벽 사이에 멈추는 길. 모양은 LiftSim.smooth의 답과 같다.
+  const path = (L, D) => { const from = -(L / 2 + LiftSim.SILL + 250), to = L / 2 + Math.min(150, (D - L) / 2); return [0, 1].map(at => ({ x: 0, y: from + (to - from) * at, a: 90, at })); };
+  // 한 자세의 판단을 짧은 문장 하나(text)와 근거가 되는 치수(why)로 적는다. 숫자는 계산한 값만 쓴다. 문은 입력한 치수와 맞게 0.1cm까지 적고, 어림한 내부 깊이는 모자란 값은 올리고 남는 값은 내려서 적는다.
+  // go는 그 자세로 들어간다고 볼 수 있는지.
   function tell(w, h, t, r) {
-    const v = check(w, h, t, r), L = Math.max(w, t), T = Math.min(w, t), [door, high, W, D] = r.slice(6, 10), short = x => Math.max(1, Math.ceil(x / 10)), turn = `문 폭 ${cm(door)}cm, 내부 폭 ${cm(W)}cm, 깊이 ${cm(D)}cm입니다.`;
+    const v = check(w, h, t, r), L = Math.max(w, t), T = Math.min(w, t), [door, high, W, D] = r.slice(6, 10), turn = `문 폭 ${cm(door)}cm, 내부 폭 ${cm(W)}cm, 깊이 ${cm(D)}cm입니다.`;
     if (!v.level) return { level: null, go: false, text: '치수 정보가 부족합니다.', why: '' };
     const at = { '문 높이': [high - h, LiftFit.SPARE.high, `박스 높이 ${cm(h)}cm, 문 높이 ${cm(high)}cm입니다.`], '문 폭': [door - T, LiftFit.SPARE.thin, `박스 두께 ${cm(T)}cm, 문 폭 ${cm(door)}cm입니다.`] };
     let lack = Object.keys(at).find(k => at[k][0] < 0);
-    if (!lack) { at['내부 깊이'] = [D - LiftFit.deep(L, T, W), LiftFit.SPARE.long, `내부 폭 ${cm(W)}cm, 깊이 ${cm(D)}cm. 박스를 비스듬히 놓고 계산했습니다.`]; if (v.level === 'no') lack = '내부 깊이'; }
-    if (lack) return { level: 'no', go: false, text: `${lack}${lack === '문 폭' ? '이' : '가'} ${short(-at[lack][0])}cm 모자랍니다.`, why: at[lack][2] };
-    if (v.level === 'ok') return { level: 'ok', go: true, text: '여유 있게 들어갑니다.', why: '문을 닫을 수 있습니다.' };
-    if (!passes(L, T, r)) return { level: 'tight', go: false, text: beside(L, T, r) ? '문 위치에 따라 다릅니다.' : '문에서 돌리기 어려워 보입니다.', why: turn };
+    if (!lack) { at['내부 깊이'] = [D - LiftFit.deep(L, T, W), LiftFit.SPARE.long, `내부 폭 ${cm(W)}cm, 깊이 ${cm(D)}cm. 박스를 비스듬히 놓고 계산했습니다.`]; if (v.level === 'tight' && L <= D) at['내부 깊이'] = [D - L, LiftFit.SPARE.long, `박스 길이 ${cm(L)}cm, 내부 깊이 ${cm(D)}cm입니다.`]; if (v.level === 'no') lack = '내부 깊이'; }
+    if (lack) return { level: 'no', go: false, text: `${lack}${lack === '문 폭' ? '이' : '가'} ${lack === '내부 깊이' ? Math.max(1, Math.ceil(-at[lack][0] / 10)) : cm(-at[lack][0])}cm 모자랍니다.`, why: at[lack][2] };
+    if (v.level === 'ok') return { level: 'ok', go: true, text: '여유 있게 들어갑니다.', why: straight(L, D, 'ok') ? '돌리지 않고 그대로 실을 수 있습니다.' : '비스듬히 돌려 넣으면 문을 닫을 수 있습니다.' };
+    if (!passes(L, T, r)) return { level: 'no', go: false, turn: true, text: '돌려 넣을 공간이 모자랍니다.', why: turn };
     const k = Object.keys(at).filter(k => at[k][0] < at[k][1]).sort((a, b) => at[a][0] - at[b][0])[0];
     if (!k) return { level: 'tight', go: true, text: '들어가지만 돌릴 공간이 좁습니다.', why: turn };
-    return { level: 'tight', go: true, text: `${k} 여유가 ${at[k][0] < 10 ? '거의 없습니다.' : Math.floor(at[k][0] / 10) + 'cm뿐입니다.'}`, why: at[k][2] };
+    return { level: 'tight', go: true, text: `${k} 여유가 ${at[k][0] < 10 ? '거의 없습니다.' : (k === '내부 깊이' ? Math.floor(at[k][0] / 10) : cm(at[k][0])) + 'cm뿐입니다.'}`, why: at[k][2] };
   }
 
-  // 카드의 판단은 두 줄이다. 첫 줄은 짧은 문장 하나, 둘째 줄은 박스 치수와 단추. 근거와 주의할 말은 이 화면(open) 안에서 보인다.
+  // 카드의 판단은 두 줄이다. 첫 줄은 짧은 문장 하나, 둘째 줄은 박스 치수와 View 글자. 상자 전체가 단추라 글자는 작아도 누르기 쉽다. 근거와 주의할 말은 이 화면(open) 안에서 보인다.
   // 기호나 이모지는 쓰지 않고(사용자 결정) 문장과 색으로 나눈다. 문장만 읽어도 뜻이 같아야 한다. 360px 화면에서 한 줄에 들어가는 길이로 쓴다.
   // 옆으로 세우라고 권하는 말로 읽히지 않게, 들어가는 크기인지만 적는다.
-  // i는 카드 번호. 단추(data-sim)를 누르면 그 카드의 승강기로 연다. -1이면 단추를 빼고 그린다(사용 방법의 예시).
+  // 사다리차 안내는 이 화면(open)과 목록 아래 안내(ui.js)에 있다.
+  // i는 카드 번호. 상자(data-sim)를 누르면 그 카드의 승강기로 연다. -1이면 단추를 빼고 그린다(사용 방법의 예시).
   function card(b, r, i, boxText) {
     const up = tell(b.w, b.h, b.t, r), s = up.go || !up.level ? null : side(b, r);
     const level = s ? 'tight' : up.level || '', text = !s ? up.text : s.lean ? '옆으로 세워 기울이면 빠듯합니다.' : s.level === 'ok' ? '옆으로 세우면 들어갑니다.' : '옆으로 세우면 빠듯합니다.';
-    return `<div class="verdict ${level}">${text}<div class="has"><small>${boxText}${level === 'no' ? ' <span>사다리차 확인</span>' : ''}</small>${up.level && i >= 0 ? `<button type="button" class="see" data-sim="${i}" aria-label="반입 모습 ${NAME}">${NAME}</button>` : ''}</div></div>`;
+    const see = up.level && i >= 0, tag = see ? 'button' : 'div';
+    return `<${tag}${see ? ` type="button" data-sim="${i}"` : ''} class="verdict ${level}${see ? ' see' : ''}">${text}<span class="has"><small>${boxText.replace(/^박스 /, '<span class="word">박스 </span>')}</small>${see ? `<span class="open">${NAME}</span>` : ''}</span></${tag}>`;
   }
 
-  let now = null, box, row, pose = 0, door = 0, t = 0, raf = 0, colors, az = 30, grab = null, from = null;
+  let now = null, box, row, pose = 0, t = 0, raf = 0, colors, az = 30, grab = null, from = null;
   let goal = null, tilt = null; // 자세를 바꾸는 중: 바꿀 자세, 옆으로 기운 정도(0은 똑바로, 1은 옆으로)
-  const LEAN = .16; // 기울이는 데 쓰는 시간의 비율
+  const LEAN = .16, PLAY = 2400, TIP = 340; // 기울이는 데 쓰는 시간의 비율, 들어가는 시간과 넘어가는 시간(ms)
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   const paint = () => { const c = getComputedStyle($('sim')), v = n => c.getPropertyValue('--' + n).trim(); colors = { ink: v('ink'), card: v('card'), hall: v('hall'), wall3: v('wall3'), back: v('back3'), floor: v('floor'), line: v('edge'), door: v('hot'), glass: v('pane3'), leaf: v('leaf'), top: v('b-top'), face: v('b-face'), front: v('b-front'), edge: v('b-edge'), mark: v('b-edge'), bad: v('bad'), shade: v('shade3') }; };
   function make() {
     const e = document.createElement('section');
     e.id = 'sim'; e.hidden = true; e.setAttribute('role', 'dialog'); e.setAttribute('aria-modal', 'true'); e.setAttribute('aria-label', '반입 모습');
-    e.innerHTML = `<div><div class="top"><h2>반입 모습</h2><button type="button" class="text" id="simclose">닫기</button></div>
+    e.innerHTML = `<b class="ruler" aria-hidden="true">가</b><div><div class="top"><h2>반입 모습</h2><button type="button" class="text" id="simclose">닫기</button></div>
 <div class="tabs" id="simpose"><i></i><button type="button" data-v="0">똑바로</button><button type="button" data-v="1">옆으로 세움</button></div>
-<div class="tabs" id="simdoor"><i></i><button type="button" data-v="0">가운데 문</button><button type="button" data-v="1">한쪽 문</button></div>
 <div id="simwarn"><p class="warn">옆으로 세우지 말라고 안내하는 TV도 있습니다. 제품 설명서를 확인해 주세요.</p></div>
 <div id="simview"><canvas role="img" aria-label="박스가 승강기에 들어가는 그림"></canvas></div>
 <div id="simsay" class="verdict" role="status"></div>
 <input id="simslide" type="range" min="0" max="1000" value="0" aria-label="박스 움직이기">
 <button type="button" class="big" id="simplay">다시 보기</button>
-<p class="foot">참고용 그림입니다. 내부 높이는 정보에 없어 문 높이로 계산했고, 승강기 앞 복도 공간은 계산하지 않았습니다.</p></div>`;
+<p class="foot">참고용 그림입니다. 문이 가운데에 있다고 보고 계산했습니다. 내부 높이는 정보에 없어 문 높이로 계산했고, 승강기 앞 복도 공간은 계산하지 않았습니다.</p></div>`;
     document.body.appendChild(e);
     $('simclose').onclick = () => history.back();
     $('simplay').onclick = play;
     $('simslide').oninput = x => { settle(); t = x.target.value / 1000; draw(); };
     const pick = f => x => { const b = x.target.closest('button'); if (b) f(+b.dataset.v); };
-    $('simpose').onclick = pick(turn); $('simdoor').onclick = pick(v => { settle(); door = v; plan(); play(); });
+    $('simpose').onclick = pick(turn);
     // 손가락으로 옆으로 밀면 그림이 돌아간다
     const cv = e.querySelector('canvas');
     cv.addEventListener('pointerdown', x => { grab = [x.clientX, az]; cv.setPointerCapture(x.pointerId); });
@@ -1176,15 +1188,13 @@ const LiftView = (() => {
   }
   function plan() {
     const L = pose ? box.h : Math.max(box.w, box.t), H = pose ? box.w : box.h, T = Math.min(box.w, box.t), dh = row[7], lean = pose ? (side(box, row) || {}).lean : null, high = H > dh && !lean, wide = T > row[6], F = lean ? lean.wide : T;
-    const v = lean ? { level: 'tight', text: '기울어진 채 들어갑니다.', why: `박스 높이 ${cm(H)}cm, 문 높이 ${cm(dh)}cm. 안에서도 기울어진 상태입니다.` } : pose ? tell(box.h, box.w, box.t, row) : tell(box.w, box.h, box.t, row), mid = way(L, F, row, 0), other = !mid.inside && !high && !wide && v.level === 'tight' ? beside(L, F, row) : null;
+    const v = lean ? { level: 'tight', text: '기울어진 채 들어갑니다.', why: `박스 높이 ${cm(H)}cm, 문 높이 ${cm(dh)}cm. 안에서도 기울어진 상태입니다.` } : pose ? tell(box.h, box.w, box.t, row) : tell(box.w, box.h, box.t, row), go = !high && !wide && straight(L, row[9], v.level), w = go ? { inside: true, left: 0 } : way(L, F, row, false);
     if (pose && high && v.level) v.why += ' 기울여도 들어가지 않습니다.';
-    const w = other && door ? other : mid;
-    let p = LiftSim.smooth(w);
+    let p = go ? path(L, row[9]) : LiftSim.smooth(w);
     // 박스가 문보다 높으면 문 앞에서 멈춘다
     if (high) { p = p.slice(0, Math.max(2, p.findIndex(s => s.y + L / 2 > -LiftSim.SILL - 30))); const e = p[p.length - 1].at || 1; p.forEach(s => { s.at /= e; }); }
-    now = { p, lean, inside: w.inside && !high, left: w.left, high, wide, other, v, scene: { box: { L, T, H }, side: !!pose, door: row[6], dh, W: row[8], D: row[9], off: w.m.off } };
-    $('simpose').hidden = !flat(box); $('simdoor').hidden = !other;
-    press('simpose', pose); press('simdoor', door);
+    now = { p, go, lean, inside: w.inside && !high, left: w.left, high, wide, v, scene: { box: { L, T, H }, side: !!pose, door: row[6], dh, W: row[8], D: row[9], off: 0 } };
+    $('simpose').hidden = !flat(box); press('simpose', pose);
   }
   // 고른 표시(i)는 옆으로 미끄러지고, 설명서 안내는 펼쳐진다. 움직임은 view.css가 정한다.
   function press(id, k) {
@@ -1193,13 +1203,11 @@ const LiftView = (() => {
     if (id === 'simpose') { const w = $('simwarn'); w.style.maxHeight = k ? w.scrollHeight + 'px' : 0; w.setAttribute('aria-hidden', !k); }
   }
   // 어느 자세로도 들어가지 않을 때만 붙인다
-  const ladder = () => check(box.w, box.h, box.t, row).level === 'no' && !side(box, row) ? '<br>사다리차가 필요할 수 있습니다.' : '';
+  const ladder = () => stuck(box, row) ? '<br>사다리차가 필요할 수 있습니다.' : '';
   function words() {
     const n = now, s = n.scene, q = s.at, [head, more, cls] = goal != null || tilt != null ? [(goal != null ? goal : pose) ? '옆으로 세우는 중' : '똑바로 세우는 중', `박스 ${cm(box.w)}×${cm(box.h)}×${cm(box.t)}cm`, ''] : t < .995
-      ? n.lean && t < LEAN ? ['기울이는 중', `박스 높이 ${cm(s.box.H)}cm, 문 높이 ${cm(s.dh)}cm`, ''] : q.y + s.box.L / 2 < 0 ? ['문 앞', `문 폭 ${cm(s.door)}cm, 박스 두께 ${cm(s.box.T)}cm`, ''] : q.a > 80 ? ['문을 지나는 중', n.lean ? '기울어진 채 들어갑니다.' : '박스가 곧게 들어갑니다.', ''] : ['안에서 도는 중', '앞쪽이 구석으로 가고 뒤쪽이 들어옵니다.', '']
-      : !n.inside && n.v.level === 'tight' ? n.other ? ['가운데 문이면 안 들어갈 수 있습니다.', '문이 한쪽에 있으면 들어가는 크기입니다.', 'tight'] : [n.v.text, n.v.why, 'tight']
-      : n.other ? ['한쪽 문이면 들어가는 크기입니다.', '문 위치는 정보에 없습니다. 현장에서 확인해 주세요.', 'tight']
-      : [n.v.text, n.v.why + (n.v.level === 'no' ? ladder() : ''), n.v.level];
+      ? n.lean && t < LEAN ? ['기울이는 중', `박스 높이 ${cm(s.box.H)}cm, 문 높이 ${cm(s.dh)}cm`, ''] : q.y + s.box.L / 2 < 0 ? ['문 앞', `문 폭 ${cm(s.door)}cm, 박스 두께 ${cm(s.box.T)}cm`, ''] : q.a > 80 ? ['문을 지나는 중', n.lean ? '기울어진 채 들어갑니다.' : n.go ? '돌리지 않고 그대로 들어갑니다.' : '박스가 곧게 들어갑니다.', ''] : ['안에서 도는 중', '앞쪽이 구석으로 가고 뒤쪽이 들어옵니다.', '']
+      : [n.v.text, (n.v.turn ? `박스가 약 ${Math.max(1, Math.ceil(n.left / 10))}cm 문 밖에 남습니다.` : n.v.why) + (n.v.level === 'no' ? ladder() : ''), n.v.level];
     const html = `${head}<small>${more}</small>`;
     if (now.said !== html) { now.said = html; $('simsay').innerHTML = html; $('simsay').className = 'verdict ' + cls; }
   }
@@ -1211,13 +1219,13 @@ const LiftView = (() => {
     s.roll = now.lean && tilt == null ? now.lean.deg * k * k * (3 - 2 * k) : 0; s.leans = !!now.lean;
     s.at = LiftSim.pose(now.p, Math.max(0, Math.min(1, (t - rest) / (.9 - rest)))); s.out = goal == null && t >= .995 && !now.inside && !now.high; s.shut = now.inside ? Math.max(0, (t - .9) / .1) : 0;
     s.tilt = tilt == null ? null : { k: tilt, way: az < 0 ? -1 : 1, L: box.w, H: box.h };
-    LiftDraw.solid($('sim').querySelector('canvas'), s, colors, { az, el: 38 });
+    LiftDraw.solid($('sim').querySelector('canvas'), s, colors, { az, el: 38, zoom });
     $('simslide').value = Math.round(t * 1000); words();
   }
   // 자세를 바꾸는 움직임을 그만두고 고른 자세로 맞춘다
   function settle() {
     cancelAnimationFrame(raf); tilt = null;
-    if (goal != null) { pose = goal; goal = null; door = 0; plan(); }
+    if (goal != null) { pose = goal; goal = null; plan(); }
   }
   function run(ms, each, end) {
     let first = 0;
@@ -1229,35 +1237,41 @@ const LiftView = (() => {
   function turn(v) {
     if (v === (goal != null ? goal : pose)) return;
     settle();
-    if (!document.documentElement.classList.contains('flow')) { pose = v; door = 0; plan(); return play(); }
+    if (!document.documentElement.classList.contains('flow')) { pose = v; plan(); return play(); }
     goal = v; press('simpose', v);
-    const t0 = t, over = () => { settle(); t = 0; tilt = v ? 0 : 1; run(520, k => { tilt = v ? k : 1 - k; draw(); }, play); };
-    if (t0 < .02) over(); else run(200 + 250 * t0, k => { t = t0 * (1 - k); draw(); }, over);
+    const t0 = t, over = () => { settle(); t = 0; tilt = v ? 0 : 1; run(TIP, k => { tilt = v ? k : 1 - k; draw(); }, play); };
+    if (t0 < .02) over(); else run(100 + 140 * t0, k => { t = t0 * (1 - k); draw(); }, over);
   }
   function play() {
     settle();
     if (calm.matches) { t = 1; return draw(); }
     t = 0; let last = 0;
-    const step = c => { if (!on()) return; t = Math.min(1, t + (last ? Math.min(50, c - last) : 0) / 5200); last = c; draw(); if (t < 1) raf = requestAnimationFrame(step); };
+    const step = c => { if (!on()) return; t = Math.min(1, t + (last ? Math.min(120, c - last) : 0) / (now.go ? PLAY * .8 : PLAY)); last = c; draw(); if (t < 1) raf = requestAnimationFrame(step); };
     raf = requestAnimationFrame(step);
   }
+  // 열려 있는 동안 뒤의 화면은 자판 초점과 화면 읽기에서 뺀다
+  const behind = off => { for (const e of document.body.children) if (e.id !== 'sim' && !/SCRIPT|STYLE/.test(e.tagName)) { e.inert = off; off ? e.setAttribute('aria-hidden', 'true') : e.removeAttribute('aria-hidden'); } };
+  let zoom = 1; // 휴대폰의 글씨 크기 설정. 그림(canvas)의 글씨는 저절로 커지지 않아 높이를 재서 맞춘다
   const on = () => !!$('sim') && !$('sim').hidden;
   // 휴대폰의 뒤로 버튼으로 닫히게 history에 한 칸을 넣는다. 닫을 때는 늘 history.back()으로 닫고, popstate에서 hide를 부른다.
   function open(b, r) {
     if (!$('sim')) make();
-    box = b; row = r; pose = door = 0; goal = tilt = null; az = 30; from = document.activeElement;
-    history.pushState(history.state, '');
-    $('sim').hidden = false; $('sim').scrollTop = 0; document.body.classList.add('sim');
+    box = b; row = r; pose = 0; goal = tilt = null; az = 30; from = document.activeElement;
+    history.pushState({ ...history.state, sim: 1 }, ''); // sim은 이 화면이 열려 있던 칸이라는 표시(ui.js가 다시 켜질 때 본다)
+    $('sim').hidden = false; behind(true);
+    zoom = Math.max(1, Math.min(1.5, $('sim').querySelector('.ruler').offsetHeight / 100 || 1)); $('sim').scrollTop = 0; document.body.classList.add('sim');
     paint(); plan(); play(); $('simclose').focus({ preventScroll: true });
   }
   // 열려 있었으면 닫고 true
   function hide() {
     if (!on()) return false;
-    cancelAnimationFrame(raf); $('sim').hidden = true; document.body.classList.remove('sim');
+    cancelAnimationFrame(raf); $('sim').hidden = true; behind(false); document.body.classList.remove('sim');
     if (from && from.isConnected) from.focus({ preventScroll: true });
     return true;
   }
-  return { NAME, card, open, hide, on, flat, side };
+  // 어느 자세로도 들어가지 않는지
+  const stuck = (b, r) => tell(b.w, b.h, b.t, r).level === 'no' && !side(b, r);
+  return { NAME, card, stuck, open, hide, on, flat, side };
 })();
 </script>
 <script>
@@ -1348,7 +1362,8 @@ function go(next, push = true) {
   history[push ? 'pushState' : 'replaceState'](st, '');
 }
 const back = () => st.d > 0 ? history.back() : (go({ v: 'home' }, false), q.value = '', render());
-addEventListener('popstate', e => { if (LiftView.hide()) return; save(); st = e.state || { v: 'home', d: 0 }; if (q.value !== (st.q || '')) { q.value = st.q || ''; q.blur(); } render(); });
+let skip = null; // 되돌린 칸에서 다시 그리지 않고 할 일
+addEventListener('popstate', e => { const f = skip; skip = null; if (LiftView.hide() || f) return f?.(); save(); st = e.state || { v: 'home', d: 0 }; if (q.value !== (st.q || '')) { q.value = st.q || ''; q.blur(); } render(); });
 window.appBack = () => { if (LiftView.on()) { history.back(); return true; } if (boxOpen(false)) return true; if (st.v === 'home' && aim) { q.blur(); return true; } if (st.d > 0) { history.back(); return true; } if (st.v !== 'home') { back(); return true; } return false; };
 
 // 최근 검색. 이 휴대폰에만 두고 하루가 지나면 지운다. 호수는 남기지 않는다.
@@ -1381,13 +1396,13 @@ const cm = v => String(v / 10), boxText = b => `박스 ${cm(b.w)}×${cm(b.h)}×$
 function plan(r) {
   const [dw, , cw, cd] = [r[6], r[7], r[8], r[9]];
   if (!cw || !cd) return '<div class="soft">치수 정보 없음</div>';
-  const k = 190 / Math.max(2400, cw * 1.12), w = cw * k, d = cd * k, mid = 130, x = mid - w / 2, o = Math.min(dw || 0, cw) * k, top = 32, by = top + d, side = x - 13;
-  const t = (at, v, more = '') => `<text ${at} text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)"${more}>${v}</text>`;
-  return `<svg viewBox="0 0 230 ${Math.ceil(by + 34)}" role="img" aria-label="내부 폭 ${num(cw)}, 깊이 ${num(cd)}, 문 폭 ${num(dw) ?? '정보 없음'}">
+  const k = 176 / Math.max(2400, cw * 1.12), w = cw * k, d = cd * k, mid = 136, x = mid - w / 2, o = Math.min(dw || 0, cw) * k, top = 38, by = top + d, side = x - 17;
+  const t = (at, v, more = '') => `<text ${at} text-anchor="middle" font-size="29" font-weight="700" fill="var(--ink)"${more}>${v}</text>`;
+  return `<svg viewBox="0 0 230 ${Math.ceil(by + 40)}" role="img" aria-label="내부 폭 ${num(cw)}, 깊이 ${num(cd)}, 문 폭 ${num(dw) ?? '정보 없음'}">
 <rect x="${x}" y="${top}" width="${w}" height="${d}" rx="5" fill="var(--floor)" stroke="var(--steel)" stroke-width="5"/>
 ${o ? `<path d="M${mid - o / 2} ${by}h${o}" stroke="var(--card)" stroke-width="8"/><path d="M${mid - o / 2} ${by}h${o}" stroke="var(--hot)" stroke-width="4"/>` : ''}
-${t(`x="${mid}" y="20"`, num(cw))}${t(`x="${side}" y="${top + d / 2}"`, num(cd), ` transform="rotate(-90 ${side} ${top + d / 2})"`)}
-${o ? `<text x="${mid}" y="${by + 28}" text-anchor="middle" font-size="22" font-weight="700" fill="var(--hot)">문 ${num(dw)}</text>` : ''}</svg>`;
+${t(`x="${mid}" y="25"`, num(cw))}${t(`x="${side}" y="${top + d / 2}"`, num(cd), ` transform="rotate(-90 ${side} ${top + d / 2})"`)}
+${o ? `<text x="${mid}" y="${by + 32}" text-anchor="middle" font-size="29" font-weight="700" fill="var(--hot)">문 ${num(dw)}</text>` : ''}</svg>`;
 }
 let shown = []; // 화면의 카드마다 어느 승강기인지. LiftView가 쓴다
 function card(rows, floor, name, box) {
@@ -1435,7 +1450,7 @@ function building(g, dong, floor) {
   const old = box && box.at !== g.id ? '<div class="tell old"><span>이전에 입력한 박스로 확인했습니다. 박스가 다르면 삭제해 주세요.</span><button type="button" class="text" data-act="boxdel">삭제</button></div>' : '';
   const tell = dong && !res.matched ? `<p class="tell miss">${esc(dong)}동 승강기를 찾지 못해 단지 전체를 표시했습니다. 현장에서 확인해 주세요.</p>` : '';
   return head + count(res.rows.length) + `${dongBar(g, res.matched ? dong : null)}${tell}${old}${mixed}${(shown = [], cards.map(c => card(c, floor, g.name, box)).join(''))}${status && status.kind !== 'bad' ? line('', ' end') : ''}
-<p class="foot">${box ? '박스를 똑바로 싣는 기준입니다. ' : ''}내부 높이는 정보에 없고, 표시된 크기도 실제와 다를 수 있습니다. 반입 전 현장에서 확인해 주세요.</p>${tellBox()}`;
+<p class="foot">${box && cards.some(c => LiftView.stuck(box, c[0])) ? '박스가 들어가지 않으면 사다리차가 필요할 수 있습니다. ' : ''}${box ? '문이 가운데에 있다고 보고 계산했습니다. ' : ''}내부 높이는 정보에 없고, 표시된 크기도 실제와 다를 수 있습니다. 반입 전 현장에서 확인해 주세요.</p>${tellBox()}`;
 }
 // 잘못된 정보 신고. 누르면 신고 글을 복사하고 안내를 보인 뒤, 버튼으로 카카오톡 채팅방을 연다. 층과 호수는 넣지 않는다.
 // 받는 곳을 바꿀 때는 이 주소만 바꾼다. 앱은 open.kakao.com과 pf.kakao.com(채널) 주소만 연다(MainActivity.chat).
@@ -1511,7 +1526,7 @@ function help() {
   const first = [
     ['검색', '검색할 지역을 고르고, 아파트 이름이나 주소에 동을 붙여 입력하고 <b>검색</b>을 눌러 주세요. 복사한 주소가 있으면 <b>복사한 주소 붙여넣기</b>만 누르면 됩니다.', '<span class="fld">은마아파트 3동</span><span class="btn">검색</span><span class="btn lite">복사한 주소 붙여넣기</span>'],
     ['동 선택', '배송할 동을 눌러 주세요. 동이 많으면 <b>모두 보기</b>를 눌러 주세요.', '<span class="seg"><span>1동</span><span>2동</span><span class="on">3동</span></span>'],
-    ['박스 크기 확인', '<b>상자 버튼</b>을 누르고 박스의 가로, 높이, 두께를 입력하면 실을 수 있는지 알려 드립니다. <b>' + LiftView.NAME + '</b> 버튼을 누르면 박스가 문을 지나는 모습이 나옵니다. 입력한 크기는 하루 뒤 삭제됩니다.', LiftView.card({ w: 1200, h: 800, t: 200 }, [0, 0, 0, 0, 0, 0, 900, 2100, 1600, 1500], -1, '박스 120×80×20cm')]];
+    ['박스 크기 확인', '<b>상자 버튼</b>을 누르고 박스의 가로, 높이, 두께를 입력하면 실을 수 있는지 알려 드립니다. 결과의 <b>' + LiftView.NAME + '</b>를 누르면 박스가 문을 지나는 모습이 나옵니다. 입력한 크기는 하루 뒤 삭제됩니다.', LiftView.card({ w: 1200, h: 800, t: 200 }, [0, 0, 0, 0, 0, 0, 900, 2100, 1600, 1500], -1, '박스 120×80×20cm')]];
   const more = [
     ['승강기 그림', '승강기를 위에서 내려다본 그림입니다. 위쪽 숫자가 폭, 옆쪽 숫자가 깊이, 붉은 선이 문입니다.', `<span style="max-width:190px;margin:auto">${plan([0, 0, 0, 0, 0, 0, 900, 2100, 1600, 1500])}</span>`],
     ['아래쪽 버튼', '검색 결과 화면 아래에 있습니다. 화면을 내리면 검색 버튼만 남고, 올리면 다시 나옵니다.', [['dockbox', '박스 크기 확인'], ['docksearch', '검색칸으로 이동'], ['dockpaste', '복사한 주소로 검색']].map(([id, t]) => `<span class="key">${$(id).innerHTML}${t}</span>`).join('')],
@@ -2016,7 +2031,8 @@ out.addEventListener('keydown', e => {
   if (now.group.dongList.includes(v)) setDong(v);
 });
 
-st = history.state?.v ? history.state : st;
+const left = !!history.state?.sim;
+st = history.state?.v ? { ...history.state } : st; delete st.sim;
 // 안드로이드가 앱을 닫았다가 되살리면 실시간으로 받은 결과가 없다. '못 찾음'으로 보이지 않게 다시 찾는다.
 const again = LiftLive.hasKey() && ((st.v === 'q' && !!st.done) || (st.v === 'b' && String(st.id).startsWith('live ')));
 history.replaceState(st, '');
@@ -2024,8 +2040,10 @@ q.value = st.q || '';
 window.liftReady = true;
 render(again);
 // 다른 앱에서 글자를 골라 이 앱을 누르면 그 글자로 바로 찾는다. 앱이 켜져 있을 때는 앱이 appText를 부른다.
-window.appText = () => { const t = window.LiftNative?.shared?.(); if (t) submit(t); };
-appText();
+// 반입 모습이 열려 있으면 그 칸을 먼저 닫는다. 그대로 두면 예전 건물의 그림이 새 결과를 덮는다.
+window.appText = () => { const t = window.LiftNative?.shared?.(); if (!t) return; if (LiftView.on()) { skip = () => submit(t); history.back(); } else submit(t); };
+// 반입 모습을 연 채 앱이 닫혔다가 되살아났으면 그 칸을 걷어 낸다. 그대로 두면 뒤로 버튼이 한 번 헛돈다.
+if (left) { skip = appText; history.back(); } else appText();
 }
 </script>
 <script>
