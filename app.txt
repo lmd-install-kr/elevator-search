@@ -1,5 +1,5 @@
-code=21
-name=0.21
+code=23
+name=0.23
 min=26
-note=검색 중 창을 밝게 바꾸고 화면을 정리했습니다. 
-file=elevator-0.21.apk 13310323 bdce13878a88c5e8bc4cf38bd57ca02b6fd6c91443684f34c56cf576dc14fcfd
+note=하단 막대 움직임을 고치고 더 보기, 되돌리기를 넣었습니다. 
+file=elevator-0.23.apk 13462131 b7c074ea18a8a1def63c26a116179db43b9d1e044761de17fd0f21465ce0193b

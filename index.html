@@ -5,8 +5,9 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0f0f11" media="(prefers-color-scheme:dark)">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'self';img-src data:">
-<link rel="icon" href="data:,">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'self';img-src 'self' data:;manifest-src 'self';worker-src 'self'">
+<link rel="icon" href="data:,"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="app.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="승강기 검색">
 <style>
 /* 디자인 규칙. 새 화면을 만들 때도 여기 값만 쓴다.
    모서리: 바깥 판 22 = 안쪽 버튼 14 + 여백 8, 카드 18, 카드나 묶음 안의 조각 12. 간격: 4, 8, 12, 16, 24. 글자: 28, 22, 17, 15. 굵기: 400, 600, 700.
@@ -14,12 +15,16 @@
 :root{color-scheme:light dark;--r-out:22px;--r-card:18px;--r-btn:14px;--r-in:12px;
 --bg:#f4f4f6;--card:#fff;--ink:#1c1c1e;--soft:#5a5a62;--line:#e2e2e7;--fill:#e9e9ed;--key:#9c1136;--onkey:#fff;--hot:#9c1136;--tint:#fbe9ee;--steel:#c9cbd1;--floor:#f1f2f4;--glass1:#ffffffcc;--glass2:#ffffff8c;--rim:#ffffffcc;--shine:#fff;--shade:#3a101c2e;--solid:#fff;--wash1:#f7ccd7;--wash2:#d6def3;--good:#1b6b3c;--goodbg:#e5f3ea;--care:#7d4a00;--carebg:#fcf0d9;--dock:#ffffffeb}
 @media(prefers-color-scheme:dark){:root{--bg:#0f0f11;--card:#1c1c1f;--ink:#f4f4f6;--soft:#a6a6ae;--line:#323237;--fill:#2a2a2f;--key:#c2244f;--hot:#ff8fab;--tint:#3a1622;--steel:#5b5d64;--floor:#2a2a2f;--glass1:#44444dc4;--glass2:#26262c94;--rim:#ffffff38;--shine:#ffffff66;--shade:#0009;--solid:#2a2a2f;--wash1:#5a1830;--wash2:#1d2b4d;--good:#7fd6a0;--goodbg:#16301f;--care:#f0c46f;--carebg:#36290f;--dock:#2c2c32eb}}
+/* 휴대폰에서 고대비를 켜면 테두리와 옅은 글씨를 진하게 한다. */
+@media(prefers-contrast:more){:root{--line:#767680;--steel:#6a6a72;--soft:#3a3a40;--rim:#767680}}@media(prefers-contrast:more) and (prefers-color-scheme:dark){:root{--line:#8e8e98;--steel:#a2a2ac;--soft:#d2d2d8;--rim:#8e8e98}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
 .in{max-width:640px;margin:auto;padding-left:16px;padding-right:16px}
 button,input{font:inherit;color:inherit}
-button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;transition:transform .15s,opacity .15s}button:active{opacity:.7;transform:scale(.97)}
+button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;transition:transform .15s,opacity .15s}
+/* 누르는 순간 바로 바뀌고, 뗄 때만 부드럽게 돌아온다. */
+button:active,#dock button:active{opacity:.6;transition-duration:0s}button:active{transform:scale(.97)}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 h1,h2,h3,p{margin:0}
 h1{font-size:28px;line-height:1.25;letter-spacing:-.02em;font-weight:700}
@@ -32,7 +37,7 @@ h3{font-size:17px;line-height:1.4;font-weight:600}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle 230px at 96% 270px,var(--wash1),transparent),radial-gradient(circle 280px at 0 560px,var(--wash2),transparent)}
 .glass{padding:7px;border-radius:var(--r-out);background:linear-gradient(160deg,var(--glass1),var(--glass2));-webkit-backdrop-filter:blur(14px) saturate(190%);backdrop-filter:blur(14px) saturate(190%);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--shine),inset 0 -1px 0 var(--rim),0 8px 24px var(--shade)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--solid)}}
-@media(prefers-reduced-transparency:reduce){.glass{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.glass{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
 /* liquid-glass-js가 켜지면 유리를 canvas로 그린다. 켜지지 않는 휴대폰은 위의 CSS 유리를 그대로 쓴다. */
 .glass-canvas{display:none}.lg .glass{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;isolation:isolate}#bar .glass{position:relative}
 .lg .glass-canvas{display:block;position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);z-index:-1;border-radius:inherit;pointer-events:none}
@@ -45,6 +50,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .field{flex:999 1 6em;position:relative}
 #q{display:block;width:100%;height:48px;border:1px solid var(--line);border-radius:var(--r-btn);background:var(--card);padding:0 44px 0 14px;text-overflow:ellipsis;appearance:none;-webkit-appearance:none}
 #q::placeholder,#dong::placeholder{color:var(--soft);opacity:1}#q::-webkit-search-cancel-button{display:none}
+.look{display:none;position:absolute;left:14px;top:0;height:100%;width:20px;color:var(--soft);pointer-events:none}.home .look{display:block}
 #clear{position:absolute;right:0;top:0;width:44px;height:100%}
 #clear svg{padding:5px;width:22px;height:22px;border-radius:50%;background:var(--soft);color:var(--card);stroke-width:3.4}
 button svg{display:block;margin:auto;flex:none}.line{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -53,7 +59,7 @@ button svg{display:block;margin:auto;flex:none}.line{fill:none;stroke:currentCol
 #search .spin{--w:3px;width:24px;height:24px;margin:auto;color:inherit}
 .calm #search{background:var(--tint);color:var(--hot)}.calm .tools:has(#q:focus) #search{background:var(--key);color:var(--onkey)}
 #paste{display:none;min-height:48px;border-radius:var(--r-btn);background:var(--card);color:var(--hot);font-weight:600;width:100%}
-.home #back{display:none}.home #bar{padding-top:12px;background:none}.home .field{flex-basis:100%}.home #q{height:56px}.home #search{width:100%;min-height:56px}.home #paste{display:block}
+.home #back{display:none}.home #bar{padding-top:12px;background:none}.home .field{flex-basis:100%}.home #q{height:56px;padding-left:42px}.home #search{width:100%;min-height:56px}.home #paste{display:block}
 /* 플립 커버 화면, 가로, 화면 나누기처럼 낮으면 처음 화면의 검색줄을 고정하지 않는다. 고정하면 아래 내용을 볼 자리가 없다. */
 @media(max-height:600px){.home #bar{position:relative}}@media(max-height:345px){#bar{position:relative}}
 #hint{color:var(--hot);background:var(--card);border-radius:var(--r-btn);margin-top:8px;padding:8px 14px;font-size:15px}
@@ -68,7 +74,8 @@ main{padding-top:16px;padding-bottom:40px}
 .go b{display:block;font-weight:600}.go small{color:var(--soft);font-size:15px;display:block}
 .pick{width:100%;border-radius:var(--r-card);background:var(--card)}.pick .cell{flex-wrap:wrap}.pick small{flex:none}.pick b{flex:1 0 auto;max-width:100%;text-align:end}
 .del{width:48px;min-height:52px;color:var(--soft);flex:none}
-.listed{margin-top:12px}
+.listed{margin-top:12px}.more{background:var(--card)!important;color:var(--hot)!important}
+.undo{display:flex;align-items:center;gap:12px;margin-top:12px;padding:4px 16px;min-height:52px;border-radius:var(--r-btn);background:var(--card);font-size:15px}.undo span{flex:1}
 .areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:16px}.areas button{min-height:52px;border-radius:var(--r-btn);background:var(--card);font-weight:600}.areas button[aria-pressed=true]{background:var(--key);color:var(--onkey)}
 .lift,.page,.step{padding:16px}.lift+.lift,.page+.page,.step+.step{margin-top:12px}.page p{margin-top:8px}
 .big{display:block;width:100%;min-height:52px;border-radius:var(--r-btn);background:var(--key);color:var(--onkey);font-weight:700;padding:0 16px;margin-top:16px}.big+.big{margin-top:8px}.big.calm{background:var(--fill);color:var(--ink)}
@@ -91,7 +98,7 @@ body.busy main{padding-bottom:112px}
 /* 결과의 제목 아래 줄: 대수와 배송 층, 언제 정보인지, 새로고침 */
 .meta{display:flex;align-items:center;gap:12px;margin-top:4px;min-height:48px;font-size:15px;color:var(--soft)}.meta>div{flex:1}
 .meta button{flex:none;white-space:nowrap;min-height:44px;padding:0 14px;border-radius:var(--r-btn);background:var(--card);color:var(--hot);font-weight:600}
-.live.ok{color:var(--good)}.live.bad{color:var(--hot)}
+.live.ok{color:var(--good)}.live.bad{color:var(--care)}#keybad{color:var(--hot)}
 .dongs{display:flex;gap:8px;margin:12px 0;align-items:center}
 .dongs input{flex:none;width:5.75em;height:48px;border:1px solid var(--line);border-radius:var(--r-btn);background:var(--card);padding:0 12px}
 /* 한 판에 붙은 묶음 버튼. 고른 동만 진한 색으로 떠 보인다. */
@@ -99,7 +106,8 @@ body.busy main{padding-bottom:112px}
 .chip{flex:none;position:relative;height:44px;min-width:56px;border-radius:var(--r-in);padding:0 14px;white-space:nowrap}.chip+.chip::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--steel)}.chip[aria-pressed=true]{background:var(--key);color:var(--onkey);font-weight:700;padding:0 16px}.chip[aria-pressed=true]::before,.chip[aria-pressed=true]+.chip::before{display:none}
 #nodong{height:44px;padding:0 14px;line-height:44px;font-size:15px;color:var(--soft)}
 .tell{background:var(--fill);border-radius:var(--r-btn);padding:12px 16px;margin:12px 0;font-size:15px}.tell.miss{background:var(--carebg);color:var(--care)}
-.warn{color:var(--hot);font-weight:600;font-size:15px;margin-top:4px}
+/* 붉은색은 누르는 것과 고른 것에 쓰고, 주의할 말은 갈색으로 쓴다. 잘못 넣었다는 말(#boxbad, #keybad)만 붉은색이다. */
+.warn{color:var(--care);font-weight:600;font-size:15px;margin-top:4px}
 /* 화면이 좁거나 글씨가 커서 치수가 다 안 들어가면 그림을 아래로 내리고 치수를 먼저 보인다. 숫자 끝이 잘리면 안 된다. */
 .size{display:flex;flex-wrap:wrap-reverse;gap:12px 16px;align-items:center;margin:12px 0}
 .size>div{flex:9 1 0;min-width:84px}.size>div+div{flex-grow:11;min-width:min-content}
@@ -109,18 +117,31 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0;b
 /* 박스가 들어가는지. 판단은 승강기 칸 안에 적고, 결과마다 바탕색이 다르다. */
 .verdict{display:block;margin-top:12px;padding:8px 12px;border-radius:var(--r-in);background:var(--fill);font-weight:700}.verdict small{display:block;font-size:15px;font-weight:400;color:var(--ink)}
 .verdict.ok{background:var(--goodbg);color:var(--good)}.verdict.tight{background:var(--carebg);color:var(--care)}.verdict.no{background:var(--tint);color:var(--hot)}
-/* 결과 화면 아래의 도구 막대. 아래로 내리면 단추들이 합쳐져 오른쪽의 동그란 단추(박스) 하나가 되고, 위로 올리면 다시 펼쳐진다. */
-#dock{position:fixed;z-index:2;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;height:52px;padding:0 4px;overflow:hidden;border-radius:26px;color:var(--ink);background:var(--dock);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:0 8px 24px var(--shade),0 1px 3px #0000001f,inset 0 0 0 1px var(--rim);transform:translateX(calc(16px + 50% - 50vw));transition:transform .42s cubic-bezier(.3,1.2,.45,1),padding .3s}
-#dock button{flex:none;width:64px;height:52px;transition:width .34s cubic-bezier(.3,1,.4,1),opacity .2s,visibility .34s}#dock svg{width:26px;height:26px;fill:currentColor}#dock .on{color:var(--hot)}
-.mini #dock{transform:none;padding:0}.mini #dock button{width:0;opacity:0;visibility:hidden}.mini #dock #dockbox{width:52px;opacity:1;visibility:visible;color:var(--hot)}
+/* 결과 화면 아래의 도구 막대. 아래로 내리면 단추들이 합쳐져 오른쪽의 동그란 단추(박스) 하나가 되고, 위로 올리면 다시 펼쳐진다.
+   폭을 바꾸면 매 프레임 배치를 다시 계산해 끊기고, 폭과 위치가 따로 움직여 옆으로 튄다. 그래서 크기는 그대로 두고 둥근 틀 두 개(.hold는 오른쪽 끝, .skin은 왼쪽 끝)를 밀어 겹친 곳만 보인다.
+   움직이는 것은 transform과 opacity뿐이고 시간과 곡선(--move)이 모두 같아야 한다. */
+#dock{--move:.36s cubic-bezier(.32,.72,0,1);position:fixed;z-index:2;left:50%;width:200px;margin-left:-100px;bottom:calc(16px + env(safe-area-inset-bottom));height:52px;color:var(--ink);pointer-events:none}
+#dock .hold,#dock .skin{height:52px;overflow:hidden;border-radius:26px;transition:transform var(--move)}
+#dock .skin{position:relative;display:flex;padding:0 4px;pointer-events:auto;background:linear-gradient(160deg,var(--glass1),var(--glass2));-webkit-backdrop-filter:blur(14px) saturate(190%);backdrop-filter:blur(14px) saturate(190%)}
+#dock .skin::after,#dock .cap{content:"";position:absolute;top:0;bottom:0;pointer-events:none;border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--shine)}
+#dock .skin::after{left:0;right:26px;border-right:0;border-radius:26px 0 0 26px}#dock .cap{right:0;width:26px;border-left:0;border-radius:0 26px 26px 0;transition:transform var(--move)}
+#dock .shade{position:absolute;top:0;left:0;width:200px;height:52px;border-radius:26px;box-shadow:0 8px 24px var(--shade),0 1px 3px #0000001f;transition:opacity .18s .2s}
+/* 그림자는 틀 밖에 그려야 해서 따로 둔다. 펼친 그림자는 제자리에서 사라지고, 동그란 그림자는 오른쪽 끝을 따라간다. */
+#dock .one{left:auto;right:0;width:52px;opacity:0;transition:transform var(--move),opacity .12s}
+#dock button{flex:none;width:64px;height:52px;transition:transform var(--move),opacity .2s,visibility .36s}#dock svg{width:26px;height:26px;fill:currentColor}#dock .on{color:var(--hot)}
+.mini #dock .hold,.mini #dock .one{transform:translateX(calc(50vw - 116px))}.mini #dock .skin{transform:translateX(148px)}.mini #dock .cap{transform:translateX(-148px)}
+.mini #dock .shade{opacity:0;transition:opacity .06s}.mini #dock .one{opacity:1;transition:transform var(--move),opacity .2s .08s}.mini #dock button{opacity:0;visibility:hidden}.mini #dock #dockbox{opacity:1;visibility:inherit;transform:translateX(-10px);color:var(--hot)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#dock .skin{background:var(--solid)}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){#dock .skin{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}#dock .skin::after,#dock .cap{border-color:var(--line);box-shadow:none}}
 .busy #dock,.boxing #dock{visibility:hidden;opacity:0}
 .docked::after{content:"";position:fixed;z-index:1;left:0;right:0;bottom:0;height:88px;pointer-events:none;background:linear-gradient(transparent,var(--bg) 85%);transition:opacity .3s}.docked.mini::after{opacity:.6}.docked main{padding-bottom:104px}
-/* 막대가 바뀌어 나오는 박스 입력줄. 자판 바로 위에 붙는다. */
-#boxform{position:fixed;z-index:4;left:8px;right:8px;bottom:calc(8px + var(--kb,0px));max-width:624px;margin:auto;padding:8px;border-radius:var(--r-out);background:var(--card);box-shadow:0 8px 24px var(--shade),0 0 0 1px var(--line);animation:rise .28s cubic-bezier(.3,1.2,.45,1)}@keyframes rise{from{opacity:0;transform:translateY(14px) scaleX(.6)}}
+/* 막대가 바뀌어 나오는 박스 입력줄. 자판 바로 위에 붙는다. 상자 버튼에서 커지며 나오고 그리로 작아지며 들어간다(ui.js의 boxOpen). */
+#boxform{position:fixed;z-index:4;left:8px;right:8px;bottom:calc(8px + var(--kb,0px));max-width:624px;margin:auto;padding:8px;border-radius:var(--r-out);background:var(--card);box-shadow:0 8px 24px var(--shade),0 0 0 1px var(--line);transform-origin:var(--from,50%) calc(100% - 34px);opacity:0;transform:scale(.3,.7);pointer-events:none;transition:transform .2s cubic-bezier(.4,0,.6,1),opacity .16s}
+#boxform.on{opacity:1;transform:none;pointer-events:auto;transition:transform .32s cubic-bezier(.32,.72,0,1),opacity .14s}
 .cells{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}.cells label{flex:1 1 60px;font-size:15px;color:var(--soft);white-space:nowrap;text-align:center}.cells input{display:block;width:100%;height:48px;border:1px solid var(--line);border-radius:var(--r-btn);background:var(--bg);color:var(--ink);padding:0 4px;font-size:17px;font-weight:600;text-align:center}.cells input:focus-visible{outline-offset:-1px}.cells input.miss{border:2px solid var(--hot)}
 .cells button{flex:0 0 auto;min-width:64px;min-height:48px;padding:0 14px;border-radius:var(--r-btn);background:var(--key);color:var(--onkey);font-weight:700}
 #boxbad{color:var(--hot);font-weight:600;font-size:15px;text-align:center;padding:4px 0 8px}
-@media(prefers-reduced-motion:reduce){#dock,#dock button,#boxform{transition:none;animation:none}}
+@media(prefers-reduced-motion:reduce){#dock *,#dock .skin,#dock button{transition:none}#boxform,#boxform.on{transform:none;transition:opacity .15s}button:active{transform:none}}
 /* 사용 방법 */
 .step p{margin-top:4px}.step .no{color:var(--hot);margin-right:8px}
 .pic{background:var(--bg);border-radius:var(--r-in);padding:12px;margin-top:12px}.pic>*+*{margin-top:8px}.pic span{display:block}.pic .fld{background:var(--card);border:1px solid var(--line);border-radius:var(--r-in);padding:10px 12px}.pic .btn{background:var(--key);color:var(--onkey);border-radius:var(--r-in);padding:10px;font-weight:700;text-align:center}.pic .btn.lite{background:var(--card);color:var(--hot);font-weight:600}
@@ -134,12 +155,12 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0;b
 <div id="top" class="in"><h1>승강기 검색</h1><button id="help" class="text" type="button">사용 방법</button></div>
 <header id="bar"><div class="glass"><div class="tools">
 <button id="back" type="button" aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="title"></h2>
-<div class="field"><input id="q" type="search" aria-label="아파트 이름이나 주소" placeholder="아파트 이름이나 주소" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="clear" type="button" aria-label="입력 내용 삭제" hidden><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+<div class="field"><svg class="look line" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 16.5L21 21M18.5 11a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0z"/></svg><input id="q" type="search" aria-label="아파트 이름이나 주소" placeholder="아파트 이름이나 주소" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="clear" type="button" aria-label="입력 내용 삭제" hidden><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
 <button id="search" type="button">검색</button><button id="paste" type="button">복사한 주소 붙여넣기</button></div>
 <p id="hint" role="status" hidden></p></div></header>
 <main class="in" id="out"></main>
 <!-- 아이콘: Phosphor Icons (MIT), https://phosphoricons.com -->
-<nav id="dock" aria-label="도구" hidden><button type="button" id="dockbox" aria-label="박스 크기 확인"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M225.6,62.64l-88-48.17a19.91,19.91,0,0,0-19.2,0l-88,48.17A20,20,0,0,0,20,80.19v95.62a20,20,0,0,0,10.4,17.55l88,48.17a19.89,19.89,0,0,0,19.2,0l88-48.17A20,20,0,0,0,236,175.81V80.19A20,20,0,0,0,225.6,62.64ZM128,36.57,200,76,178.57,87.73l-72-39.42Zm0,78.83L56,76,81.56,62l72,39.41ZM44,96.79l72,39.4v76.67L44,173.44Zm96,116.07V136.19l24-13.13V152a12,12,0,0,0,24,0V109.92l24-13.13v76.65Z"/></svg></button><button type="button" id="dockpaste" aria-label="복사한 주소로 검색"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M172,164a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,164Zm-12-52H96a12,12,0,0,0,0,24h64a12,12,0,0,0,0-24Zm60-64V216a20,20,0,0,1-20,20H56a20,20,0,0,1-20-20V48A20,20,0,0,1,56,28H90.53a51.88,51.88,0,0,1,74.94,0H200A20,20,0,0,1,220,48ZM100.29,60h55.42a28,28,0,0,0-55.42,0ZM196,52H178.59A52.13,52.13,0,0,1,180,64v8a12,12,0,0,1-12,12H88A12,12,0,0,1,76,72V64a52.13,52.13,0,0,1,1.41-12H60V212H196Z"/></svg></button><button type="button" id="docktell" aria-label="잘못된 정보 신고"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M120,128a16,16,0,1,1-16-16A16,16,0,0,1,120,128Zm32-16a16,16,0,1,0,16,16A16,16,0,0,0,152,112Zm84,16A108,108,0,0,1,78.77,224.15L46.34,235A20,20,0,0,1,21,209.66l10.81-32.43A108,108,0,1,1,236,128Zm-24,0A84,84,0,1,0,55.27,170.06a12,12,0,0,1,1,9.81l-9.93,29.79,29.79-9.93a12.1,12.1,0,0,1,3.8-.62,12,12,0,0,1,6,1.62A84,84,0,0,0,212,128Z"/></svg></button></nav>
+<nav id="dock" aria-label="도구" hidden><i class="shade"></i><i class="shade one"></i><div class="hold"><div class="skin"><button type="button" id="dockbox" aria-label="박스 크기 확인"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M225.6,62.64l-88-48.17a19.91,19.91,0,0,0-19.2,0l-88,48.17A20,20,0,0,0,20,80.19v95.62a20,20,0,0,0,10.4,17.55l88,48.17a19.89,19.89,0,0,0,19.2,0l88-48.17A20,20,0,0,0,236,175.81V80.19A20,20,0,0,0,225.6,62.64ZM128,36.57,200,76,178.57,87.73l-72-39.42Zm0,78.83L56,76,81.56,62l72,39.41ZM44,96.79l72,39.4v76.67L44,173.44Zm96,116.07V136.19l24-13.13V152a12,12,0,0,0,24,0V109.92l24-13.13v76.65Z"/></svg></button><button type="button" id="dockpaste" aria-label="복사한 주소로 검색"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M172,164a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,164Zm-12-52H96a12,12,0,0,0,0,24h64a12,12,0,0,0,0-24Zm60-64V216a20,20,0,0,1-20,20H56a20,20,0,0,1-20-20V48A20,20,0,0,1,56,28H90.53a51.88,51.88,0,0,1,74.94,0H200A20,20,0,0,1,220,48ZM100.29,60h55.42a28,28,0,0,0-55.42,0ZM196,52H178.59A52.13,52.13,0,0,1,180,64v8a12,12,0,0,1-12,12H88A12,12,0,0,1,76,72V64a52.13,52.13,0,0,1,1.41-12H60V212H196Z"/></svg></button><button type="button" id="docktell" aria-label="잘못된 정보 신고"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M40.14,46.88A12,12,0,0,0,36,56V224a12,12,0,0,0,24,0V181.72c22.84-17.12,42.1-9.12,70.68,5,16.23,8,34.74,17.2,54.8,17.2,14.72,0,30.28-4.94,46.38-18.88A12,12,0,0,0,236,176V56a12,12,0,0,0-19.86-9.07c-24.71,21.41-44.53,13.31-74.82-1.68C113.19,31.27,78.17,13.94,40.14,46.88ZM212,170.26c-22.84,17.13-42.1,9.11-70.68-5C118.16,153.76,90.33,140,60,153.87V61.69c22.84-17.12,42.1-9.12,70.68,5,16.23,8,34.74,17.2,54.8,17.2A63,63,0,0,0,212,78.08Z"/></svg></button><i class="cap"></i></div></div></nav>
 <form id="boxform" aria-label="박스 크기" novalidate hidden><p id="boxbad" role="alert" hidden>가로, 높이, 두께를 모두 입력해 주세요.</p><div class="cells"><label>가로(cm)<input id="boxw" inputmode="decimal" autocomplete="off" enterkeyhint="next"></label><label>높이(cm)<input id="boxh" inputmode="decimal" autocomplete="off" enterkeyhint="next"></label><label>두께(cm)<input id="boxt" inputmode="decimal" autocomplete="off" enterkeyhint="done"></label><button>확인</button></div></form>
 <div id="pop" role="status" hidden><div class="plate"><i class="spin"></i><div><b>검색 중 <span id="popsec" aria-hidden="true"></span></b><span id="poptext"></span></div><button type="button" id="popstop">취소</button></div></div>
 <script>
@@ -759,12 +780,16 @@ const NEXT = icon('M9 5l7 7-7 7'), CROSS = icon('M6 6l12 12M18 6L6 18');
 const TITLE = { help: '사용 방법', info: '앱 정보', area: '검색 지역' };
 LiftSearch.setRegion(SET.places);
 const DATE = {}; for (const p of SET.places) if (p.open) DATE[p.name] = p.open;
+// 아이폰 앱(app-ios). 다른 앱의 선택 메뉴에 들어갈 수 없고, 새 버전은 TestFlight나 앱스토어가 알려 준다.
+const IOS = !!window.LiftNative?.ios;
 const LABEL = SET.missing.length ? `전국(${SET.missing.join(', ')} 제외)` : '전국';
 
 // 찾는 지역. 한 번 고르면 이 휴대폰에 남는다.
 const AREA = list => list.join(', ');
 const myArea = () => { let k; try { k = localStorage.getItem('area'); } catch {} return SET.choices.find(c => AREA(c) === k) || SET.choices[0]; };
 
+const PAGE = 30; // 목록에 한 번에 보이는 건물 수
+let undo = null;           // 방금 지운 최근 검색 { list: 지우기 전 목록, n: 지운 수 }. 다른 화면으로 가면 버린다.
 let st = { v: 'home', d: 0 }, index = null, turn = 0;
 let now = null;            // 화면에 있는 결과 { kind, p, group, groups, why }
 let status = null;         // 결과 맨 위 한 줄 { kind: 'ok' | 'bad' | '', text, act, label }
@@ -812,6 +837,8 @@ async function rowsOf(g) {
 // 화면 이동
 function go(next, push = true) {
   save();
+  // 목록에서 건물을 열었다가 돌아오면 보던 자리로 간다.
+  if (push && now?.kind === 'list') history.replaceState({ ...st, y: Math.round(scrollY) }, '');
   st = { ...next, d: push ? st.d + 1 : st.d };
   history[push ? 'pushState' : 'replaceState'](st, '');
 }
@@ -918,10 +945,10 @@ async function sendReport() {
 const dateOf = r => DATE[(r.group || r.groups?.[0])?.sido] || SET.places[0].open;
 const elsewhere = () => now.sure ? '' : `<div class="else"><p class="soft">${esc(AREA(now.sidos || myArea()))}에서 검색한 결과입니다.</p><button type="button" class="big calm" data-act="area">다른 지역에서 검색</button></div>`;
 function list(r) {
-  const n = num(r.groups.length), [head, sub] = r.why === 'address' ? [`같은 주소의 건물 ${n}곳`] : r.why === 'name' ? [`이름이 비슷한 건물 ${n}곳`, '입력한 주소는 찾지 못했습니다.'] : r.why === 'similar' ? [`이름이 비슷한 건물 ${n}곳`, '똑같은 이름은 찾지 못했습니다.'] : [`검색 결과 ${n}곳`];
-  const more = r.groups.length > 30 ? '30곳만 표시했습니다. 구 이름이나 번지를 함께 입력해 보세요.' : sub;
+  const n = num(r.groups.length), shown = st.more || PAGE, left = r.groups.length - shown, [head, sub] = r.why === 'address' ? [`같은 주소의 건물 ${n}곳`] : r.why === 'name' ? [`이름이 비슷한 건물 ${n}곳`, '입력한 주소는 찾지 못했습니다.'] : r.why === 'similar' ? [`이름이 비슷한 건물 ${n}곳`, '똑같은 이름은 찾지 못했습니다.'] : [`검색 결과 ${n}곳`];
+  const more = r.groups.length > PAGE ? '구 이름이나 번지를 함께 입력하면 더 빨리 찾을 수 있습니다.' : sub;
   return `<div><h2>${head}</h2>${more ? `<p class="sub">${more}</p>` : ''}${line()}</div><div class="group listed">` +
-    r.groups.slice(0, 30).map(g => `<div class="row"><button class="go" data-id="${esc(g.id)}"><span class="cell"><span><b>${esc(g.name)}</b><small>${addr(g.address)}</small><small>승강기 ${num(g.n)}대${r.p.dong && g.dongList.includes(r.p.dong) ? ` · ${esc(r.p.dong)}동 있음` : ''}</small></span>${NEXT}</span></button></div>`).join('') + '</div>' + (st.done && !liveGroups.has(r.groups[0].id) ? elsewhere() : '');
+    r.groups.slice(0, shown).map(g => `<div class="row"><button class="go" data-id="${esc(g.id)}"><span class="cell"><span><b>${esc(g.name)}</b><small>${addr(g.address)}</small><small>승강기 ${num(g.n)}대${r.p.dong && g.dongList.includes(r.p.dong) ? ` · ${esc(r.p.dong)}동 있음` : ''}</small></span>${NEXT}</span></button></div>`).join('') + '</div>' + (left > 0 ? `<button type="button" class="big more" data-act="more">${Math.min(left, PAGE)}곳 더 보기</button>` : '') + (st.done && !liveGroups.has(r.groups[0].id) ? elsewhere() : '');
 }
 // 처음 화면으로 올 때마다 종류별로 하나씩 새로 뽑는다. 바로 앞에 보여준 것은 피한다.
 let examples = [];
@@ -953,10 +980,10 @@ let fresh = false;
 const renew = () => { if (fresh && st.v === 'home' && !q.value && document.activeElement !== q) { fresh = false; location.reload(); return true; } };
 window.liftData = () => { fresh = true; renew(); };
 let checking = null; // 안내 화면의 '새 버전 확인'
-window.liftChecked = ok => { if (checking !== 'wait') return; checking = !ok ? '확인하지 못했습니다. 인터넷 연결을 확인해 주세요.' : fresh ? '새 승강기 정보를 받았습니다. 처음 화면으로 돌아가면 적용됩니다.' : news().state === 'none' ? '최신 버전을 사용 중입니다.' : '새 버전이 있습니다. 처음 화면에서 업데이트해 주세요.'; if (st.v === 'info') draw(true); };
+window.liftChecked = ok => { if (checking !== 'wait') return; checking = !ok ? '확인하지 못했습니다. 인터넷 연결을 확인해 주세요.' : fresh ? '새 승강기 정보를 받았습니다. 처음 화면으로 돌아가면 적용됩니다.' : IOS ? '최신 승강기 정보를 사용 중입니다.' : news().state === 'none' ? '최신 버전을 사용 중입니다.' : '새 버전이 있습니다. 처음 화면에서 업데이트해 주세요.'; if (st.v === 'info') draw(true); };
 function home() {
-  const rs = recent.all(), mine = myArea();
-  return newApp() + `<button type="button" class="pick go" data-act="area"><span class="cell"><small>검색 지역</small><b>${esc(AREA(mine))}</b>${NEXT}</span></button>` + (rs.length ? `<div class="head"><h3>최근 검색</h3><button class="text" data-act="wipe">전체 삭제</button></div><div class="group">${rs.map((r, i) => `<div class="row"><button class="go" data-recent="${i}"><span class="cell"><span><b>${esc(r.name)}${r.dong ? ` ${esc(r.dong)}동` : ''}</b><small>${addr(r.address)}${r.floor ? ` · ${r.floor}층` : ''}</small></span></span></button><button class="del" data-del="${i}" aria-label="${esc(r.name)} 삭제">${CROSS}</button></div>`).join('')}</div>`
+  const rs = recent.all(), mine = myArea(), undone = undo ? `<div class="undo" role="status"><span>최근 검색 ${undo.n}건을 삭제했습니다.</span><button type="button" class="text" data-act="undo">되돌리기</button></div>` : '';
+  return newApp() + `<button type="button" class="pick go" data-act="area"><span class="cell"><small>검색 지역</small><b>${esc(AREA(mine))}</b>${NEXT}</span></button>` + undone + (rs.length ? `<div class="head"><h3>최근 검색</h3><button class="text" data-act="wipe">전체 삭제</button></div><div class="group">${rs.map((r, i) => `<div class="row"><button class="go" data-recent="${i}"><span class="cell"><span><b>${esc(r.name)}${r.dong ? ` ${esc(r.dong)}동` : ''}</b><small>${addr(r.address)}${r.floor ? ` · ${r.floor}층` : ''}</small></span></span></button><button class="del" data-del="${i}" aria-label="${esc(r.name)} 삭제">${CROSS}</button></div>`).join('')}</div>`
     : `<div class="head"><h3>검색 예시</h3></div><div class="group">${examples.map(e => `<div class="row"><button class="go" data-q="${esc(e)}"><span class="cell">${esc(e)}</span></button></div>`).join('')}</div>`) +
     `<p class="foot">다른 지역은 주소에 지역 이름을 함께 입력해 주세요.</p><button type="button" class="text" id="info" data-act="info">앱 정보</button>`;
 }
@@ -966,7 +993,7 @@ function help() {
   const steps = [
     ['복사한 주소로 검색', '주문 화면에서 주소를 복사한 뒤 <b>복사한 주소 붙여넣기</b>를 눌러 주세요.', '<span class="btn lite">복사한 주소 붙여넣기</span>'],
     ['이름으로 검색', '아파트 이름과 동을 입력하고 <b>검색</b>을 눌러 주세요.', '<span class="fld">은마아파트 3동</span><span class="btn">검색</span>'],
-    ...(LiftLive.app ? [['다른 앱에서 바로 검색', '주소를 길게 눌러 선택한 뒤, 메뉴에서 <b>승강기 검색</b>을 눌러 주세요. 메뉴에 없으면 점 세 개(더보기)를 눌러 주세요.', '<span class="menu"><span>복사</span><span>모두 선택</span><span class="on">승강기 검색</span></span><span class="fld"><mark>은마아파트 3동</mark></span>']] : []),
+    ...(LiftLive.app && !IOS ? [['다른 앱에서 바로 검색', '주소를 길게 눌러 선택한 뒤, 메뉴에서 <b>승강기 검색</b>을 눌러 주세요. 메뉴에 없으면 점 세 개(더보기)를 눌러 주세요.', '<span class="menu"><span>복사</span><span>모두 선택</span><span class="on">승강기 검색</span></span><span class="fld"><mark>은마아파트 3동</mark></span>']] : []),
     ['동 선택', '배송할 동을 눌러 주세요.', '<span class="seg"><span>1동</span><span>2동</span><span class="on">3동</span></span>'],
     ['승강기 크기 확인', '승강기를 위에서 내려다본 그림입니다. 붉은 선이 문입니다.', `<span style="max-width:190px;margin:auto">${plan([0, 0, 0, 0, 0, 0, 900, 2100, 1600, 1500])}</span>`],
     ['박스 크기 확인', '<b>상자 버튼</b>을 누르고 박스의 가로, 높이, 두께를 입력하면 실을 수 있는지 알려 드립니다. 입력한 크기는 하루 뒤 삭제됩니다.', verdict({ level: 'ok' }, { w: 1200, h: 800, t: 200 })],
@@ -983,7 +1010,7 @@ function gotDates() {
 const info = () => `<div class="page"><h3>승강기 정보</h3><p>한국승강기안전공단 공공데이터를 사용합니다. ${gotDates()}</p><p>검색할 수 있는 지역: ${esc(LABEL)}</p><p>승강기 내부 높이는 제공되지 않습니다. 원본에 치수 단위가 없어 mm로 표시했습니다. 동은 승강기 설치 위치를 보고 구분했습니다. 시험용 앱이므로 반입 전 현장에서 꼭 확인해 주세요.</p></div>
 <div class="page"><h3>개인정보</h3><p>최근 검색과 박스 크기는 이 휴대폰에만 저장되고 하루가 지나면 삭제됩니다. 호수는 저장하지 않습니다. ${LiftLive.app ? '전국 검색을 할 때는 건물 이름만 공공데이터 서버로 전송됩니다.' : '입력한 주소는 외부로 전송되지 않습니다.'}</p></div>` +
   (LiftLive.builtIn ? '<div class="page"><h3>전국 검색</h3><p>아파트 이름으로 검색하면 전국의 최신 정보를 찾습니다.</p></div>' : LiftLive.app ? `<div class="page"><h3>전국 검색</h3><p>${LiftLive.hasKey() ? '인증키가 등록되어 있습니다.' : '담당자에게 받은 인증키를 입력하면 전국의 최신 정보를 검색할 수 있습니다. 인증키가 없어도 저장된 정보는 검색됩니다.'}</p><input id="key" type="password" aria-label="인증키" placeholder="인증키 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="warn" id="keybad" role="alert" hidden>인증키가 올바르지 않습니다. 다시 확인해 주세요.</p><button class="big" data-act="keysave">저장</button>${LiftLive.hasKey() ? '<button class="big calm" data-act="keydel">인증키 삭제</button>' : ''}</div>` : '') +
-  (window.LiftNative?.version ? `<div class="page"><h3>앱 버전 ${esc(LiftNative.version())}</h3><p>${checking === 'wait' ? '확인 중입니다.' : checking || '승강기 정보는 자동으로 업데이트됩니다. 새 버전이 나오면 처음 화면에서 알려 드립니다.'}</p><button type="button" class="big calm" data-act="check">업데이트 확인</button></div>` : '');
+  (window.LiftNative?.version ? `<div class="page"><h3>앱 버전 ${esc(LiftNative.version())}</h3><p>${checking === 'wait' ? '확인 중입니다.' : checking || '승강기 정보는 자동으로 업데이트됩니다.' + (IOS ? '' : ' 새 버전이 나오면 처음 화면에서 알려 드립니다.')}</p><button type="button" class="big calm" data-act="check">업데이트 확인</button></div>` : '');
 
 const blank = (title, text, act, label) => `<div class="empty"><h2>${title}</h2>${text.map(t => `<p>${t}</p>`).join('')}${act ? `<button class="big" data-act="${act}">${label}</button>` : ''}</div>`;
 const NAME = () => LiftLive.hasKey() ? '아파트 이름으로 검색하면 전국에서 찾을 수 있습니다.' : '';
@@ -1043,7 +1070,7 @@ async function render(live) {
   document.body.classList.toggle('home', st.v === 'home'); document.body.classList.toggle('plain', st.v in TITLE); $('title').textContent = TITLE[st.v] || '';
   $('top').hidden = st.v !== 'home'; $('clear').hidden = !q.value;
   hint('');
-  status = null; now = null; boxOpen(false); document.body.classList.remove('mini');
+  status = null; now = null; undo = null; boxOpen(false); document.body.classList.remove('mini');
   scrollTo(0, 0);
   if (renew()) return;
   if (st.v !== 'info') checking = null;
@@ -1053,6 +1080,7 @@ async function render(live) {
   if (mine !== turn) return;
   if (now.kind === 'building' && !liveGroups.has(now.group.id)) status = LiftLive.hasKey() && !live ? saved() : { text: dateOf(now) + ' 기준' };
   draw();
+  if (now.kind === 'list' && st.y) { scrollTo(0, st.y); document.body.classList.remove('mini'); }
   if (now.kind === 'building') remember(now.group, dongNow(), floorNow());
   if (live && LiftLive.hasKey()) askLive(mine);
 }
@@ -1204,8 +1232,10 @@ out.addEventListener('click', e => {
     if (r.id.startsWith('live ') && !liveGroups.has(r.id)) return submit(text + (r.floor ? ` ${r.floor}층` : ''));
     go({ v: 'b', id: r.id, q: text, dong: r.dong, floor: r.floor }); render();
   }
-  else if (d.del) { const rs = recent.all(); rs.splice(d.del, 1); recent.put(rs); draw(true); }
-  else if (d.act === 'wipe') { recent.put([]); draw(true); }
+  else if (d.del) { const rs = recent.all(); undo = { list: [...rs], n: 1 }; rs.splice(d.del, 1); recent.put(rs); draw(true); }
+  else if (d.act === 'wipe') { const rs = recent.all(); undo = { list: rs, n: rs.length }; recent.put([]); draw(true); }
+  else if (d.act === 'undo') { if (undo) recent.put(undo.list); undo = null; draw(true); }
+  else if (d.act === 'more') { go({ ...st, more: (st.more || PAGE) + PAGE }, false); draw(true); }
   else if (d.act === 'reload') render();
   else if (d.act === 'area') { go({ v: 'area' }); render(); }
   else if (d.area) { try { localStorage.setItem('area', d.area); } catch {} back(); }
@@ -1234,10 +1264,19 @@ addEventListener('scroll', () => {
   document.body.classList.toggle('mini', y > 8 && y > lastY);
   lastY = y;
 }, { passive: true });
-// 박스 입력줄을 열고 닫는다. 바뀐 것이 있으면 true
+const calm = matchMedia('(prefers-reduced-motion:reduce)'); // 움직임 줄이기 설정
+// 박스 입력줄을 열고 닫는다. 바뀐 것이 있으면 true. 닫히는 움직임이 끝난 뒤에 감추고, 그 전에 다시 누르면 그 자리에서 다시 열린다.
+let boxTimer;
 function boxOpen(on) {
-  const f = $('boxform'); if (f.hidden === !on) return false;
-  f.hidden = !on; document.body.classList.toggle('boxing', on); $('boxbad').hidden = true;
+  const f = $('boxform'); if (f.classList.contains('on') === on) return false;
+  clearTimeout(boxTimer);
+  if (on) {
+    f.hidden = false;
+    const b = $('dockbox').getBoundingClientRect();
+    f.style.setProperty('--from', b.left + b.width / 2 - f.offsetLeft + 'px');
+    f.offsetWidth; // 작은 모습을 한 번 계산하게 해야 커지는 움직임이 보인다
+  } else boxTimer = setTimeout(() => { f.hidden = true; }, 220);
+  f.classList.toggle('on', on); document.body.classList.toggle('boxing', on); $('boxbad').hidden = true;
   const b = boxes.get(), cells = { boxw: b?.w, boxh: b?.h, boxt: b?.t };
   for (const [id, v] of Object.entries(cells)) { $(id).classList.remove('miss'); if (on) $(id).value = v ? cm(v) : ''; else $(id).blur(); }
   if (on) $('boxw').focus({ preventScroll: true });
@@ -1252,11 +1291,11 @@ $('boxform').addEventListener('submit', e => {
   if (!x && !none) { $('boxbad').hidden = false; for (const c of cells) c.classList.toggle('miss', !(parseFloat(c.value) > 0)); return; }
   boxes.put(x); boxOpen(false); draw(true);
   const v = out.querySelector('.verdict'), y = v ? v.closest('.lift').getBoundingClientRect().top : 0, top = $('bar').offsetHeight;
-  if (v && (y < top || y > innerHeight * .6)) scrollTo({ top: y + scrollY - top - 12, behavior: 'smooth' }); // 판단이 화면 밖이면 보이게 한다
+  if (v && (y < top || y > innerHeight * .6)) scrollTo({ top: y + scrollY - top - 12, behavior: calm.matches ? 'auto' : 'smooth' }); // 판단이 화면 밖이면 보이게 한다
 });
 // 자판의 '다음'은 다음 칸으로 간다. 마지막 칸에서는 확인이 된다.
 $('boxform').addEventListener('keydown', e => { const next = { boxw: 'boxh', boxh: 'boxt' }[e.target.id]; if (e.key === 'Enter' && next) { e.preventDefault(); $(next).focus(); } });
-document.addEventListener('pointerdown', e => { if (!$('boxform').hidden && !$('boxform').contains(e.target)) boxOpen(false); });
+document.addEventListener('pointerdown', e => { if ($('boxform').classList.contains('on') && !$('boxform').contains(e.target)) boxOpen(false); });
 // 아이폰은 자판이 화면을 줄이지 않고 덮으므로 덮인 만큼 입력줄을 올린다. 안드로이드 앱은 화면이 줄어 0이다.
 if (window.visualViewport) { const up = () => document.body.style.setProperty('--kb', Math.max(0, Math.round(innerHeight - visualViewport.height - visualViewport.offsetTop)) + 'px'); visualViewport.addEventListener('resize', up); visualViewport.addEventListener('scroll', up); }
 
@@ -1289,7 +1328,7 @@ appText();
 /*
 liquid-glass-js의 container.js를 이 화면에 맞게 고친 것. https://github.com/dashersw/liquid-glass-js
 고친 점: 이미 있는 요소에 붙임. html2canvas로 페이지 전체를 한 번 찍는 대신 source()가 유리 뒤 부분만 그때그때 그려 줌.
-픽셀마다 693번 읽던 평균색 계산을 뺌. 색조를 밝은 모드와 어두운 모드로 나눔. 긴 화면에서 어긋나지 않게 highp 사용.
+픽셀마다 693번 읽던 평균색 계산을 뺌. 흐림은 무게가 거의 없는 바깥쪽을 빼 113번에서 61번으로 줄임. 색조를 밝은 모드와 어두운 모드로 나눔. 긴 화면에서 어긋나지 않게 highp 사용.
 
 MIT License
 
@@ -1541,10 +1580,10 @@ class Container {
         
         float totalWeight = 0.0;
         
-        for(float i = -6.0; i <= 6.0; i += 1.0) {
-          for(float j = -6.0; j <= 6.0; j += 1.0) {
+        for(float i = -4.0; i <= 4.0; i += 1.0) {
+          for(float j = -4.0; j <= 4.0; j += 1.0) {
             float distance = length(vec2(i, j));
-            if(distance > 6.0) continue;
+            if(distance > 4.5) continue;
             
             float weight = exp(-(distance * distance) / (2.0 * sigma * sigma));
             
@@ -1727,12 +1766,12 @@ class Container {
 <script>
 // 검색줄에 liquid-glass-js(Container)를 붙인다.
 // 라이브러리는 유리 뒤 화면의 그림이 필요하다. 유리에 걸린 부분만 작은 canvas에 다시 그려 넘긴다.
-// WebGL이 없거나, 느리거나, 투명 효과를 줄이도록 설정한 휴대폰에서는 켜지 않고 CSS 유리를 쓴다.
+// WebGL이 없거나, 느리거나, 투명 효과나 움직임을 줄이거나 고대비를 켠 휴대폰에서는 켜지 않고 CSS 유리를 쓴다.
 (() => {
   const $ = id => document.getElementById(id);
-  const LIMIT = window.glassLimit ?? 10; // 한 번 그리는 데 이보다 오래(ms) 걸리면 끈다
+  const LIMIT = window.glassLimit; // 시험용. 한 번 그리는 데 쓸 수 있는 시간(ms)
   const root = document.documentElement, main = $('out'), dark = matchMedia('(prefers-color-scheme:dark)');
-  if (matchMedia('(prefers-reduced-transparency:reduce)').matches) return;
+  if (['reduced-transparency:reduce', 'reduced-motion:reduce', 'contrast:more'].some(x => matchMedia(`(prefers-${x})`).matches)) return;
   const cv = document.createElement('canvas'), g = cv.getContext('2d');
   let kept = new WeakMap(), color = {}, on = true, times = [], frame = 0;
 
@@ -1775,7 +1814,11 @@ class Container {
 
   // 화면 좌표 rect와 둘레 margin만큼을 그린다.
   function source(rect, margin) {
-    cv.width = Math.ceil(rect.width) + margin * 2; cv.height = Math.ceil(rect.height) + margin * 2;
+    // 크기를 다시 적으면 canvas를 새로 만들어 느리다. 바뀔 때만 적는다.
+    const cw = Math.ceil(rect.width) + margin * 2, ch = Math.ceil(rect.height) + margin * 2;
+    if (cv.width !== cw) cv.width = cw;
+    if (cv.height !== ch) cv.height = ch;
+    g.setTransform(1, 0, 0, 1, 0, 0);
     const x0 = rect.left - margin, y0 = rect.top - margin, y1 = y0 + cv.height;
     g.fillStyle = color.bg; g.fillRect(0, 0, cv.width, cv.height);
     g.setTransform(1, 0, 0, 1, -x0, -y0);
@@ -1801,6 +1844,23 @@ class Container {
 
   const tint = () => dark.matches ? [[.36, .36, .4], [.16, .16, .19], .3] : [[1, 1, 1], [.9, .9, .93], .2];
   const colors = () => { const s = getComputedStyle(root); for (const k of ['bg', 'wash1', 'wash2']) color[k] = s.getPropertyValue('--' + k).trim(); };
+  // 화면이 한 번 바뀌는 시간(ms). 60Hz는 16.7, 120Hz는 8.3. 처음 몇 프레임으로 잰다.
+  let beat = 16.7;
+  (() => { const t = []; let n = 0; const f = now => { t.push(now); if (++n < 24) return requestAnimationFrame(f); const d = t.slice(1).map((x, i) => x - t[i]).sort((a, b) => a - b)[8]; if (d > 4) beat = Math.min(16.7, d); }; requestAnimationFrame(f); })();
+  // 유리는 한 프레임의 절반 안에 그려야 한다. 120Hz 화면은 약 4ms, 60Hz 화면은 약 8ms
+  const limit = () => LIMIT ?? beat / 2;
+  // 밀어 올리는 동안 프레임이 자주 밀리면 유리를 끈다. 글자가 부드럽게 움직이는 것이 먼저다.
+  // 화면 속도는 휴대폰이 그때그때 바꾸므로, 간격이 들쭉날쭉한지와 통째로 크게 느린지를 본다.
+  let prev = 0, gaps = [];
+  function watch(now) {
+    const gap = now - prev; prev = now;
+    if (gap > 120) return; // 스크롤이 이어진 것이 아니다
+    gaps.push(gap);
+    if (gaps.length < 60) return;
+    const mid = [...gaps].sort((a, b) => a - b)[30];
+    if (LIMIT === undefined && (gaps.filter(x => x > mid * 1.7).length > 15 || mid > 34)) stop();
+    gaps = [];
+  }
   function stop() { on = false; root.classList.remove('lg'); }
 
   window.glassControls = { blurRadius: 3.6, edgeIntensity: .05, rimIntensity: .09, edgeDistance: .13, rimDistance: .5, cornerBoost: .03, rippleEffect: .12 };
@@ -1812,9 +1872,10 @@ class Container {
   if (!glass.every(x => x.ready)) { document.querySelectorAll('.glass-canvas').forEach(c => c.remove()); return; }
   glass.forEach(x => x.canvas.addEventListener('webglcontextlost', stop));
 
-  function paint() {
+  function paint(now) {
     frame = 0;
     if (!on) return;
+    watch(now);
     const t = performance.now(), px = new Uint8Array(4);
     try {
       for (const x of glass) {
@@ -1826,7 +1887,7 @@ class Container {
     } catch { return stop(); }
     if (times.length < 12) {
       times.push(performance.now() - t);
-      if (times.length === 12 && times.slice(4).sort((a, b) => a - b)[4] > LIMIT) return stop();
+      if (times.length === 12 && times.slice(4).sort((a, b) => a - b)[4] > limit()) return stop();
     }
     root.classList.add('lg');
   }
@@ -1842,5 +1903,9 @@ class Container {
   document.fonts?.ready.then(again);
   window.LiftGlass = { times, get on() { return on && root.classList.contains('lg'); } };
 })();
+</script>
+<script>
+// 홈 화면에 추가한 웹은 한 번 쓴 지역을 인터넷 없이도 검색할 수 있게 파일을 남겨 둔다(sw.js). 앱은 파일이 앱 안에 있어 쓰지 않는다.
+if (!window.LiftNative && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body></html>
