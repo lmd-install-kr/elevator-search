@@ -1,5 +1,5 @@
-code=28
-name=0.28
+code=30
+name=0.30
 min=26
-note=누를 때 화면이 부드럽게 이어지고, 전남광주 지역이 추가되었습니다. 
-file=elevator-0.28.apk 14277295 25dfbde2a4c33aa33f3a146b89b0719403935c6a404948cf01473d542e17257a
+note=박스가 승강기 문을 지나 들어가는 모습을 볼 수 있습니다. 지역을 고를 때 빈 검색칸이 남던 문제도 고쳤습니다. 
+file=elevator-0.30.apk 14285487 959965ef999602239ce56feec724fca1ea4cce7691dd995c2e7b4862ec4b4e18
