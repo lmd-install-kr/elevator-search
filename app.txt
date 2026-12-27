@@ -1,5 +1,5 @@
-code=25
-name=0.25
+code=26
+name=0.26
 min=26
-note=잘못된 정보를 카카오톡으로 신고할 수 있습니다. 
-file=elevator-0.25.apk 13462131 8d982a18543b7592643319bfb75af2cd7b717f260f33ffdc50eec050fdb1e279
+note=지역 선택을 위로 옮기고 검색 버튼을 누르기 쉽게 바꿨습니다. 
+file=elevator-0.26.apk 13462131 12be9e63aacd4cc4712e2e6b48fdb5cf683f48da0dfda0939ceaef6e7b58fb02
