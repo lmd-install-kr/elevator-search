@@ -1,5 +1,5 @@
-code=26
-name=0.26
+code=28
+name=0.28
 min=26
-note=지역 선택을 위로 옮기고 검색 버튼을 누르기 쉽게 바꿨습니다. 
-file=elevator-0.26.apk 13462131 12be9e63aacd4cc4712e2e6b48fdb5cf683f48da0dfda0939ceaef6e7b58fb02
+note=누를 때 화면이 부드럽게 이어지고, 전남광주 지역이 추가되었습니다. 
+file=elevator-0.28.apk 14277295 25dfbde2a4c33aa33f3a146b89b0719403935c6a404948cf01473d542e17257a

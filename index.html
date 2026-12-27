@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<title>승강기 검색</title>
+<title>엘베핏</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0f0f11" media="(prefers-color-scheme:dark)">
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'self';img-src 'self' data:;manifest-src 'self';worker-src 'self'">
 <link rel="icon" href="data:,"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="app.webmanifest">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="승강기 검색">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="엘베핏">
 <style>
 /* 디자인 규칙. 새 화면을 만들 때도 여기 값만 쓴다.
-   모서리: 바깥 판 22 = 안쪽 버튼 14 + 여백 8, 카드 18, 카드나 묶음 안의 조각 12. 간격: 4, 8, 12, 16, 24. 글자: 22, 17, 16. 굵기: 400, 600, 700.
+   모서리: 바깥 판 22 = 안쪽 버튼 14 + 여백 8, 카드 18, 카드나 묶음 안의 조각 12. 간격: 4, 8, 12, 16, 24. 글자: 22, 17, 16, 처음 화면의 질문만 28. 굵기: 400, 600, 700.
    높이: 줄과 버튼 48, 핵심 버튼 52(처음 화면 검색 56). 왼쪽 끝은 검색줄 버튼, 제목, 카드가 모두 16에서 시작한다. */
 :root{color-scheme:light dark;--r-out:22px;--r-card:18px;--r-btn:14px;--r-in:12px;
 --bg:#f4f4f6;--card:#fff;--ink:#1c1c1e;--soft:#5a5a62;--line:#e2e2e7;--fill:#e9e9ed;--key:#9c1136;--onkey:#fff;--hot:#9c1136;--tint:#fbe9ee;--steel:#c9cbd1;--floor:#f1f2f4;--pane1:#ffffff80;--pane2:#ffffff40;--back:#ffffff8c;--calm:#fbe9eecc;--glass1:#ffffffcc;--glass2:#ffffff8c;--rim:#ffffffcc;--shine:#fff;--shade:#3a101c2e;--solid:#fff;--edge:#85858d;--good:#1b6b3c;--goodbg:#e5f3ea;--care:#7d4a00;--carebg:#fcf0d9;--dock:#ffffffeb}
@@ -61,8 +61,12 @@ button svg{display:block;margin:auto;flex:none}.line{fill:none;stroke:currentCol
 .home #back{display:none}.home #bar{padding-top:12px;background:none}.home .field{flex-basis:100%}.home #q{height:56px;padding-left:42px}.home #search{width:100%;min-height:56px}.home #paste{display:block}
 /* 지역은 검색칸 위. --rise는 검색칸이 엄지가 닿는 화면 가운데쯤 오게 하는 빈 자리(ui.js의 rise).
    검색칸을 누르면(.up) 제목과 지역을 접어 검색칸을 맨 위로 올린다. 자판이 올라와도 결과가 보이고, 글자를 넣는 동안에는 더 움직이지 않는다. */
-#where{padding-top:calc(4px + var(--rise,0px))}.up #where,.up #top{display:none}
-#where h2{font-size:17px}#where .areas{margin-top:8px;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}#where .areas button{min-height:48px;background:var(--card)}
+#where{padding-top:calc(4px + var(--rise,0px))}.up #where,.up #top,.up #hero{display:none}
+/* 앱 이름과 큰 질문. 자리가 모자라면 설명, 그다음 앱 이름을 차례로 뺀다(ui.js의 rise). */
+#top{flex-wrap:wrap}#brand{white-space:nowrap;display:flex;align-items:center;font-size:20px}#brand img{flex:none;display:block;margin-right:8px;border-radius:8px}
+#hero{padding-top:var(--drop,4px)}#hero h2{font-size:28px;font-size:clamp(24px,7.8vw,28px);letter-spacing:-.03em}#hero.low h2{font-size:22px}#ask{display:block;margin-right:12px;font-size:20px}
+#hero p{color:var(--soft);font-size:16px;margin-top:4px}
+#where h2{font-size:24px;letter-spacing:-.02em}#where .areas{margin-top:12px;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}#where .areas button{min-height:48px;background:var(--card)}
 /* 처음 화면에서 글자를 넣는 동안(.typing). 검색칸이 누르던 자리에서 움직이지 않게 처음 화면의 모양을 그대로 둔다. */
 .typing #paste{display:none}.typing #bar{position:relative}
 /* 플립 커버 화면, 가로, 화면 나누기처럼 낮으면 처음 화면의 검색줄을 고정하지 않는다. 고정하면 아래 내용을 볼 자리가 없다. */
@@ -167,8 +171,39 @@ summary{min-height:52px;padding:12px 16px;border-radius:var(--r-card);background
 @media(max-width:300px){.dim,.dim b{white-space:normal}#back{width:40px}#search{min-width:52px;padding:0 8px}#q{padding:0 36px 0 10px}#clear{width:38px}.dongs input{width:5em}}
 /* 2020년 이전 화면 엔진은 버튼 사이 간격(gap)을 모른다. */
 @supports not (inset:0){.old>*,.fact>*{margin-right:8px}.tools>*{margin:3px}.home .tools>*{margin:4px 0}.plate>*,.cell>*,.cells>*{margin-right:8px}.meta button,.dongs .strip{margin-left:8px}.size>div{margin-bottom:12px}}
+
+/* 이어지는 움직임. 순서와 이름표는 ui.js의 motion이 정한다 */
+.flow main>*{animation:none!important}
+.ghost{position:fixed!important;margin:0!important;z-index:1;pointer-events:none;box-sizing:border-box}
+::view-transition{pointer-events:none}
+[data-way=next] #bar .glass,[data-way=back] #bar .glass{view-transition-name:pane}[data-way=next] .field,[data-way=back] .field{view-transition-name:field}
+[data-way=near] #bar{view-transition-name:bar}[data-way] #dock:not([hidden]){view-transition-name:dock}
+::view-transition-group(*){animation-duration:.32s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+::view-transition-old(*){animation-duration:.12s;animation-timing-function:ease-out}::view-transition-new(*){animation-duration:.24s;animation-timing-function:ease-out}
+::view-transition-old(root){animation:vo .12s ease-out both}::view-transition-new(root){animation:vn .28s cubic-bezier(.32,.72,0,1) both}
+@keyframes vo{to{opacity:0}}@keyframes vn{from{opacity:0;transform:translateY(14px)}}
+[data-way=back]::view-transition-new(root){animation-name:vb}@keyframes vb{from{opacity:0;transform:translateY(-10px)}}
+[data-way=near]::view-transition-new(root){animation-name:vf}@keyframes vf{from{opacity:0}}
+/* 판은 크기만 바뀌고, 안의 글자는 늘어나지 않는다 */
+::view-transition-group(pane){z-index:5;border-radius:22px;background:var(--card);box-shadow:0 6px 20px #0000001f}
+::view-transition-old(pane),::view-transition-new(pane){display:none}
+::view-transition-group(field){z-index:6;border-radius:14px;overflow:clip;background:var(--card);box-shadow:inset 0 0 0 1px var(--edge)}
+::view-transition-old(field),::view-transition-new(field){height:100%;width:100%;object-fit:none;object-position:left center}
+::view-transition-group(search0),::view-transition-group(search1),::view-transition-group(back0),::view-transition-group(back1),::view-transition-group(paste0),::view-transition-group(paste1){z-index:6}
+::view-transition-old(search0),::view-transition-old(back0),::view-transition-old(paste0){animation:vo .1s ease-out both}
+::view-transition-new(search1),::view-transition-new(back1),::view-transition-new(paste1){animation:vf .2s .08s ease-out both}
+::view-transition-group(bar){z-index:6}::view-transition-group(dock){z-index:7}
+::view-transition-group(pick){z-index:4}::view-transition-old(pick),::view-transition-new(pick){height:100%;width:auto}
+::view-transition-group(chip){z-index:3}::view-transition-group(dongs){z-index:1}
+/* 모두 보기와 지역 표는 펼쳐지고 접힌다 */
+::view-transition-group(grid),::view-transition-group(areas){z-index:2}
+::view-transition-new(grid),::view-transition-new(areas){animation:open .32s cubic-bezier(.32,.72,0,1) both}::view-transition-old(grid),::view-transition-old(areas){animation:shut .28s cubic-bezier(.32,.72,0,1) both}
+@keyframes open{from{clip-path:inset(0 0 calc(100% - 48px) 0 round 18px);opacity:.3}to{clip-path:inset(0 0 calc(100% - 100vh) 0 round 18px);opacity:1}}
+@keyframes shut{from{clip-path:inset(0 0 calc(100% - 100vh) 0 round 18px);opacity:1}to{clip-path:inset(0 0 calc(100% - 48px) 0 round 18px);opacity:0}}
+::view-transition-old(lift0),::view-transition-new(lift0){height:auto}::view-transition-group(lift0){overflow:clip;border-radius:18px;z-index:1}::view-transition-old(lift1),::view-transition-new(lift1){height:auto}::view-transition-group(lift1){overflow:clip;border-radius:18px;z-index:1}::view-transition-old(lift2),::view-transition-new(lift2){height:auto}::view-transition-group(lift2){overflow:clip;border-radius:18px;z-index:1}::view-transition-old(lift3),::view-transition-new(lift3){height:auto}::view-transition-group(lift3){overflow:clip;border-radius:18px;z-index:1}
 </style></head><body class="home">
-<div id="top" class="in"><h1>승강기 검색</h1><button id="help" class="text" type="button">사용 방법</button></div>
+<div id="top" class="in"><h1><span id="brand"><img src="data:image/png;base64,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" alt="" width="28" height="28">엘베핏</span><span id="ask" hidden>어느 현장으로 가세요?</span></h1><button id="help" class="text" type="button">사용 방법</button></div>
+<div id="hero" class="in" hidden><h2>어느 현장으로 가세요?</h2><p>승강기 문과 내부 크기를 알려 드립니다.</p></div>
 <div id="where" class="in" hidden></div>
 <header id="bar"><div class="glass"><div class="tools">
 <button id="back" type="button" aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="title"></h2>
@@ -184,10 +219,10 @@ summary{min-height:52px;padding:12px 16px;border-radius:var(--r-card);background
 // 아주 오래된 휴대폰(WebView 80 미만)은 아래 코드를 읽지 못해 빈 화면이 된다. 그때 할 일을 알려 준다. 이 부분만은 옛 문법으로 쓴다.
 window.onload = function () {
   if (window.liftReady) return;
-  document.getElementById('out').innerHTML = '<div class="empty"><h2>휴대폰 업데이트가 필요합니다</h2><p>Play 스토어에서 "Android System WebView"와 "Chrome"을 업데이트한 뒤 다시 열어 주세요.</p><p class="soft">그래도 열리지 않으면 이 화면을 담당자에게 보내 주세요.</p></div>';
+  document.getElementById('out').innerHTML = '<div class="empty"><h2>휴대폰 업데이트가 필요합니다</h2><p>Play 스토어에서 "Android System WebView"와 "Chrome"을 업데이트한 뒤 다시 열어 주세요.</p><p class="soft">그래도 열리지 않으면 이 화면을 앱 문의처로 보내 주세요.</p></div>';
 };
 </script>
-<script>const SET = {"ver":"c6fdadc8","at":{"e01":["s01.bin",0,155342],"e02":["s01.bin",155342,149819],"e03":["s01.bin",305161,150368],"e04":["s01.bin",455529,153723],"e05":["s01.bin",609252,152283],"e06":["s01.bin",761535,156312],"e07":["s01.bin",917847,158976],"e08":["s01.bin",1076823,153993],"e09":["s01.bin",1230816,158300],"e10":["s01.bin",1389116,160678],"e11":["s01.bin",1549794,67737],"l01":["s01.bin",1617531,1051074],"e12":["s02.bin",0,157091],"e13":["s02.bin",157091,157419],"e14":["s02.bin",314510,151046],"e15":["s02.bin",465556,146117],"e16":["s02.bin",611673,160307],"e17":["s02.bin",771980,154905],"e18":["s02.bin",926885,151641],"e19":["s02.bin",1078526,154527],"e20":["s02.bin",1233053,157257],"e21":["s02.bin",1390310,150094],"e22":["s02.bin",1540404,150411],"e23":["s02.bin",1690815,155547],"e24":["s02.bin",1846362,156359],"e25":["s02.bin",2002721,144200],"e26":["s02.bin",2146921,152944],"e27":["s02.bin",2299865,106192],"l02":["s02.bin",2406057,1382954],"e28":["s03.bin",0,153607],"e29":["s03.bin",153607,156156],"e30":["s03.bin",309763,156859],"e31":["s03.bin",466622,31572],"l03":["s03.bin",498194,258940],"e32":["s04.bin",0,151991],"e33":["s04.bin",151991,90292],"l04":["s04.bin",242283,161563],"e34":["s05.bin",0,149648],"e35":["s05.bin",149648,115160],"l05":["s05.bin",264808,158738],"e36":["s06.bin",0,81104],"l06":["s06.bin",81104,26801],"e37":["s07.bin",0,152548],"e38":["s07.bin",152548,123997],"l07":["s07.bin",276545,179199],"e39":["s08.bin",0,148588],"e40":["s08.bin",148588,145511],"e41":["s08.bin",294099,74113],"l08":["s08.bin",368212,243438],"e42":["s09.bin",0,148203],"e43":["s09.bin",148203,147041],"e44":["s09.bin",295244,60290],"l09":["s09.bin",355534,191455],"e45":["s10.bin",0,152620],"e46":["s10.bin",152620,153241],"e47":["s10.bin",305861,31905],"l10":["s10.bin",337766,228983],"e48":["s11.bin",0,153532],"e49":["s11.bin",153532,151325],"e50":["s11.bin",304857,155164],"e51":["s11.bin",460021,64782],"l11":["s11.bin",524803,310896],"e52":["s12.bin",0,150028],"e53":["s12.bin",150028,29769],"l12":["s12.bin",179797,117817],"e54":["s13.bin",0,153478],"e55":["s13.bin",153478,100551],"l13":["s13.bin",254029,177666],"e56":["s14.bin",0,147379],"e57":["s14.bin",147379,148542],"e58":["s14.bin",295921,152884],"e59":["s14.bin",448805,3069],"l14":["s14.bin",451874,286768],"e60":["s15.bin",0,141703],"e61":["s15.bin",141703,2016],"l15":["s15.bin",143719,125239]},"places":[{"name":"서울","full":"서울특별시","open":"2026.12.22","gus":{},"cities":["강남구","강동구","강북구","강서구","관악구","광진구","구로구","금천구","노원구","도봉구","동대문구","동작구","마포구","서대문구","서초구","성동구","성북구","송파구","양천구","영등포구","용산구","은평구","종로구","중구","중랑구"]},{"name":"경기","full":"경기도","open":"2026.12.22","cities":["가평군","고양시","과천시","광명시","광주시","구리시","군포시","김포시","남양주시","동두천시","부천시","성남시","수원시","시흥시","안산시","안성시","안양시","양주시","양평군","여주시","연천군","오산시","용인시","의왕시","의정부시","이천시","파주시","평택시","포천시","하남시","화성시"],"gus":{"덕양구":"고양시","일산동구":"고양시","일산서구":"고양시","원미구":"부천시","소사구":"부천시","오정구":"부천시","분당구":"성남시","수정구":"성남시","중원구":"성남시","권선구":"수원시","영통구":"수원시","장안구":"수원시","팔달구":"수원시","단원구":"안산시","상록구":"안산시","동안구":"안양시","만안구":"안양시","기흥구":"용인시","수지구":"용인시","처인구":"용인시","동탄구":"화성시","만세구":"화성시","병점구":"화성시","효행구":"화성시"}},{"name":"인천","full":"인천광역시","open":"2026.12.22","gus":{},"cities":["강화군","검단구","계양구","남동구","미추홀구","부평구","서해구","연수구","영종구","옹진군","제물포구","서구","중구","동구"]},{"name":"강원","full":"강원특별자치도","open":"2026.12.23","gus":{},"cities":["강릉시","고성군","동해시","삼척시","속초시","양구군","양양군","영월군","원주시","인제군","정선군","철원군","춘천시","태백시","평창군","홍천군","화천군","횡성군"]},{"name":"대전","full":"대전광역시","open":"2026.12.23","gus":{},"cities":["대덕구","동구","서구","유성구","중구"]},{"name":"세종","full":"세종특별자치시","open":"2026.12.23","gus":{},"cities":[]},{"name":"충북","full":"충청북도","open":"2026.12.23","cities":["괴산군","단양군","보은군","영동군","옥천군","음성군","제천시","증평군","진천군","청주시","충주시"],"gus":{"상당구":"청주시","서원구":"청주시","청원구":"청주시","흥덕구":"청주시"}},{"name":"충남","full":"충청남도","open":"2026.12.23","cities":["계룡시","공주시","금산군","논산시","당진시","보령시","부여군","서산시","서천군","아산시","예산군","천안시","청양군","태안군","홍성군"],"gus":{"동남구":"천안시","서북구":"천안시"}},{"name":"대구","full":"대구광역시","open":"2026.12.23","gus":{},"cities":["군위군","남구","달서구","달성군","동구","북구","서구","수성구","중구"]},{"name":"경북","full":"경상북도","open":"2026.12.23","cities":["경산시","경주시","고령군","구미시","김천시","문경시","봉화군","상주시","성주군","안동시","영덕군","영양군","영주시","영천시","예천군","울릉군","울진군","의성군","청도군","청송군","칠곡군","포항시"],"gus":{"남구":"포항시","북구":"포항시"}},{"name":"부산","full":"부산광역시","open":"2026.12.22","gus":{},"cities":["강서구","금정구","기장군","남구","동구","동래구","부산진구","북구","사상구","사하구","서구","수영구","연제구","영도구","중구","해운대구"]},{"name":"울산","full":"울산광역시","open":"2026.12.23","gus":{},"cities":["남구","동구","북구","울주군","중구"]},{"name":"전북","full":"전북특별자치도","open":"2026.12.23","cities":["고창군","군산시","김제시","남원시","무주군","부안군","순창군","완주군","익산시","임실군","장수군","전주시","정읍시","진안군"],"gus":{"덕진구":"전주시","완산구":"전주시"}},{"name":"경남","full":"경상남도","open":"2026.12.23","cities":["거제시","거창군","고성군","김해시","남해군","밀양시","사천시","산청군","양산시","의령군","진주시","창녕군","창원시","통영시","하동군","함안군","함양군","합천군"],"gus":{"마산합포구":"창원시","마산회원구":"창원시","성산구":"창원시","의창구":"창원시","진해구":"창원시"}},{"name":"제주","full":"제주특별자치도","open":"2026.12.23","gus":{},"cities":["제주시","서귀포시"]},{"name":"전남광주","full":"전남광주통합특별시","gus":{},"cities":["광산구","남구","동구","북구","서구","강진군","고흥군","곡성군","광양시","구례군","나주시","담양군","목포시","무안군","보성군","순천시","신안군","여수시","영광군","영암군","완도군","장성군","장흥군","진도군","함평군","해남군","화순군"]}],"order":["서울","경기","인천","강원","대전","세종","충북","충남","대구","경북","부산","울산","전북","경남","제주"],"choices":[["서울","경기"],["인천"],["강원"],["대전"],["세종"],["충북"],["충남"],["대구"],["경북"],["부산"],["울산"],["전북"],["경남"],["제주"]],"examples":{"서울, 경기":[["구의동새한아파트 104동","회룡역풍림아이원아파트 203동","방화동성아파트 106동","대림한숲타운아파트 103동","관악산휴먼시아아파트 204동","계수마을우림필유아파트 102동","서울대입구아이원아파트 201동","서희삼정아파트 105동","우성그린아파트 103동","원동두산동아아파트 103동","삼익포레스트아파트 106동","수원영통대우아파트 316동","래미안강남힐즈아파트 608동","임광관악파크아파트 102동","금오거성아파트 102동"],["경기도 오산시 궐리사로29번길 11 103동","서울특별시 서대문구 포방터10길 33 102동","경기도 광명시 도덕로 56 102동","서울특별시 서대문구 홍은중앙로 149 103동","경기도 화성시 만세구 수노을1로 147 107동","서울특별시 성북구 아리랑로19가길 21 104동","경기도 안양시 동안구 경수대로883번길 33 109동","서울특별시 강동구 풍성로 128 301동","경기도 화성시 동탄구 동탄반석로 207 207동","서울특별시 성북구 오패산로 46 112동","경기도 시흥시 봉화로 18 103동","서울특별시 동대문구 외대역동로1길 60-3 105동","경기도 오산시 경기대로25번길 16 106동","경기도 광명시 도덕공원로 59 101동","서울특별시 강서구 양천로71길 38 105동"],["신길삼성래미안아파트 102동 1101호","사사동현대아파트 108동 302호","강동현대홈타운아파트 108동 604호","퇴계원극동아파트 102동 604호","두산위브트레지움아파트 210동 1102호","샘마을쌍용아파트 208동 401호","태진한솔아파트 105동 902호","안양행복마을아파트 102동 1102호","염창금호타운아파트 103동 1303호","호원신일유토빌플러스아파트 102동 1003호","응암우성아파트 103동 1202호","오전동대명솔채아파트 106동 1201호","철산자이더헤리티지아파트 102동 504호","개봉삼환아파트 107동 1404호","서홍마을우남퍼스트빌아파트 504동 702호"]],"인천":[["은행마을태산아파트 418동","삼산벽산블루밍아파트 105동","갈산한국아파트 103동","논현신일해피트리아파트 708동","오류신동아아파트 111동","송림주공아파트 103동","퀸스타운신명아파트 102동","장수주공아파트 105동","초정마을두산쌍용아파트 308동","화수영풍아파트 103동","이화신동아파밀리에아파트 205동","신현효성아파트 105동"],["인천광역시 검단구 원당대로839번길 34 707동","인천광역시 연수구 먼우금로 282 101동","인천광역시 미추홀구 경원대로 717 108동","인천광역시 계양구 당미길 43 106동","인천광역시 남동구 담방로21번길 61 101동","인천광역시 부평구 길주남로10번길 21 111동","인천광역시 서해구 비즈니스로 41 553동","인천광역시 영종구 은하수로 377 785동","인천광역시 부평구 동수로120번길 11 103동","인천광역시 제물포구 송미로 6 112동","인천광역시 부평구 원적로 344 201동","인천광역시 영종구 하늘별빛로 86 926동"],["화도진그린빌아파트 101동 1203호","청라디이스트아파트 567동 1003호","청라메이루즈커낼파크뷰아파트 246동 901호","송도더샵엑스포아파트 901동 1302호","청라센트럴에일린의뜰아파트 106동 302호","롯데캐슬캠퍼스타운아파트 201동 804호","갈산이안아파트 101동 1004호","만수금호타운아파트 104동 1001호","청라한라비발디아파트 390동 903호","청천우민늘푸른아파트 103동 804호","작전삼보아파트 101동 303호","가좌범양파크아파트 101동 802호"]],"강원":[["푸른숨휴브레스아파트 410동","속초명지미래힐아파트 104동","아름다운아침아파트 103동","춘천일성트루엘더퍼스트아파트 104동","대성현대아파트 104동","라이프아파트 106동","강릉노암양우아파트 106동","신일유토빌아파트 106동","극동늘푸른아파트 102동","속초자이아파트 105동","석미한아름아파트 105동","원주힐스테이트아파트 101동"],["강원특별자치도 원주시 문막읍 원문로 1684 105동","강원특별자치도 원주시 단구로 424 602동","강원특별자치도 동해시 효가1로 58 102동","강원특별자치도 홍천군 홍천읍 갈마로11길 33 106동","강원특별자치도 춘천시 서부대성로 332 103동","강원특별자치도 강릉시 토성로 39 106동","강원특별자치도 영월군 영월읍 하송로 146-10 104동","강원특별자치도 동해시 항골길 65 102동","강원특별자치도 양양군 양양읍 남대천로 99-14 101동","강원특별자치도 원주시 현충로58번길 29 108동","강원특별자치도 속초시 동해대로 4271 102동","강원특별자치도 원주시 행구로 216 105동"],["단계이안아파트 204동 203호","배말타운아파트 104동 601호","쌍용스윗닷홈아파트 102동 801호","효성해링턴플레이스아파트 105동 803호","모아엘가아파트 701동 1403호","부영원주문막아파트 110동 203호","내곡한라아파트 102동 601호","설악현대아파트 104동 602호","석사두산아파트 105동 901호","회산한신더휴아파트 103동 902호","한일유앤아이아파트 107동 303호","남산현대아파트 102동 301호"]],"대전":[["펜타뷰아파트 107동","가양동고운하이플러스아파트 102동","운암네오미아아파트 107동","맑은아침아파트 120동","자양동아아파트 101동","낭월석천들마을아파트 110동","용방마을아파트 311동","괴정동한신아파트 103동","아침마을아파트 115동","엘리프송촌더파크아파트 104동","송강한마을아파트 111동","수목토아파트 116동"],["대전광역시 중구 보문산로161번길 56 105동","대전광역시 서구 월평동로 83 107동","대전광역시 대덕구 대청로64번길 41 204동","대전광역시 유성구 죽동로 321 106동","대전광역시 중구 당디로 45 110동","대전광역시 유성구 학하중앙로 99 307동","대전광역시 서구 동서대로 994 102동","대전광역시 중구 목중로 69 307동","대전광역시 중구 평촌로 93 105동","대전광역시 유성구 대덕대로541번길 99 106동","대전광역시 서구 정림서로 162-18 106동","대전광역시 중구 선화로 57 107동"],["벽산늘푸른아파트 105동 1301호","대전둔곡우미린아파트 104동 1301호","드림월드아파트 104동 201호","석촌마을아파트 103동 503호","중리영진로얄아파트 107동 302호","향촌현대아파트 103동 1403호","행복한마을아파트 105동 701호","트리풀시티레이크포레아파트 321동 1203호","대우꿈나무아파트 203동 1101호","한양산호아파트 102동 801호","복수센트럴자이아파트 105동 301호","한밭가든아파트 104동 1302호"]],"세종":[["세종청정아파트 102동","미래로아파트 102동","엘리프세종아파트 109동","산울마을6단지아파트 605동","새샘마을4단지 402동","수루배마을1단지 113동","새뜸마을4단지 418동","도램마을2단지아파트 203동","범지기마을3단지 306동","새뜸마을7단지 722동","가온마을8단지(더하이스트) 807동","새뜸마을5단지 506동"],["세종특별자치시 연서면 당산로 290 106동","세종특별자치시 금남면 용포2길 70 105동","세종특별자치시 다솜1로 140 104동","세종특별자치시 반곡1길 9 207동","세종특별자치시 다정중앙로 20 709동","세종특별자치시 집현서로 45 306동","세종특별자치시 달빛로 109 401동","세종특별자치시 다솜1로 184 302동","세종특별자치시 마음안로 48 403동","세종특별자치시 마음로 67 105동","세종특별자치시 노을3로 14 107동","세종특별자치시 나성북1로 51 605동"],["신성미소지움아파트 103동 1402호","조치원자이아파트 123동 401호","가온마을2단지 201동 402호","새나루마을9단지 902동 1502호","새샘마을2단지 202동 803호","도램마을4단지 403동 1401호","가재마을4단지 414동 803호","가락마을5단지유승한내들 507동 1403호","가락마을6단지 607동 1001호","가온마을4단지 409동 504호","범지기마을8단지 810동 902호","범지기마을9단지 902동 1403호"]],"충북":[["금천뉴타운아파트 102동","호반서밋브룩사이드아파트 102동","광혜원주공아파트 101동","청원이안오창아파트 707동","증평송산대광로제비앙아파트 106동","용담동선광로즈웰아파트 101동","용암효성아파트 104동","가경덕일한마음아파트 101동","청원내수주공아파트 106동","탑클래스아파트 101동","옥천계룡리슈빌아파트 102동","오창대원칸타빌아파트 502동"],["충청북도 진천군 덕산면 연미로 128 607동","충청북도 청주시 흥덕구 가경로 134 102동","충청북도 음성군 음성읍 설성로 22 102동","충청북도 충주시 중앙탑면 원앙4길 96 108동","충청북도 충주시 목행산단4로 13 106동","충청북도 청주시 서원구 매봉로 26-1 102동","충청북도 제천시 바이오밸리로 171 107동","충청북도 충주시 국원대로 166 101동","충청북도 제천시 용두대로7길 25 112동","충청북도 청주시 서원구 수곡로 36 104동","충청북도 청주시 상당구 꽃산동로 25 105동","충청북도 제천시 의림대로33길 62 101동"],["신봉동우림필유아파트 104동 903호","청주첼시빌아파트 106동 303호","금천풍림아파트 101동 701호","하복대세원테마빌아파트 203동 1102호","비하계룡리슈빌아파트 106동 904호","세원느티마을아파트 103동 402호","금릉현대아파트 104동 503호","분평대원칸타빌아파트 905동 501호","세원한아름아파트 110동 1002호","산호오크힐아파트 106동 803호","충주호암힐데스하임아파트 705동 504호","진천신정주공임대아파트 206동 901호"]],"충남":[["성정선경아파트 104동","보령동대현대아파트 102동","두진그린힐아파트 107동","보령부경파크빌아파트 102동","권곡청솔아파트 102동","휴대리한성아파트 104동","계룡더샵아파트 102동","우림루미아트아파트 106동","엄사삼진아파트 102동","홍성남장주공그린빌아파트 108동","아산미진무지개아파트 104동","곰나루아파트 104동"],["충청남도 천안시 서북구 성거읍 신월길 20 105동","충청남도 예산군 예산읍 아리랑로 77-6 101동","충청남도 천안시 서북구 광장로 260 105동","충청남도 천안시 동남구 병천면 충절로 1638 106동","충청남도 당진시 무수동7길 78 101동","충청남도 아산시 문화로 353 103동","충청남도 논산시 시민로132번길 7 105동","충청남도 서산시 안견로 91 103동","충청남도 아산시 삼동로16번길 52 102동","충청남도 천안시 서북구 봉서산로 85 107동","충청남도 홍성군 금마면 충서로2036번길 82 102동","충청남도 논산시 시민로307번길 19 102동"],["봉명청솔아파트 302동 1403호","해누리선경아파트 108동 1501호","쌍용역푸르지오아파트 101동 601호","직산코아루아파트 103동 804호","대림동신아파트 203동 1002호","태안남문미소지움아파트 101동 1202호","주공그린빌아파트 305동 1501호","용암동아벽산아파트 103동 1401호","천안대우타워아파트 107동 1504호","천안신방푸르지오아파트 104동 502호","더퍼스트예미지아파트 307동 304호","명천동코아루아파트 101동 201호"]],"대구":[["수성해모로하이엔아파트 111동","동서변그린빌아파트 812동","칠곡코스모스한양아파트 102동","대구국가산단영무예다음아파트 102동","우신미가뷰아파트 106동","대구한일아파트 103동","본동주공아파트 104동","칠곡한신아파트 103동","연경숲아파트 101동","월성우방아파트 105동","유성청구아파트 103동","대구연경예미지아파트 102동"],["대구광역시 달서구 도원남로 40 714동","대구광역시 수성구 상록로 69 105동","대구광역시 남구 대봉로 12 105동","대구광역시 북구 침산로21길 36 103동","대구광역시 달서구 와룡로 70 104동","대구광역시 달서구 용산로 88 105동","대구광역시 달성군 가창면 가창로216길 25 104동","대구광역시 달서구 선원남로 77 , 107동","대구광역시 달성군 다사읍 세천로 187 105동","대구광역시 수성구 수성로75길 16 103동","대구광역시 수성구 명덕로 477 103동","대구광역시 수성구 범안로 79 402동"],["매호효성백년가약아파트 104동 1302호","대구산격주공아파트 104동 602호","학정청아람아파트 105동 302호","신서퀸덤아파트 103동 802호","산격대우아파트 104동 1404호","신암뜨란채아파트 101동 1204호","성서삼성한국형아파트 115동 501호","대곡역래미안아파트 111동 1101호","복현건영아파트 103동 1204호","다사한일유앤아이아파트 103동 301호","대곡역신동아파밀리에아파트 105동 502호","칠곡럭키아파트 102동 601호"]],"경북":[["경산부적주공아파트 102동","장성현대아파트 107동","구미봉곡코아루아파트 101동","삼정그린뷰경주본가아파트 102동","양학도뮤토아파트 101동","구미원호세영리첼아파트 102동","경주우방명사마을아파트 108동","학잠동아아파트 103동","한솔솔파크강변아파트 105동","영주가흥동부영아파트 105동","왜관삼성아파트 102동","안기대원아파트 105동"],["경상북도 경주시 현곡면 금장5길 34 108동","경상북도 구미시 옥계북로 43-48 105동","경상북도 구미시 백산로 153 102동","경상북도 영천시 중앙동1길 102-10 101동","경상북도 구미시 봉곡남로 148 101동","경상북도 영주시 구성로 160-18 105동","경상북도 영천시 충효로 9 103동","경상북도 포항시 남구 연일읍 동문로54번길 20 103동","경상북도 영주시 남간로71번길 10 102동","경상북도 구미시 산호대로 955 106동","경상북도 경산시 삼성현로 203 103동","경상북도 안동시 어가골윗길 14 103동"],["초곡화산샬레아파트 107동 704호","삼성장미아파트 105동 304호","경주용강주공아파트 104동 604호","포항럭키장성아파트 103동 901호","극동스타클래스아파트 106동 1403호","신문덕코아루아파트 107동 602호","영주가흥더리브스위트엠아파트 102동 1402호","구포성원아파트 111동 1402호","럭키황성아파트 102동 802호","경산코아루아파트 103동 202호","옥동세영아파트 101동 203호","아포덕일한마음아파트 106동 1403호"]],"부산":[["해운대삼성아파트 102동","가야벽산아파트 110동","다대푸른아파트 101동","서부주공아파트 103동","연지화인아파트 103동","모라백양그린아파트 206동","해운대한일아파트 111동","신평협성엠파이어아파트 102동","신평삼한사랑채아파트 103동","덕포청구아파트 101동","함지그린아파트 109동","거제쌍용스윗닷홈아파트 104동"],["부산광역시 동래구 쇠미로81번길 33 105동","부산광역시 해운대구 해운대로61번길 56 102동","부산광역시 기장군 정관면 정관로 513 103동","부산광역시 부산진구 새싹로 183 103동","부산광역시 남구 전포대로20번길 15 101동","부산광역시 북구 금곡대로470번길 29 102동","부산광역시 사상구 학감대로 109-43 101동","부산광역시 사하구 다대로277번길 85 105동","부산광역시 연제구 세병로 44 102동","부산광역시 기장군 기장읍 기장대로 67 101동","부산광역시 해운대구 대천로 35 102동","부산광역시 사상구 백양대로934번길 24 101동"],["가야반도보라빌아파트 106동 1502호","대우동삼아파트 103동 1403호","명륜자이아파트 107동 704호","동래벽산아파트 102동 802호","다대해송아파트 103동 1201호","신성미소지움아파트 104동 1403호","만덕동일아파트 105동 503호","만덕그린코아아파트 103동 301호","센텀협성르네상스아파트 103동 1202호","대연삼익그린아파트 102동 1304호","몰운대그린비치아파트 110동 702호","범천경남아파트 104동 504호"]],"울산":[["회야리버아파트 106동","온양대우아파트 106동","현대중공업외국인아파트 103동","현대비치아파트 105동","꽃바위현대아파트 101동","여울목아파트 106동","도성타운아파트 113동","달동삼성아파트 203동","진영동부아파트 101동","미도파아파트 105동","효성삼환아파트 104동","울산호계협성노블리스아파트 111동"],["울산광역시 울주군 삼남면 봉화마을길 9 101동","울산광역시 울주군 범서읍 대동길 21 110동","울산광역시 북구 화동로 11 107동","울산광역시 울주군 언양읍 반천강변길 51 101동","울산광역시 북구 강동산하5로 52 104동","울산광역시 북구 상방로 12 101동","울산광역시 동구 등대4길 26 202동","울산광역시 남구 강남로 348 102동","울산광역시 울주군 온양읍 발리동상로 35 105동","울산광역시 북구 명촌로 94 103동","울산광역시 울주군 범서읍 장검길 122 103동","울산광역시 중구 도화골길 28 104동"],["선암서광아파트 101동 401호","대안현대아파트 105동 903호","유보라신천매곡아파트 101동 1203호","야음동부아파트 105동 1003호","천곡벽산블루밍아파트 104동 1403호","삼산우성아파트 105동 203호","벽산늘푸른아파트 112동 603호","경동태원하이빌아파트 106동 303호","송정한양수자인아파트 103동 701호","삼산현대아파트 102동 1102호","일신에일린의뜰아파트 103동 1203호","덕신동백아파트 103동 902호"]],"전북":[["금광베네스타아파트 102동","신태인주공아파트 103동","미장코아루아파트 103동","금강골드빌아파트 104동","수도산코아루이지움아파트 104동","북익산오투그란데더원아파트 104동","시기현대아파트 103동","힐스테이트은파아파트 102동","중앙하이츠아파트 106동","이노힐스아파트 804동","서신신일아파트 106동","평화지안리즈아파트 101동"],["전북특별자치도 군산시 축동로 188 105동","전북특별자치도 남원시 농원길 27 101동","전북특별자치도 군산시 축동로 10 101동","전북특별자치도 익산시 동천로7길 26-5 103동","전북특별자치도 남원시 오들1길 90 103동","전북특별자치도 전주시 덕진구 두간6길 9 103동","전북특별자치도 전주시 덕진구 팽나무2길 7 106동","전북특별자치도 전주시 덕진구 심방죽6길 8 101동","전북특별자치도 전주시 덕진구 안덕원로 251 108동","전북특별자치도 전주시 덕진구 천마산로 100 108동","전북특별자치도 익산시 목천로 320 102동","전북특별자치도 익산시 동서로 509 106동"],["메카센트럴아파트 102동 903호","서신롯데아파트 105동 1102호","수성제일아파트 102동 1404호","수송현대아파트 103동 1304호","익산더샵아파트 105동 904호","영등동신아파트 108동 1003호","수송세영리첼아파트 111동 604호","혁신도시코오롱하늘채아파트 104동 1301호","남원양우내안애아파트 103동 203호","군산미장아이파크아파트 109동 1201호","반월주공아파트 101동 503호","이안전주삼천아파트 101동 1001호"]],"경남":[["양산극동아파트 104동","창원두산위브아파트 117동","신장유일동미라주더파크아파트 102동","양산신도시대동황토방아파트 104동","장승포주공아파트 104동","함양한주아파트 101동","진영이진캐스빌아파트 213동","진주혁신코오롱하늘채아파트 403동","거제옥포도뮤토아파트 201동","웅상신원아침도시아파트 105동","상림현대아파트 101동","한일유앤아이아파트 214동"],["경상남도 거제시 수양로 435 105동","경상남도 진주시 문산읍 월아산로1117번길 5 105동","경상남도 거제시 상동7길 30 124동","경상남도 창녕군 창녕읍 말흘5길 33 101동","경상남도 김해시 분성로727번길 21 202동","경상남도 양산시 덕계11길 12 106동","경상남도 창원시 마산회원구 양덕북17길 73 101동","경상남도 거제시 해명로 52 113동","경상남도 창원시 성산구 정동로162번길 81 104동","경상남도 창원시 마산회원구 양덕동2길 76 108동","경상남도 하동군 진교면 들포길 38 101동","경상남도 진주시 대밭골로 92 203동"],["양산신도시쌍용아파트 108동 402호","의령서동주공아파트 103동 1302호","위드파크아파트 406동 1103호","사천덕진봄아파트 103동 601호","광려천벽산블루밍아파트 112동 1402호","창원한신휴플러스오션파크아파트 103동 604호","거제일운휴먼시아아파트 104동 302호","아이존빌스타아파트 103동 304호","거제장평코아루아파트 104동 1304호","송보파인빌아파트 203동 804호","가좌올리움아파트 103동 204호","소주휴먼시아아파트 103동 301호"]],"제주":[["영어교육도시한신더휴아파트 130동","도남해모로리치힐아파트 109동","건입현대아파트 101동","프로빌아파트 107동","중문남해오네뜨오션힐아파트 115동","행복주택아파트 102동","아라원신아파트 102동","대정휴먼시아아파트 107동","정든마을1단지 106동","오션갤러리프리미엄빌라스3단지 304동","제주첨단꿈에그린3단지 313동","꿈에그린2단지 216동"],["제주특별자치도 제주시 진군1길 3 202동","제주특별자치도 서귀포시 대정읍 보성구억로 119 101동","제주특별자치도 제주시 매촌2길 60 103동","제주특별자치도 서귀포시 일주동로 8565 101동","제주특별자치도 서귀포시 서호남로 91 110동","제주특별자치도 서귀포시 신서로 55 104동","제주특별자치도 서귀포시 동홍로 212 104동","제주특별자치도 제주시 신설로 55 102동","제주특별자치도 제주시 노형로 66-4 105동","제주특별자치도 제주시 조천읍 조와로 67 106동","제주특별자치도 서귀포시 중문로81번길 60 202동","제주특별자치도 제주시 오라이동 854-1 113동"],["노형뜨란채아파트 218동 602호","혜성대유아파트 104동 603호","호반써밋제주아파트 105동 604호","해오름아파트 104동 502호","동호아트리움아파트 102동 704호","일도삼주아파트 103동 301호","동홍동대림아파트 104동 504호","예서두레라움2단지 202동 204호","제주삼화휴먼시아1단지 110동 503호","정든마을3단지 309동 201호","강정코아루3단지 304동 402호","제주하귀휴먼시아1단지 104동 1004호"]]},"missing":["전남광주"]};</script>
+<script>const SET = {"ver":"0164fe79","at":{"e01":["s01.bin",0,155342],"e02":["s01.bin",155342,149819],"e03":["s01.bin",305161,150368],"e04":["s01.bin",455529,153723],"e05":["s01.bin",609252,152283],"e06":["s01.bin",761535,156312],"e07":["s01.bin",917847,158976],"e08":["s01.bin",1076823,153993],"e09":["s01.bin",1230816,158300],"e10":["s01.bin",1389116,160678],"e11":["s01.bin",1549794,67737],"l01":["s01.bin",1617531,1051074],"e12":["s02.bin",0,157091],"e13":["s02.bin",157091,157419],"e14":["s02.bin",314510,151046],"e15":["s02.bin",465556,146117],"e16":["s02.bin",611673,160307],"e17":["s02.bin",771980,154905],"e18":["s02.bin",926885,151641],"e19":["s02.bin",1078526,154527],"e20":["s02.bin",1233053,157257],"e21":["s02.bin",1390310,150094],"e22":["s02.bin",1540404,150411],"e23":["s02.bin",1690815,155547],"e24":["s02.bin",1846362,156359],"e25":["s02.bin",2002721,144200],"e26":["s02.bin",2146921,152944],"e27":["s02.bin",2299865,106192],"l02":["s02.bin",2406057,1382954],"e28":["s03.bin",0,153607],"e29":["s03.bin",153607,156156],"e30":["s03.bin",309763,156859],"e31":["s03.bin",466622,31572],"l03":["s03.bin",498194,258940],"e32":["s04.bin",0,151991],"e33":["s04.bin",151991,90292],"l04":["s04.bin",242283,161563],"e34":["s05.bin",0,149648],"e35":["s05.bin",149648,115160],"l05":["s05.bin",264808,158738],"e36":["s06.bin",0,81104],"l06":["s06.bin",81104,26801],"e37":["s07.bin",0,152548],"e38":["s07.bin",152548,123997],"l07":["s07.bin",276545,179199],"e39":["s08.bin",0,148588],"e40":["s08.bin",148588,145511],"e41":["s08.bin",294099,74113],"l08":["s08.bin",368212,243438],"e42":["s09.bin",0,148203],"e43":["s09.bin",148203,147041],"e44":["s09.bin",295244,60290],"l09":["s09.bin",355534,191455],"e45":["s10.bin",0,152620],"e46":["s10.bin",152620,153241],"e47":["s10.bin",305861,31905],"l10":["s10.bin",337766,228983],"e48":["s11.bin",0,153532],"e49":["s11.bin",153532,151325],"e50":["s11.bin",304857,155164],"e51":["s11.bin",460021,64782],"l11":["s11.bin",524803,310896],"e52":["s12.bin",0,150028],"e53":["s12.bin",150028,29769],"l12":["s12.bin",179797,117817],"e54":["s13.bin",0,153478],"e55":["s13.bin",153478,100551],"l13":["s13.bin",254029,177666],"e56":["s14.bin",0,147379],"e57":["s14.bin",147379,148542],"e58":["s14.bin",295921,152884],"e59":["s14.bin",448805,3069],"l14":["s14.bin",451874,286768],"e60":["s15.bin",0,141703],"e61":["s15.bin",141703,2016],"l15":["s15.bin",143719,125239],"e62":["s16.bin",0,144363],"e63":["s16.bin",144363,146475],"e64":["s16.bin",290838,148243],"e65":["s16.bin",439081,48714],"l16":["s16.bin",487795,310611]},"places":[{"name":"서울","full":"서울특별시","open":"2026.12.22","gus":{},"cities":["강남구","강동구","강북구","강서구","관악구","광진구","구로구","금천구","노원구","도봉구","동대문구","동작구","마포구","서대문구","서초구","성동구","성북구","송파구","양천구","영등포구","용산구","은평구","종로구","중구","중랑구"]},{"name":"경기","full":"경기도","open":"2026.12.22","cities":["가평군","고양시","과천시","광명시","광주시","구리시","군포시","김포시","남양주시","동두천시","부천시","성남시","수원시","시흥시","안산시","안성시","안양시","양주시","양평군","여주시","연천군","오산시","용인시","의왕시","의정부시","이천시","파주시","평택시","포천시","하남시","화성시"],"gus":{"덕양구":"고양시","일산동구":"고양시","일산서구":"고양시","원미구":"부천시","소사구":"부천시","오정구":"부천시","분당구":"성남시","수정구":"성남시","중원구":"성남시","권선구":"수원시","영통구":"수원시","장안구":"수원시","팔달구":"수원시","단원구":"안산시","상록구":"안산시","동안구":"안양시","만안구":"안양시","기흥구":"용인시","수지구":"용인시","처인구":"용인시","동탄구":"화성시","만세구":"화성시","병점구":"화성시","효행구":"화성시"}},{"name":"인천","full":"인천광역시","open":"2026.12.22","gus":{},"cities":["강화군","검단구","계양구","남동구","미추홀구","부평구","서해구","연수구","영종구","옹진군","제물포구","서구","중구","동구"]},{"name":"강원","full":"강원특별자치도","open":"2026.12.23","gus":{},"cities":["강릉시","고성군","동해시","삼척시","속초시","양구군","양양군","영월군","원주시","인제군","정선군","철원군","춘천시","태백시","평창군","홍천군","화천군","횡성군"]},{"name":"대전","full":"대전광역시","open":"2026.12.23","gus":{},"cities":["대덕구","동구","서구","유성구","중구"]},{"name":"세종","full":"세종특별자치시","open":"2026.12.23","gus":{},"cities":[]},{"name":"충북","full":"충청북도","open":"2026.12.23","cities":["괴산군","단양군","보은군","영동군","옥천군","음성군","제천시","증평군","진천군","청주시","충주시"],"gus":{"상당구":"청주시","서원구":"청주시","청원구":"청주시","흥덕구":"청주시"}},{"name":"충남","full":"충청남도","open":"2026.12.23","cities":["계룡시","공주시","금산군","논산시","당진시","보령시","부여군","서산시","서천군","아산시","예산군","천안시","청양군","태안군","홍성군"],"gus":{"동남구":"천안시","서북구":"천안시"}},{"name":"대구","full":"대구광역시","open":"2026.12.23","gus":{},"cities":["군위군","남구","달서구","달성군","동구","북구","서구","수성구","중구"]},{"name":"경북","full":"경상북도","open":"2026.12.23","cities":["경산시","경주시","고령군","구미시","김천시","문경시","봉화군","상주시","성주군","안동시","영덕군","영양군","영주시","영천시","예천군","울릉군","울진군","의성군","청도군","청송군","칠곡군","포항시"],"gus":{"남구":"포항시","북구":"포항시"}},{"name":"부산","full":"부산광역시","open":"2026.12.22","gus":{},"cities":["강서구","금정구","기장군","남구","동구","동래구","부산진구","북구","사상구","사하구","서구","수영구","연제구","영도구","중구","해운대구"]},{"name":"울산","full":"울산광역시","open":"2026.12.23","gus":{},"cities":["남구","동구","북구","울주군","중구"]},{"name":"전북","full":"전북특별자치도","open":"2026.12.23","cities":["고창군","군산시","김제시","남원시","무주군","부안군","순창군","완주군","익산시","임실군","장수군","전주시","정읍시","진안군"],"gus":{"덕진구":"전주시","완산구":"전주시"}},{"name":"경남","full":"경상남도","open":"2026.12.23","cities":["거제시","거창군","고성군","김해시","남해군","밀양시","사천시","산청군","양산시","의령군","진주시","창녕군","창원시","통영시","하동군","함안군","함양군","합천군"],"gus":{"마산합포구":"창원시","마산회원구":"창원시","성산구":"창원시","의창구":"창원시","진해구":"창원시"}},{"name":"제주","full":"제주특별자치도","open":"2026.12.23","gus":{},"cities":["제주시","서귀포시"]},{"name":"전남광주","full":"전남광주통합특별시","open":"2026.12.23","gus":{},"cities":["광산구","남구","동구","북구","서구","강진군","고흥군","곡성군","광양시","구례군","나주시","담양군","목포시","무안군","보성군","순천시","신안군","여수시","영광군","영암군","완도군","장성군","장흥군","진도군","함평군","해남군","화순군"]}],"order":["서울","경기","인천","강원","대전","세종","충북","충남","대구","경북","부산","울산","전북","경남","제주","전남광주"],"choices":[["서울","경기"],["인천"],["강원"],["대전"],["세종"],["충북"],["충남"],["대구"],["경북"],["부산"],["울산"],["전북"],["전남광주"],["경남"],["제주"]],"examples":{"서울, 경기":[["구의동새한아파트 104동","회룡역풍림아이원아파트 203동","방화동성아파트 106동","대림한숲타운아파트 103동","관악산휴먼시아아파트 204동","계수마을우림필유아파트 102동","서울대입구아이원아파트 201동","서희삼정아파트 105동","우성그린아파트 103동","원동두산동아아파트 103동","삼익포레스트아파트 106동","수원영통대우아파트 316동","래미안강남힐즈아파트 608동","임광관악파크아파트 102동","금오거성아파트 102동"],["경기도 오산시 궐리사로29번길 11 103동","서울특별시 서대문구 포방터10길 33 102동","경기도 광명시 도덕로 56 102동","서울특별시 서대문구 홍은중앙로 149 103동","경기도 화성시 만세구 수노을1로 147 107동","서울특별시 성북구 아리랑로19가길 21 104동","경기도 안양시 동안구 경수대로883번길 33 109동","서울특별시 강동구 풍성로 128 301동","경기도 화성시 동탄구 동탄반석로 207 207동","서울특별시 성북구 오패산로 46 112동","경기도 시흥시 봉화로 18 103동","서울특별시 동대문구 외대역동로1길 60-3 105동","경기도 오산시 경기대로25번길 16 106동","경기도 광명시 도덕공원로 59 101동","서울특별시 강서구 양천로71길 38 105동"],["신길삼성래미안아파트 102동 1101호","사사동현대아파트 108동 302호","강동현대홈타운아파트 108동 604호","퇴계원극동아파트 102동 604호","두산위브트레지움아파트 210동 1102호","샘마을쌍용아파트 208동 401호","태진한솔아파트 105동 902호","안양행복마을아파트 102동 1102호","염창금호타운아파트 103동 1303호","호원신일유토빌플러스아파트 102동 1003호","응암우성아파트 103동 1202호","오전동대명솔채아파트 106동 1201호","철산자이더헤리티지아파트 102동 504호","개봉삼환아파트 107동 1404호","서홍마을우남퍼스트빌아파트 504동 702호"]],"인천":[["은행마을태산아파트 418동","삼산벽산블루밍아파트 105동","갈산한국아파트 103동","논현신일해피트리아파트 708동","오류신동아아파트 111동","송림주공아파트 103동","퀸스타운신명아파트 102동","장수주공아파트 105동","초정마을두산쌍용아파트 308동","화수영풍아파트 103동","이화신동아파밀리에아파트 205동","신현효성아파트 105동"],["인천광역시 검단구 원당대로839번길 34 707동","인천광역시 연수구 먼우금로 282 101동","인천광역시 미추홀구 경원대로 717 108동","인천광역시 계양구 당미길 43 106동","인천광역시 남동구 담방로21번길 61 101동","인천광역시 부평구 길주남로10번길 21 111동","인천광역시 서해구 비즈니스로 41 553동","인천광역시 영종구 은하수로 377 785동","인천광역시 부평구 동수로120번길 11 103동","인천광역시 제물포구 송미로 6 112동","인천광역시 부평구 원적로 344 201동","인천광역시 영종구 하늘별빛로 86 926동"],["화도진그린빌아파트 101동 1203호","청라디이스트아파트 567동 1003호","청라메이루즈커낼파크뷰아파트 246동 901호","송도더샵엑스포아파트 901동 1302호","청라센트럴에일린의뜰아파트 106동 302호","롯데캐슬캠퍼스타운아파트 201동 804호","갈산이안아파트 101동 1004호","만수금호타운아파트 104동 1001호","청라한라비발디아파트 390동 903호","청천우민늘푸른아파트 103동 804호","작전삼보아파트 101동 303호","가좌범양파크아파트 101동 802호"]],"강원":[["푸른숨휴브레스아파트 410동","속초명지미래힐아파트 104동","아름다운아침아파트 103동","춘천일성트루엘더퍼스트아파트 104동","대성현대아파트 104동","라이프아파트 106동","강릉노암양우아파트 106동","신일유토빌아파트 106동","극동늘푸른아파트 102동","속초자이아파트 105동","석미한아름아파트 105동","원주힐스테이트아파트 101동"],["강원특별자치도 원주시 문막읍 원문로 1684 105동","강원특별자치도 원주시 단구로 424 602동","강원특별자치도 동해시 효가1로 58 102동","강원특별자치도 홍천군 홍천읍 갈마로11길 33 106동","강원특별자치도 춘천시 서부대성로 332 103동","강원특별자치도 강릉시 토성로 39 106동","강원특별자치도 영월군 영월읍 하송로 146-10 104동","강원특별자치도 동해시 항골길 65 102동","강원특별자치도 양양군 양양읍 남대천로 99-14 101동","강원특별자치도 원주시 현충로58번길 29 108동","강원특별자치도 속초시 동해대로 4271 102동","강원특별자치도 원주시 행구로 216 105동"],["단계이안아파트 204동 203호","배말타운아파트 104동 601호","쌍용스윗닷홈아파트 102동 801호","효성해링턴플레이스아파트 105동 803호","모아엘가아파트 701동 1403호","부영원주문막아파트 110동 203호","내곡한라아파트 102동 601호","설악현대아파트 104동 602호","석사두산아파트 105동 901호","회산한신더휴아파트 103동 902호","한일유앤아이아파트 107동 303호","남산현대아파트 102동 301호"]],"대전":[["펜타뷰아파트 107동","가양동고운하이플러스아파트 102동","운암네오미아아파트 107동","맑은아침아파트 120동","자양동아아파트 101동","낭월석천들마을아파트 110동","용방마을아파트 311동","괴정동한신아파트 103동","아침마을아파트 115동","엘리프송촌더파크아파트 104동","송강한마을아파트 111동","수목토아파트 116동"],["대전광역시 중구 보문산로161번길 56 105동","대전광역시 서구 월평동로 83 107동","대전광역시 대덕구 대청로64번길 41 204동","대전광역시 유성구 죽동로 321 106동","대전광역시 중구 당디로 45 110동","대전광역시 유성구 학하중앙로 99 307동","대전광역시 서구 동서대로 994 102동","대전광역시 중구 목중로 69 307동","대전광역시 중구 평촌로 93 105동","대전광역시 유성구 대덕대로541번길 99 106동","대전광역시 서구 정림서로 162-18 106동","대전광역시 중구 선화로 57 107동"],["벽산늘푸른아파트 105동 1301호","대전둔곡우미린아파트 104동 1301호","드림월드아파트 104동 201호","석촌마을아파트 103동 503호","중리영진로얄아파트 107동 302호","향촌현대아파트 103동 1403호","행복한마을아파트 105동 701호","트리풀시티레이크포레아파트 321동 1203호","대우꿈나무아파트 203동 1101호","한양산호아파트 102동 801호","복수센트럴자이아파트 105동 301호","한밭가든아파트 104동 1302호"]],"세종":[["세종청정아파트 102동","미래로아파트 102동","엘리프세종아파트 109동","산울마을6단지아파트 605동","새샘마을4단지 402동","수루배마을1단지 113동","새뜸마을4단지 418동","도램마을2단지아파트 203동","범지기마을3단지 306동","새뜸마을7단지 722동","가온마을8단지(더하이스트) 807동","새뜸마을5단지 506동"],["세종특별자치시 연서면 당산로 290 106동","세종특별자치시 금남면 용포2길 70 105동","세종특별자치시 다솜1로 140 104동","세종특별자치시 반곡1길 9 207동","세종특별자치시 다정중앙로 20 709동","세종특별자치시 집현서로 45 306동","세종특별자치시 달빛로 109 401동","세종특별자치시 다솜1로 184 302동","세종특별자치시 마음안로 48 403동","세종특별자치시 마음로 67 105동","세종특별자치시 노을3로 14 107동","세종특별자치시 나성북1로 51 605동"],["신성미소지움아파트 103동 1402호","조치원자이아파트 123동 401호","가온마을2단지 201동 402호","새나루마을9단지 902동 1502호","새샘마을2단지 202동 803호","도램마을4단지 403동 1401호","가재마을4단지 414동 803호","가락마을5단지유승한내들 507동 1403호","가락마을6단지 607동 1001호","가온마을4단지 409동 504호","범지기마을8단지 810동 902호","범지기마을9단지 902동 1403호"]],"충북":[["금천뉴타운아파트 102동","호반서밋브룩사이드아파트 102동","광혜원주공아파트 101동","청원이안오창아파트 707동","증평송산대광로제비앙아파트 106동","용담동선광로즈웰아파트 101동","용암효성아파트 104동","가경덕일한마음아파트 101동","청원내수주공아파트 106동","탑클래스아파트 101동","옥천계룡리슈빌아파트 102동","오창대원칸타빌아파트 502동"],["충청북도 진천군 덕산면 연미로 128 607동","충청북도 청주시 흥덕구 가경로 134 102동","충청북도 음성군 음성읍 설성로 22 102동","충청북도 충주시 중앙탑면 원앙4길 96 108동","충청북도 충주시 목행산단4로 13 106동","충청북도 청주시 서원구 매봉로 26-1 102동","충청북도 제천시 바이오밸리로 171 107동","충청북도 충주시 국원대로 166 101동","충청북도 제천시 용두대로7길 25 112동","충청북도 청주시 서원구 수곡로 36 104동","충청북도 청주시 상당구 꽃산동로 25 105동","충청북도 제천시 의림대로33길 62 101동"],["신봉동우림필유아파트 104동 903호","청주첼시빌아파트 106동 303호","금천풍림아파트 101동 701호","하복대세원테마빌아파트 203동 1102호","비하계룡리슈빌아파트 106동 904호","세원느티마을아파트 103동 402호","금릉현대아파트 104동 503호","분평대원칸타빌아파트 905동 501호","세원한아름아파트 110동 1002호","산호오크힐아파트 106동 803호","충주호암힐데스하임아파트 705동 504호","진천신정주공임대아파트 206동 901호"]],"충남":[["성정선경아파트 104동","보령동대현대아파트 102동","두진그린힐아파트 107동","보령부경파크빌아파트 102동","권곡청솔아파트 102동","휴대리한성아파트 104동","계룡더샵아파트 102동","우림루미아트아파트 106동","엄사삼진아파트 102동","홍성남장주공그린빌아파트 108동","아산미진무지개아파트 104동","곰나루아파트 104동"],["충청남도 천안시 서북구 성거읍 신월길 20 105동","충청남도 예산군 예산읍 아리랑로 77-6 101동","충청남도 천안시 서북구 광장로 260 105동","충청남도 천안시 동남구 병천면 충절로 1638 106동","충청남도 당진시 무수동7길 78 101동","충청남도 아산시 문화로 353 103동","충청남도 논산시 시민로132번길 7 105동","충청남도 서산시 안견로 91 103동","충청남도 아산시 삼동로16번길 52 102동","충청남도 천안시 서북구 봉서산로 85 107동","충청남도 홍성군 금마면 충서로2036번길 82 102동","충청남도 논산시 시민로307번길 19 102동"],["봉명청솔아파트 302동 1403호","해누리선경아파트 108동 1501호","쌍용역푸르지오아파트 101동 601호","직산코아루아파트 103동 804호","대림동신아파트 203동 1002호","태안남문미소지움아파트 101동 1202호","주공그린빌아파트 305동 1501호","용암동아벽산아파트 103동 1401호","천안대우타워아파트 107동 1504호","천안신방푸르지오아파트 104동 502호","더퍼스트예미지아파트 307동 304호","명천동코아루아파트 101동 201호"]],"대구":[["수성해모로하이엔아파트 111동","동서변그린빌아파트 812동","칠곡코스모스한양아파트 102동","대구국가산단영무예다음아파트 102동","우신미가뷰아파트 106동","대구한일아파트 103동","본동주공아파트 104동","칠곡한신아파트 103동","연경숲아파트 101동","월성우방아파트 105동","유성청구아파트 103동","대구연경예미지아파트 102동"],["대구광역시 달서구 도원남로 40 714동","대구광역시 수성구 상록로 69 105동","대구광역시 남구 대봉로 12 105동","대구광역시 북구 침산로21길 36 103동","대구광역시 달서구 와룡로 70 104동","대구광역시 달서구 용산로 88 105동","대구광역시 달성군 가창면 가창로216길 25 104동","대구광역시 달서구 선원남로 77 , 107동","대구광역시 달성군 다사읍 세천로 187 105동","대구광역시 수성구 수성로75길 16 103동","대구광역시 수성구 명덕로 477 103동","대구광역시 수성구 범안로 79 402동"],["매호효성백년가약아파트 104동 1302호","대구산격주공아파트 104동 602호","학정청아람아파트 105동 302호","신서퀸덤아파트 103동 802호","산격대우아파트 104동 1404호","신암뜨란채아파트 101동 1204호","성서삼성한국형아파트 115동 501호","대곡역래미안아파트 111동 1101호","복현건영아파트 103동 1204호","다사한일유앤아이아파트 103동 301호","대곡역신동아파밀리에아파트 105동 502호","칠곡럭키아파트 102동 601호"]],"경북":[["경산부적주공아파트 102동","장성현대아파트 107동","구미봉곡코아루아파트 101동","삼정그린뷰경주본가아파트 102동","양학도뮤토아파트 101동","구미원호세영리첼아파트 102동","경주우방명사마을아파트 108동","학잠동아아파트 103동","한솔솔파크강변아파트 105동","영주가흥동부영아파트 105동","왜관삼성아파트 102동","안기대원아파트 105동"],["경상북도 경주시 현곡면 금장5길 34 108동","경상북도 구미시 옥계북로 43-48 105동","경상북도 구미시 백산로 153 102동","경상북도 영천시 중앙동1길 102-10 101동","경상북도 구미시 봉곡남로 148 101동","경상북도 영주시 구성로 160-18 105동","경상북도 영천시 충효로 9 103동","경상북도 포항시 남구 연일읍 동문로54번길 20 103동","경상북도 영주시 남간로71번길 10 102동","경상북도 구미시 산호대로 955 106동","경상북도 경산시 삼성현로 203 103동","경상북도 안동시 어가골윗길 14 103동"],["초곡화산샬레아파트 107동 704호","삼성장미아파트 105동 304호","경주용강주공아파트 104동 604호","포항럭키장성아파트 103동 901호","극동스타클래스아파트 106동 1403호","신문덕코아루아파트 107동 602호","영주가흥더리브스위트엠아파트 102동 1402호","구포성원아파트 111동 1402호","럭키황성아파트 102동 802호","경산코아루아파트 103동 202호","옥동세영아파트 101동 203호","아포덕일한마음아파트 106동 1403호"]],"부산":[["해운대삼성아파트 102동","가야벽산아파트 110동","다대푸른아파트 101동","서부주공아파트 103동","연지화인아파트 103동","모라백양그린아파트 206동","해운대한일아파트 111동","신평협성엠파이어아파트 102동","신평삼한사랑채아파트 103동","덕포청구아파트 101동","함지그린아파트 109동","거제쌍용스윗닷홈아파트 104동"],["부산광역시 동래구 쇠미로81번길 33 105동","부산광역시 해운대구 해운대로61번길 56 102동","부산광역시 기장군 정관면 정관로 513 103동","부산광역시 부산진구 새싹로 183 103동","부산광역시 남구 전포대로20번길 15 101동","부산광역시 북구 금곡대로470번길 29 102동","부산광역시 사상구 학감대로 109-43 101동","부산광역시 사하구 다대로277번길 85 105동","부산광역시 연제구 세병로 44 102동","부산광역시 기장군 기장읍 기장대로 67 101동","부산광역시 해운대구 대천로 35 102동","부산광역시 사상구 백양대로934번길 24 101동"],["가야반도보라빌아파트 106동 1502호","대우동삼아파트 103동 1403호","명륜자이아파트 107동 704호","동래벽산아파트 102동 802호","다대해송아파트 103동 1201호","신성미소지움아파트 104동 1403호","만덕동일아파트 105동 503호","만덕그린코아아파트 103동 301호","센텀협성르네상스아파트 103동 1202호","대연삼익그린아파트 102동 1304호","몰운대그린비치아파트 110동 702호","범천경남아파트 104동 504호"]],"울산":[["회야리버아파트 106동","온양대우아파트 106동","현대중공업외국인아파트 103동","현대비치아파트 105동","꽃바위현대아파트 101동","여울목아파트 106동","도성타운아파트 113동","달동삼성아파트 203동","진영동부아파트 101동","미도파아파트 105동","효성삼환아파트 104동","울산호계협성노블리스아파트 111동"],["울산광역시 울주군 삼남면 봉화마을길 9 101동","울산광역시 울주군 범서읍 대동길 21 110동","울산광역시 북구 화동로 11 107동","울산광역시 울주군 언양읍 반천강변길 51 101동","울산광역시 북구 강동산하5로 52 104동","울산광역시 북구 상방로 12 101동","울산광역시 동구 등대4길 26 202동","울산광역시 남구 강남로 348 102동","울산광역시 울주군 온양읍 발리동상로 35 105동","울산광역시 북구 명촌로 94 103동","울산광역시 울주군 범서읍 장검길 122 103동","울산광역시 중구 도화골길 28 104동"],["선암서광아파트 101동 401호","대안현대아파트 105동 903호","유보라신천매곡아파트 101동 1203호","야음동부아파트 105동 1003호","천곡벽산블루밍아파트 104동 1403호","삼산우성아파트 105동 203호","벽산늘푸른아파트 112동 603호","경동태원하이빌아파트 106동 303호","송정한양수자인아파트 103동 701호","삼산현대아파트 102동 1102호","일신에일린의뜰아파트 103동 1203호","덕신동백아파트 103동 902호"]],"전북":[["금광베네스타아파트 102동","신태인주공아파트 103동","미장코아루아파트 103동","금강골드빌아파트 104동","수도산코아루이지움아파트 104동","북익산오투그란데더원아파트 104동","시기현대아파트 103동","힐스테이트은파아파트 102동","중앙하이츠아파트 106동","이노힐스아파트 804동","서신신일아파트 106동","평화지안리즈아파트 101동"],["전북특별자치도 군산시 축동로 188 105동","전북특별자치도 남원시 농원길 27 101동","전북특별자치도 군산시 축동로 10 101동","전북특별자치도 익산시 동천로7길 26-5 103동","전북특별자치도 남원시 오들1길 90 103동","전북특별자치도 전주시 덕진구 두간6길 9 103동","전북특별자치도 전주시 덕진구 팽나무2길 7 106동","전북특별자치도 전주시 덕진구 심방죽6길 8 101동","전북특별자치도 전주시 덕진구 안덕원로 251 108동","전북특별자치도 전주시 덕진구 천마산로 100 108동","전북특별자치도 익산시 목천로 320 102동","전북특별자치도 익산시 동서로 509 106동"],["메카센트럴아파트 102동 903호","서신롯데아파트 105동 1102호","수성제일아파트 102동 1404호","수송현대아파트 103동 1304호","익산더샵아파트 105동 904호","영등동신아파트 108동 1003호","수송세영리첼아파트 111동 604호","혁신도시코오롱하늘채아파트 104동 1301호","남원양우내안애아파트 103동 203호","군산미장아이파크아파트 109동 1201호","반월주공아파트 101동 503호","이안전주삼천아파트 101동 1001호"]],"전남광주":[["양산주공아파트 102동","삼산현대아파트 102동","염주현대아파트 104동","현대건설아파트 110동","덕례대림아파트 105동","화정엘리체아파트 103동","수완새한포유아파트 106동","문흥동금호아파트 109동","화정현대아파트 103동","금호동부영아파트 104동","수등리안아파트 106동","화순한양립스아파트 111동"],["전남광주통합특별시 동구 경양로 234 118동","전남광주통합특별시 순천시 비봉길 70 101동","전남광주통합특별시 목포시 남악1로 51 101동","전남광주통합특별시 북구 매곡로 20 102동","전남광주통합특별시 북구 호동로 99 102동","전남광주통합특별시 광양시 광양읍 서평1길 99 105동","전남광주통합특별시 북구 비엔날레로 112-5 104동","전남광주통합특별시 나주시 월정1길 20 104동","전남광주통합특별시 동구 학소로 109 101동","전남광주통합특별시 남구 서문대로 780 107동","전남광주통합특별시 목포시 남악2로22번길 58 106동","전남광주통합특별시 북구 양산택지소로 30 104동"],["첨단일신아파트 101동 401호","로얄골드빌아파트 102동 1101호","여수죽림호반베르디움아파트 103동 1402호","우산현대아파트 102동 304호","여수신월코아루아파트 105동 703호","목포백련지구천년가아파트 106동 303호","리버힐아파트 107동 901호","금호지구모아아파트 101동 1003호","국동라인아파트 202동 801호","상무현대아파트 102동 1302호","빛가람우미린아파트 115동 601호","고흥남계주공아파트 103동 603호"]],"경남":[["양산극동아파트 104동","창원두산위브아파트 117동","신장유일동미라주더파크아파트 102동","양산신도시대동황토방아파트 104동","장승포주공아파트 104동","함양한주아파트 101동","진영이진캐스빌아파트 213동","진주혁신코오롱하늘채아파트 403동","거제옥포도뮤토아파트 201동","웅상신원아침도시아파트 105동","상림현대아파트 101동","한일유앤아이아파트 214동"],["경상남도 거제시 수양로 435 105동","경상남도 진주시 문산읍 월아산로1117번길 5 105동","경상남도 거제시 상동7길 30 124동","경상남도 창녕군 창녕읍 말흘5길 33 101동","경상남도 김해시 분성로727번길 21 202동","경상남도 양산시 덕계11길 12 106동","경상남도 창원시 마산회원구 양덕북17길 73 101동","경상남도 거제시 해명로 52 113동","경상남도 창원시 성산구 정동로162번길 81 104동","경상남도 창원시 마산회원구 양덕동2길 76 108동","경상남도 하동군 진교면 들포길 38 101동","경상남도 진주시 대밭골로 92 203동"],["양산신도시쌍용아파트 108동 402호","의령서동주공아파트 103동 1302호","위드파크아파트 406동 1103호","사천덕진봄아파트 103동 601호","광려천벽산블루밍아파트 112동 1402호","창원한신휴플러스오션파크아파트 103동 604호","거제일운휴먼시아아파트 104동 302호","아이존빌스타아파트 103동 304호","거제장평코아루아파트 104동 1304호","송보파인빌아파트 203동 804호","가좌올리움아파트 103동 204호","소주휴먼시아아파트 103동 301호"]],"제주":[["영어교육도시한신더휴아파트 130동","도남해모로리치힐아파트 109동","건입현대아파트 101동","프로빌아파트 107동","중문남해오네뜨오션힐아파트 115동","행복주택아파트 102동","아라원신아파트 102동","대정휴먼시아아파트 107동","정든마을1단지 106동","오션갤러리프리미엄빌라스3단지 304동","제주첨단꿈에그린3단지 313동","꿈에그린2단지 216동"],["제주특별자치도 제주시 진군1길 3 202동","제주특별자치도 서귀포시 대정읍 보성구억로 119 101동","제주특별자치도 제주시 매촌2길 60 103동","제주특별자치도 서귀포시 일주동로 8565 101동","제주특별자치도 서귀포시 서호남로 91 110동","제주특별자치도 서귀포시 신서로 55 104동","제주특별자치도 서귀포시 동홍로 212 104동","제주특별자치도 제주시 신설로 55 102동","제주특별자치도 제주시 노형로 66-4 105동","제주특별자치도 제주시 조천읍 조와로 67 106동","제주특별자치도 서귀포시 중문로81번길 60 202동","제주특별자치도 제주시 오라이동 854-1 113동"],["노형뜨란채아파트 218동 602호","혜성대유아파트 104동 603호","호반써밋제주아파트 105동 604호","해오름아파트 104동 502호","동호아트리움아파트 102동 704호","일도삼주아파트 103동 301호","동홍동대림아파트 104동 504호","예서두레라움2단지 202동 204호","제주삼화휴먼시아1단지 110동 503호","정든마을3단지 309동 201호","강정코아루3단지 304동 402호","제주하귀휴먼시아1단지 104동 1004호"]]},"missing":[]};</script>
 <script>
 // 앱이 내려받은 새 자료가 있으면 앱에 든 설정(SET) 대신 그 설정을 쓴다. 웹에서는 하는 일이 없다.
 // 읽지 못하면 앱에 알려 앱에 든 자료로 돌아간다(DataStore.bad).
@@ -395,8 +430,8 @@ const LiftSearch = (() => {
       // '광주시 오포읍'은 경기도 광주시, '광주 서구'는 광주광역시다.
       if (first && !(/^광주시?$/.test(tokens[0]) && !/^(광산|동|서|남|북)구$/.test(tokens[1]))) out.sido = first;
       out.areas = tokens.slice(out.sido && !placeOf(out.sido).cities.includes(tokens[0]) ? 1 : 0, 4).filter(t => NAMES.has(t) || (out.sido && SAME[out.sido]?.[t]));
-      // '수원 자이'처럼 '시'를 빼고 적은 곳
-      if (!out.sido && !out.areas.length) out.hints = PLACES.filter(x => tokens.slice(0, 2).some(t => t.length > 1 && x.cities.includes(t + '시'))).map(x => x.name);
+      // '수원 자이'처럼 '시'를 빼고 적은 곳. '광주 자이'는 경기도 광주시일 수도, 광주광역시일 수도 있어 둘 다 찾는다
+      if (!out.sido && !out.areas.length) out.hints = PLACES.filter(x => tokens.slice(0, 2).some(t => t.length > 1 && (x.cities.includes(t + '시') || sidoOf(t) === x.name))).map(x => x.name);
     }
     out.words = tidy((dash && !r && !l ? main.replace(dash[0], ' ') : main).replace(d && ho ? /동\s*\d{3,4}$/ : /$^/, '동').replace(DONG, ' ').replace(/(지하\s*)?[Bb]?\d{3,5}\s*호|(지하\s*|[Bb])?\d{1,3}\s*층/g, ' ')).split(' ')
       .filter((w, i) => w && !out.areas.includes(w) && !(i === 0 && sidoOf(w) && (out.sido || tokens.length < 2)) && !(tokens.length < 2 && NAMES.has(w))).map(flat).filter(Boolean);
@@ -920,7 +955,7 @@ const boxes = {
   put(b) { try { b ? localStorage.setItem('box', JSON.stringify({ ...b, t0: Date.now() })) : localStorage.removeItem('box'); } catch {} } };
 const cm = v => String(v / 10), boxText = b => `박스 ${cm(b.w)} × ${cm(b.h)} × ${cm(b.t)}cm`;
 const VERDICT = { ok: '실을 수 있을 것 같습니다', tight: '공간이 빠듯합니다', no: '싣기 어려울 것 같습니다' };
-const verdict = (v, b) => `<div class="verdict ${v.level || ''}">${VERDICT[v.level] || '판단할 수 없습니다'}<small>${v.why ? v.why + '<br>' : ''}${v.level === 'no' ? '사다리차가 필요한지 확인해 주세요.<br>' : ''}${boxText(b)}</small></div>`;
+const verdict = (v, b) => `<div class="verdict ${v.level || ''}">${VERDICT[v.level] || '판단할 수 없습니다'}<small>${v.why ? v.why + '<br>' : ''}${v.level === 'no' ? '사다리차가 필요할 수 있습니다.<br>' : ''}${boxText(b)}</small></div>`;
 // 위에서 내려다본 승강기 내부 그림. 모두 같은 축척(가로 2,400mm, 더 큰 것만 예외)이라 크기를 눈으로 비교할 수 있다.
 function plan(r) {
   const [dw, , cw, cd] = [r[6], r[7], r[8], r[9]];
@@ -983,6 +1018,8 @@ function building(g, dong, floor) {
 // 잘못된 정보 신고. 누르면 신고 글을 복사하고 안내를 보인 뒤, 버튼으로 카카오톡 채팅방을 연다. 층과 호수는 넣지 않는다.
 // 받는 곳을 바꿀 때는 이 주소만 바꾼다. 앱은 open.kakao.com과 pf.kakao.com(채널) 주소만 연다(MainActivity.chat).
 const CHAT = 'https://open.kakao.com/o/ss7Twf3i', REPORT = '[승강기 정보 신고]';
+const ASK = `<a class="big calm" href="${CHAT}" target="_blank" rel="noopener noreferrer" data-chat>앱 문의처 열기</a>`; // 앱 문의처도 같은 채팅방이다
+const asks = t => t.includes('앱 문의처') ? ASK : '';
 let telling = false;
 function report() {
   const g = now.group, dong = dongNow(), res = LiftSearch.pick(g, dong);
@@ -995,7 +1032,7 @@ async function sendReport() {
   try { if (window.LiftNative?.copy) LiftNative.copy(text); else await navigator.clipboard.writeText(text); }
   catch (e) { return hint('신고 내용을 복사하지 못했습니다. 다시 눌러 주세요.'); }
   if (at !== turn || now?.kind !== 'building') return;
-  telling = true; draw(true); out.querySelector('.chat').scrollIntoView({ block: 'center' });
+  telling = true; motion.swap(() => { draw(true); out.querySelector('.chat')?.scrollIntoView({ block: 'center' }); });
 }
 const dateOf = r => DATE[(r.group || r.groups?.[0])?.sido] || SET.places[0].open;
 const elsewhere = () => now.sure ? '' : `<div class="else"><p class="soft">${esc(AREA(now.sidos || myArea()))}에서 검색한 결과입니다.</p><button type="button" class="big calm" data-act="area">다른 지역에서 검색</button></div>`;
@@ -1013,7 +1050,7 @@ function pickExamples() {
 }
 // 새 앱 안내. 앱(AppUpdate.report)이 준 소식을 처음 화면 맨 위에 보인다. 웹에는 나오지 않는다.
 const WHY = { network: '다운로드하지 못했습니다. 인터넷 연결을 확인해 주세요.', space: '저장 공간이 부족합니다. 사진이나 앱을 정리한 뒤 다시 시도해 주세요.',
-  blocked: '휴대폰 보안 설정 때문에 설치할 수 없습니다. 이 화면을 담당자에게 보여 주세요.', file: '다운로드한 파일에 문제가 있습니다. 잠시 후 다시 시도해 주세요.', install: '설치하지 못했습니다. 다시 시도해도 안 되면 이 화면을 담당자에게 보여 주세요.' };
+  blocked: '휴대폰 보안 설정 때문에 설치할 수 없습니다. 이 화면을 앱 문의처로 보내 주세요.', file: '다운로드한 파일에 문제가 있습니다. 잠시 후 다시 시도해 주세요.', install: '설치하지 못했습니다. 다시 시도해도 안 되면 이 화면을 앱 문의처로 보내 주세요.' };
 const news = () => { const [state, name, note, percent, why] = (window.LiftNative?.update?.() || 'none').split('\n'); return { state, name, note, percent, why }; };
 function newApp() {
   const n = news(), big = (act, t) => `<button type="button" class="big" data-act="${act}">${t}</button>`;
@@ -1021,7 +1058,7 @@ function newApp() {
     allow: () => `<p>처음 한 번만 설정하면 됩니다. 다음 화면에서 <b>이 출처 허용</b>을 켜고 뒤로 돌아와 주세요.</p>${big('allow', '설정 열기')}`,
     down: () => `<p>다운로드 중 <span id="pct">${esc(n.percent)}%</span></p><div class="gauge"><i style="width:${Number(n.percent) || 0}%"></i></div>`,
     install: () => '<p>설치 중입니다. 확인 창이 나오면 <b>업데이트</b> 또는 <b>설치</b>를 눌러 주세요. 앱이 닫히면 다시 열어 주세요.</p>',
-    fail: () => `<p>${WHY[n.why] || WHY.install}</p>${big('update', '다시 시도')}` }[n.state];
+    fail: () => `<p>${WHY[n.why] || WHY.install}</p>${big('update', '다시 시도')}${asks(WHY[n.why] || WHY.install)}` }[n.state];
   return body ? `<div class="page new" role="status"><h3>새 버전 ${esc(n.name)}</h3>${body()}</div>` : '';
 }
 // 앱이 부른다. 받는 정도만 바뀌면 숫자만 고친다.
@@ -1044,8 +1081,8 @@ function home() {
 }
 const areaList = () => `<div class="areas">${SET.choices.map(c => `<button type="button" data-area="${esc(AREA(c))}" aria-pressed="${chosen() && c === myArea()}">${esc(AREA(c))}</button>`).join('')}</div>`;
 // 검색칸 위의 지역. 고른 적이 없으면 먼저 고르게 펼치고, 고른 뒤에는 한 줄로 보인다.
-const where = () => chosen() ? `<button type="button" class="pick go" data-act="area"><span class="cell"><small>검색 지역</small><b>${esc(AREA(myArea()))}</b>${NEXT}</span></button>` : `<h2>검색할 지역을 먼저 선택해 주세요</h2>${areaList()}`;
-const areaPage = () => `<p class="soft">자주 가는 지역을 선택해 주세요.</p>${areaList()}${SET.missing.length ? `<p class="foot">아직 검색할 수 없는 지역: ${esc(SET.missing.join(', '))}</p>` : ''}`;
+const where = () => chosen() ? `<button type="button" class="pick go" data-act="area"><span class="cell"><small>검색 지역</small><b>${esc(AREA(myArea()))}</b>${NEXT}</span></button>` : `<h2>검색할 지역을 선택해 주세요</h2><p class="soft">언제든 바꿀 수 있어요</p>${areaList()}`;
+const areaPage = () => `<p class="soft">자주 찾는 지역을 선택해 주세요.</p>${areaList()}${SET.missing.length ? `<p class="foot">아직 검색할 수 없는 지역: ${esc(SET.missing.join(', '))}</p>` : ''}`;
 // 사용 방법. 그림은 실제 화면과 같은 색과 모양으로 그린다.
 function help() {
   const step = ([t, how, pic], i) => `<section class="step"><h3>${i == null ? '' : `<span class="no">${i + 1}</span>`}${t}</h3><p>${how}</p><div class="pic" aria-hidden="true">${pic}</div></section>`;
@@ -1068,10 +1105,11 @@ const part = (title, body) => `<section class="part"><h3>${title}</h3>${body}</s
 const facts = list => `<dl class="group">${list.map(([a, b]) => `<div class="fact"><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
 const info = () => part('승강기 정보', facts([['제공', '한국승강기안전공단'], ['기준일', gotDates()], ['지역', esc(LABEL)], ['없는 정보', '승강기 내부 높이']]) + '<p class="sub">시험용 앱입니다. 실제와 다를 수 있으니 반입 전 현장에서 확인해 주세요.</p>') +
   part('개인정보', `<div class="page"><p>최근 검색과 박스 크기는 이 휴대폰에만 저장되고 하루 뒤 삭제됩니다. 호수는 저장하지 않습니다.</p><p>${LiftLive.app ? '최신 정보를 확인할 때 건물 이름만 공공데이터 서버로 보냅니다.' : '입력한 주소는 외부로 보내지 않습니다.'}</p></div>`) +
-  (LiftLive.app && !LiftLive.builtIn ? part('전국 검색', `<div class="page"><p>${LiftLive.hasKey() ? '인증키가 등록되어 있습니다.' : '담당자에게 받은 인증키를 입력하면 전국의 최신 정보를 검색할 수 있습니다. 인증키가 없어도 저장된 정보는 검색됩니다.'}</p><input id="key" type="password" aria-label="인증키" placeholder="인증키 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="warn" id="keybad" role="alert" hidden>인증키가 올바르지 않습니다. 다시 확인해 주세요.</p><button class="big" data-act="keysave">저장</button>${LiftLive.hasKey() ? '<button class="big calm" data-act="keydel">인증키 삭제</button>' : ''}</div>`) : '') +
-  (window.LiftNative?.version ? part('앱 버전', `<div class="page"><p><b>${esc(LiftNative.version())}</b></p><p>${checking === 'wait' ? '확인 중입니다.' : checking || '승강기 정보는 자동으로 업데이트됩니다.' + (IOS ? '' : ' 새 버전이 나오면 처음 화면에서 알려 드립니다.')}</p><button type="button" class="big calm" data-act="check">업데이트 확인</button></div>`) : '');
+  (LiftLive.app && !LiftLive.builtIn ? part('전국 검색', `<div class="page"><p>${LiftLive.hasKey() ? '인증키가 등록되어 있습니다.' : '앱 문의처에서 받은 인증키를 입력하면 전국의 최신 정보를 검색할 수 있습니다. 인증키가 없어도 저장된 정보는 검색됩니다.'}</p><input id="key" type="password" aria-label="인증키" placeholder="인증키 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="warn" id="keybad" role="alert" hidden>인증키가 올바르지 않습니다. 다시 확인해 주세요.</p><button class="big" data-act="keysave">저장</button>${LiftLive.hasKey() ? '<button class="big calm" data-act="keydel">인증키 삭제</button>' : ''}</div>`) : '') +
+  (window.LiftNative?.version ? part('앱 버전', `<div class="page"><p><b>${esc(LiftNative.version())}</b></p><p>${checking === 'wait' ? '확인 중입니다.' : checking || '승강기 정보는 자동으로 업데이트됩니다.' + (IOS ? '' : ' 새 버전이 나오면 처음 화면에서 알려 드립니다.')}</p><button type="button" class="big calm" data-act="check">업데이트 확인</button></div>`) : '') +
+  part('앱 문의처', `<div class="page"><p>앱이 잘 열리지 않거나 궁금한 점이 있으면 카카오톡으로 보내 주세요.</p>${ASK}</div>`);
 
-const blank = (title, text, act, label) => `<div class="empty"><h2>${title}</h2>${text.map(t => `<p>${t}</p>`).join('')}${act ? `<button class="big" data-act="${act}">${label}</button>` : ''}</div>`;
+const blank = (title, text, act, label) => `<div class="empty"><h2>${title}</h2>${text.map(t => `<p>${t}</p>`).join('')}${act ? `<button class="big" data-act="${act}">${label}</button>` : ''}${asks(text.join())}</div>`;
 const NAME = () => LiftLive.hasKey() ? '아파트 이름으로 검색하면 전국에서 찾을 수 있습니다.' : '';
 // 실시간으로만 찾을 수 있을 때, 기다리는 동안 보여줄 화면
 const searching = () => `<div class="seek" role="status"><i class="spin"></i><h2>전국에서 검색 중</h2><p class="soft"><span id="slow">잠시만 기다려 주세요.</span> <span id="sec" aria-hidden="true">0초</span></p><button class="big calm" data-act="stop">취소</button></div>`;
@@ -1080,12 +1118,90 @@ const FAIL = {
   slow: ['응답이 늦어 검색을 멈췄습니다', '잠시 후 다시 검색해 주세요.', '다시 검색'],
   server: ['서버에 연결할 수 없습니다', '공공데이터 서버에 문제가 있습니다. 잠시 후 다시 검색해 주세요.', '다시 검색'],
   limit: ['오늘 검색 횟수를 모두 사용했습니다', '내일 다시 검색해 주세요.'],
-  key: LiftLive.builtIn ? ['지금은 전국 검색을 할 수 없습니다', '이 화면을 담당자에게 보여 주세요.'] : ['인증키를 확인해 주세요', '앱 정보 화면에서 인증키를 다시 입력해 주세요.', '인증키 확인'],
+  key: LiftLive.builtIn ? ['지금은 전국 검색을 할 수 없습니다', '이 화면을 앱 문의처로 보내 주세요.'] : ['인증키를 확인해 주세요', '앱 정보 화면에서 인증키를 다시 입력해 주세요.', '인증키 확인'],
   stopped: ['검색을 취소했습니다', '', '다시 검색'] };
 const ONSITE = '승강기가 없다는 뜻은 아닙니다. 현장에서 확인해 주세요.';
 
 // 앱의 자료는 앱 안에 들어 있어 통신과 상관없다. 원인을 찾을 수 있게 오류 내용을 작게 적는다.
-const unread = why => [LiftLive.app ? '다시 시도해도 안 되면 이 화면을 담당자에게 보내 주세요.' : '인터넷 연결을 확인하고 다시 시도해 주세요.', `<small class="soft">오류: ${esc(why)}</small>`];
+const unread = why => [LiftLive.app ? '다시 시도해도 안 되면 이 화면을 앱 문의처로 보내 주세요.' : '인터넷 연결을 확인하고 다시 시도해 주세요.', `<small class="soft">오류: ${esc(why)}</small>`];
+// 화면이 이어지는 움직임. 누른 건물 이름이 결과의 제목 자리로 가고, 검색 판이 위쪽 막대로 줄어든다.
+// 앞뒤 화면에서 같은 이름표(view-transition-name)가 붙은 것끼리 이어지고, 모양은 index.html의 '이어지는 움직임'이 정한다.
+// 이 기능이 없는 휴대폰, 움직임 줄이기 설정, 두 번 버벅인 휴대폰에서는 바로 바뀐다.
+const EASE = 'cubic-bezier(.32,.72,0,1)';
+const motion = (() => {
+  const root = document.documentElement, still = matchMedia('(prefers-reduced-motion:reduce)');
+  let slow = 0, depth = 0, view = '', active = null, done = null, picked = null, last = '';
+  const on = () => !!document.startViewTransition && !still.matches && slow < 2;
+  const flag = () => root.classList.toggle('flow', on());
+  let named = [];
+  const name = (e, n) => { if (!e || named.some(x => x[1] === n || x[0] === e)) return; e.style.viewTransitionName = n; named.push([e, n]); };
+  const clear = () => { for (const [e] of named) e.style.viewTransitionName = ''; named = []; };
+  const seen = e => { const b = e.getBoundingClientRect(); return b.height && b.bottom > 0 && b.top < innerHeight; };
+  const idOf = b => b.dataset.id || recent.all()[b.dataset.recent]?.id;
+  // 같은 화면에서 일부가 바뀔 때. 보이는 것에만, 많아도 14개까지만 붙인다(많으면 느린 휴대폰이 밀린다).
+  function parts() {
+    const kinds = { lift: '.lift', row: '.row', grid: '.alld', dongs: '.dongs' }, lifts = [...out.querySelectorAll('.lift')];
+    for (const e of [...out.querySelectorAll('.lift,.old,.meta,.foot,.row,.head,.chat,.undo,.dongs,.alld,[data-act=tell]')].filter(e => seen(e) && !(e.matches('.dongs') && e.closest('.alld'))).slice(0, 14)) {
+      const kind = Object.keys(kinds).find(k => e.matches(kinds[k]));
+      name(e, kind === 'lift' ? 'lift' + lifts.indexOf(e) : kind === 'row' ? 'row' + [...e.textContent].reduce((h, c) => (h * 31 + c.charCodeAt()) >>> 0, 7) : kind || 'x' + (e.dataset.act || e.className.split(' ')[0]));
+    }
+    const chip = out.querySelector('.strip [aria-pressed=true],.alld [aria-pressed=true]');
+    if (chip && seen(chip)) name(chip, 'chip');
+    if (seen($('where'))) name($('where'), $('where').querySelector('.areas') ? 'areas' : 'area');
+  }
+  // 화면이 바뀔 때의 단추. 앞뒤 이름을 다르게 해 제자리에서 바뀌게 한다.
+  const tools = n => { for (const id of ['search', 'back', 'paste']) if ($(id).offsetWidth) name($(id), id + n); };
+  function start(way, fn) {
+    const near = way === 'near', row = picked, from = row ? idOf(row) : last; picked = null;
+    if (active) { active.cut = true; active.skipTransition(); } clear(); root.dataset.way = way;
+    if (near) parts(); else { tools(0); name(row ? row.querySelector('b') : view === 'b' ? out.querySelector('h2') : null, 'pick'); }
+    const t = active = document.startViewTransition(() => new Promise(ok => {
+      clear();
+      const mine = done = () => {
+        if (done === mine) done = null;
+        if (active === t) {
+          clear();
+          if (near) parts(); else {
+            tools(1);
+            if (now?.kind === 'building') { name(out.querySelector('h2'), 'pick'); last = now.group.id; }
+            else if (way === 'back') name([...out.querySelectorAll('.go')].find(b => idOf(b) === from)?.querySelector('b'), 'pick');
+          }
+        }
+        ok();
+      };
+      setTimeout(mine, 250); // 자료를 읽는 데 오래 걸리면 기다리지 않고 '불러오는 중'을 보인다
+      fn();
+    }));
+    t.ready.then(() => pace(t), () => {}); t.updateCallbackDone.catch(e => setTimeout(() => { throw e; }));
+    t.finished.catch(() => {}).then(() => { if (active !== t) return; active = null; clear(); delete root.dataset.way; window.LiftGlass?.ask(); });
+  }
+  // 움직이는 동안 한 장면이 평균 45ms를 넘으면(초당 22장 미만) 버벅인 것으로 센다.
+  function pace(t) {
+    // 자료를 기다리는 동안 시계가 앞서 가 있으므로, 첫 장면에서 처음으로 되돌린다. 그대로 두면 움직임의 앞부분이 잘린다.
+    requestAnimationFrame(() => { for (const a of document.getAnimations()) if (/^::view-transition/.test(a.effect?.pseudoElement)) a.currentTime = 0; });
+    let from = 0, to = 0, n = -1, over = false;
+    const tick = at => { from = from || at; to = at; n++; if (!over) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+    t.finished.then(() => { over = true; if (t.cut) return; // 다시 눌러 건너뛴 것은 세지 않는다
+      if (n < 1 || (to - from) / n > (window.motionLimit || 45)) { slow++; flag(); } else slow = 0; }, () => {});
+  }
+  addEventListener('click', e => { const b = e.target.closest?.('.go'); picked = b && idOf(b) ? b : null; }, true);
+  still.addEventListener?.('change', flag); flag();
+  return {
+    on,
+    // 새 화면을 다 그렸다
+    drawn() { const wait = !(st.v in TITLE) && st.v !== 'home' && (now?.kind === 'load' || (now?.kind === 'building' && !now.group.rows && !now.failed)); if (!wait) done?.(); },
+    // 화면을 옮길 때. 글자를 넣는 동안과 앱을 막 열었을 때는 바로 바꾼다.
+    page(fn) {
+      const was = view, way = st.d < depth ? 'back' : st.v === 'home' && was === 'home' ? 'near' : 'next', typing = st.v === 'q' && !st.done && (was === 'q' || was === 'home');
+      depth = st.d; view = st.v === 'q' && st.done ? 'b' : st.v;
+      if (!on() || !was || typing) return fn();
+      start(way, fn);
+    },
+    // 같은 화면에서 일부를 바꿀 때
+    swap(fn) { if (on()) start('near', fn); else fn(); }
+  };
+})();
 // 그리기만 한다. still이면 움직임 없이 바꾼다.
 function draw(still) {
   frame();
@@ -1112,12 +1228,30 @@ function draw(still) {
   document.body.classList.toggle('calm', st.v === 'b' || st.v === 'info' || st.v === 'help' || st.v === 'area' || !!st.done || [...out.querySelectorAll('.big:not(.calm)')].some(x => !x.closest('.new')));
   dock();
   showDong();
+  motion.drawn();
 }
+// 누른 자리에서 일부가 바뀔 때
+const redraw = () => motion.swap(() => draw(true));
 // 처음 화면의 검색칸이 화면 가운데쯤(위에서 45%) 오게 한다. 자판이 올라와 화면이 줄어도 흔들리지 않게, 같은 폭에서 가장 높았던 때를 쓴다.
 let tall = 0;
 function rise() {
   tall = Math.max(tall, innerHeight);
-  $('where').style.setProperty('--rise', (chosen() ? Math.round(Math.min(140, Math.max(0, tall * .45 - 233))) : 0) + 'px');
+  const set = (k, v) => $('where').parentNode.style.setProperty(k, Math.round(v) + 'px'), hero = $('hero'), note = hero.querySelector('p'), first = !chosen();
+  const room = first ? 0 : Math.min(140, Math.max(0, tall * .45 - 233));
+  // 큰 질문은 이 빈 자리 안에만 넣어 검색칸이 밀리지 않게 한다. 다 안 들어가면 설명을 빼고, 글씨를 줄이고, 그래도 모자라면 앱 이름 자리에 질문을 적는다. 글씨를 아주 크게 해 그 자리에서도 세 줄이 되면 앱 이름만 둔다.
+  set('--drop', 4);
+  hero.hidden = first || st.v !== 'home'; note.hidden = false; hero.classList.remove('low');
+  if (hero.hidden) { $('brand').hidden = false; $('ask').hidden = true; return set('--rise', 0); }
+  const need = () => hero.offsetHeight + 4;
+  if (aim) return; // 접혀 있어 높이를 잴 수 없다. 펼칠 때 다시 잰다
+  if (need() > room) note.hidden = true;
+  if (need() > room) hero.classList.add('low');
+  const fits = need() <= room;
+  hero.hidden = !fits; $('brand').hidden = !fits; $('ask').hidden = fits;
+  if (!fits && $('ask').offsetHeight > parseFloat(getComputedStyle($('ask')).fontSize) * 3) { $('ask').hidden = true; $('brand').hidden = false; }
+  if (!fits) return set('--rise', room);
+  const left = room - need();
+  set('--drop', 4 + left * .3); set('--rise', left * .7 + 4);
 }
 // 처음 화면에서 검색칸을 누르면 위로 올리고, 아무것도 넣지 않고 나오면 제자리로 내린다.
 let aim = false;
@@ -1125,12 +1259,26 @@ function lift(on) {
   if (aim === on) return;
   aim = on;
   if (st.v !== 'home') return;
-  const bar = $('bar'), from = bar.getBoundingClientRect().top;
+  const bar = $('bar'), from = bar.getBoundingClientRect().top, low = out.getBoundingClientRect().top, heads = ['top', 'hero', 'where'];
+  // 접히는 제목과 지역은 잠깐 남겨 흐려지게 한다. id는 #brand만 남긴다(모양이 id에 걸려 있다).
+  const ghosts = !on || !motion.on() ? [] : heads.map($).filter(e => e.offsetHeight).map(e => {
+    const g = e.cloneNode(true), b = e.getBoundingClientRect();
+    g.querySelectorAll('[id]:not(#brand)').forEach(x => x.removeAttribute('id'));
+    g.style.cssText = `top:${b.top}px;left:${b.left}px;width:${b.width}px;display:${getComputedStyle(e).display}!important`;
+    g.className += ' ghost'; g.setAttribute('aria-hidden', 'true');
+    return [e, g];
+  });
   if (on) scrollTo(0, 0);
-  frame();
+  frame(); if (!on) rise();
   const gap = from - bar.getBoundingClientRect().top;
   if (!gap || calm.matches || !bar.animate) return;
-  bar.animate([{ transform: `translateY(${gap}px)` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.32,.72,0,1)' }).onfinish = () => window.LiftGlass?.ask();
+  if (motion.on()) {
+    const up = { opacity: 0, transform: 'translateY(-28px)' }, here = { opacity: 1, transform: 'none' };
+    out.animate([{ transform: `translateY(${low - out.getBoundingClientRect().top}px)` }, { transform: 'none' }], { duration: 300, easing: EASE });
+    for (const [e, g] of ghosts) { e.after(g); g.animate([here, up], { duration: 200, easing: 'ease-out', fill: 'forwards' }).onfinish = () => g.remove(); }
+    if (!on) for (const e of heads.map($)) if (e.offsetHeight) e.animate([up, here], { duration: 300, easing: EASE });
+  }
+  bar.animate([{ transform: `translateY(${gap}px)` }, { transform: 'none' }], { duration: 300, easing: EASE }).onfinish = () => window.LiftGlass?.ask();
 }
 q.addEventListener('focus', () => lift(true));
 // 버튼을 누르느라 나온 것이면 누르기가 끝난 뒤에 내린다. 먼저 내리면 버튼이 손가락 밑에서 달아난다.
@@ -1139,7 +1287,7 @@ q.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !
 function frame() {
   const c = document.body.classList, top = st.v === 'home' || (st.v === 'q' && !!st.top);
   c.toggle('home', top); c.toggle('typing', top && st.v !== 'home'); c.toggle('plain', st.v in TITLE); c.toggle('up', top && (st.v !== 'home' || aim));
-  $('title').textContent = TITLE[st.v] || ''; $('top').hidden = !top; $('where').hidden = st.v !== 'home';
+  $('title').textContent = TITLE[st.v] || ''; $('top').hidden = !top; $('where').hidden = st.v !== 'home'; if (st.v !== 'home') $('hero').hidden = true;
 }
 function showDong() {
   const strip = out.querySelector('.strip'), on = strip?.querySelector('[aria-pressed=true]');
@@ -1157,7 +1305,8 @@ const dongNow = () => 'dong' in st ? st.dong : now?.p?.dong ?? null;
 const floorNow = () => st.v === 'b' ? st.floor : now?.p?.floor ?? null;
 
 // 지금 st에 맞는 결과를 찾아 그린다. live면 저장 자료를 먼저 보여주고 실시간으로 다시 확인한다.
-async function render(live) {
+const render = live => motion.page(() => show(live));
+async function show(live) {
   quit();
   const mine = ++turn, plain = st.v === 'home' || st.v === 'info' || st.v === 'help' || st.v === 'area';
   frame(); $('clear').hidden = !q.value;
@@ -1216,8 +1365,16 @@ function finish() { clearInterval(busy.timer); LiftLive.stop(); busy = null; pop
 // 글자 대신 고리를 넣는다. 버튼 폭이 바뀌면 옆의 입력칸이 움찔거리기 때문이다.
 function searchBusy(on) { const b = $('search'); b.innerHTML = on ? '<i class="spin"></i>' : '검색'; on ? b.setAttribute('aria-label', '검색 중') : b.removeAttribute('aria-label'); }
 // 결과를 가리지 않도록 화면 아래에 띄운다.
+let leaving = null; // 사라지는 중인 '검색 중' 창
 function popup(on) {
-  const p = $('pop');
+  const p = $('pop'), was = !p.hidden && !leaving, low = { opacity: 0, transform: 'translateY(20px)' }, here = { opacity: 1, transform: 'none' };
+  leaving?.cancel(); leaving = null;
+  if (was && !on && motion.on()) {
+    const a = leaving = p.animate([here, low], { duration: 160, easing: 'ease-in', fill: 'forwards' });
+    a.onfinish = () => { p.hidden = true; a.cancel(); leaving = null; };
+    return document.body.classList.remove('busy');
+  }
+  if (on && !was && motion.on()) p.animate([low, here], { duration: 280, easing: EASE });
   p.hidden = !on; document.body.classList.toggle('busy', on);
   p.classList.remove('slim');
   if (on && p.offsetHeight > innerHeight * .25) p.classList.add('slim');
@@ -1319,9 +1476,9 @@ function setDong(d) {
   const g = now.group, text = LiftSearch.withDong(q.value, d) ?? g.name + (d ? ` ${d}동` : '');
   go({ v: 'b', id: g.id, q: text, dong: d || null, floor: floorNow() }, false);
   q.value = text; telling = false;
-  if (allDong) { allDong = false; scrollTo(0, 0); mini(false); } // 펼친 표에서 골랐으면 고른 동의 결과가 보이게 올라간다.
+  const top = allDong; allDong = false; // 펼친 표에서 골랐으면 고른 동의 결과가 보이게 올라간다.
   remember(now.group, st.dong, floorNow());
-  draw(true);
+  motion.swap(() => { if (top) { scrollTo(0, 0); mini(false); } draw(true); });
 }
 out.addEventListener('click', e => {
   // 앱의 화면은 다른 주소를 열지 않으므로 휴대폰에 맡긴다. 웹은 링크 그대로 연다.
@@ -1341,13 +1498,13 @@ out.addEventListener('click', e => {
     if (r.id.startsWith('live ') && !liveGroups.has(r.id)) return submit(text + (r.floor ? ` ${r.floor}층` : ''));
     go({ v: 'b', id: r.id, q: text, dong: r.dong, floor: r.floor }); render();
   }
-  else if (d.del) { const rs = recent.all(); undo = { list: [...rs], n: 1 }; rs.splice(d.del, 1); recent.put(rs); draw(true); }
-  else if (d.act === 'wipe') { const rs = recent.all(); undo = { list: rs, n: rs.length }; recent.put([]); draw(true); }
-  else if (d.act === 'undo') { if (undo) recent.put(undo.list); undo = null; draw(true); }
-  else if (d.act === 'dongs') { allDong = !allDong; draw(true); }
-  else if (d.act === 'boxdel') { boxes.put(null); draw(true); }
+  else if (d.del) { const rs = recent.all(); undo = { list: [...rs], n: 1 }; rs.splice(d.del, 1); recent.put(rs); redraw(); }
+  else if (d.act === 'wipe') { const rs = recent.all(); undo = { list: rs, n: rs.length }; recent.put([]); redraw(); }
+  else if (d.act === 'undo') { if (undo) recent.put(undo.list); undo = null; redraw(); }
+  else if (d.act === 'dongs') { allDong = !allDong; redraw(); }
+  else if (d.act === 'boxdel') { boxes.put(null); redraw(); }
   else if (d.act === 'tell') sendReport();
-  else if (d.act === 'more') { go({ ...st, more: (st.more || PAGE) + PAGE }, false); draw(true); }
+  else if (d.act === 'more') { go({ ...st, more: (st.more || PAGE) + PAGE }, false); redraw(); }
   else if (d.act === 'reload') render();
   else if (d.act === 'area') { go({ v: 'area' }); render(); }
   else if (d.area) pickArea(d.area);
@@ -1356,11 +1513,11 @@ out.addEventListener('click', e => {
   else if (d.act === 'stop') busy?.stop('stopped');
   else if (d.act === 'update') LiftNative.updateStart();
   else if (d.act === 'allow') LiftNative.updateAllow();
-  else if (d.act === 'check') { checking = 'wait'; draw(true); LiftNative.updateCheck(); }
+  else if (d.act === 'check') { checking = 'wait'; redraw(); LiftNative.updateCheck(); }
   else if (d.act === 'start') back();
   else if (d.act === 'info') { go({ v: 'info' }); render(); }
-  else if (d.act === 'keydel') { LiftLive.clearKey(); draw(true); }
-  else if (d.act === 'keysave') { if (LiftLive.saveKey($('key').value)) draw(true); else $('keybad').hidden = false; }
+  else if (d.act === 'keydel') { LiftLive.clearKey(); redraw(); }
+  else if (d.act === 'keysave') { if (LiftLive.saveKey($('key').value)) redraw(); else $('keybad').hidden = false; }
 });
 // 결과 화면 아래의 도구 막대
 function dock() {
@@ -1402,10 +1559,14 @@ $('boxform').addEventListener('submit', e => {
   e.preventDefault();
   const cells = ['boxw', 'boxh', 'boxt'].map($), text = cells.map(x => x.value.trim()), x = LiftFit.read(...text), none = text.every(t => !t);
   if (!x && !none) { $('boxbad').hidden = false; for (const c of cells) c.classList.toggle('miss', !(parseFloat(c.value) > 0)); return; }
-  boxes.put(x && { ...x, at: now.group.id }); boxOpen(false); draw(true);
-  const v = out.querySelector('.verdict'), y = v ? v.closest('.lift').getBoundingClientRect().top : 0, top = $('bar').offsetHeight;
-  if (v && (y < top || y > innerHeight * .6)) scrollTo({ top: y + scrollY - top - 12, behavior: calm.matches ? 'auto' : 'smooth' }); // 판단이 화면 밖이면 보이게 한다
+  boxes.put(x && { ...x, at: now.group.id }); boxOpen(false);
+  motion.swap(() => { draw(true); showVerdict(); });
 });
+// 판단이 화면 밖이면 보이게 한다
+function showVerdict() {
+  const v = out.querySelector('.verdict'), y = v ? v.closest('.lift').getBoundingClientRect().top : 0, top = $('bar').offsetHeight;
+  if (v && (y < top || y > innerHeight * .6)) scrollTo({ top: y + scrollY - top - 12, behavior: calm.matches || motion.on() ? 'auto' : 'smooth' });
+}
 // 자판의 '다음'은 다음 칸으로 간다. 마지막 칸에서는 확인이 된다.
 $('boxform').addEventListener('keydown', e => { const next = { boxw: 'boxh', boxh: 'boxt' }[e.target.id]; if (e.key === 'Enter' && next) { e.preventDefault(); $(next).focus(); } });
 document.addEventListener('pointerdown', e => { if ($('boxform').classList.contains('on') && !$('boxform').contains(e.target)) boxOpen(false); });
@@ -1432,7 +1593,7 @@ history.replaceState(st, '');
 q.value = st.q || '';
 window.liftReady = true;
 render(again);
-// 다른 앱에서 글자를 골라 '승강기 검색'을 누르면 그 글자로 바로 찾는다. 앱이 켜져 있을 때는 앱이 appText를 부른다.
+// 다른 앱에서 글자를 골라 이 앱을 누르면 그 글자로 바로 찾는다. 앱이 켜져 있을 때는 앱이 appText를 부른다.
 window.appText = () => { const t = window.LiftNative?.shared?.(); if (t) submit(t); };
 appText();
 }
@@ -1930,7 +2091,7 @@ class Container {
     g.fillStyle = color.bg; g.fillRect(0, 0, cv.width, cv.height);
     g.setTransform(1, 0, 0, 1, -x0, -y0);
     g.textBaseline = 'middle';
-    for (const el of [$('top'), $('where'), ...main.children]) {
+    for (const el of [$('top'), $('hero'), $('where'), ...main.children]) {
       const o = el.getBoundingClientRect();
       if (o.bottom < y0 || o.top > y1 || !o.height) continue;
       let list = kept.get(el);
