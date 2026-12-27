@@ -1,5 +1,5 @@
-code=33
-name=0.33
+code=34
+name=0.34
 min=26
-note=판단 상자를 줄이고, 박스가 들어가는 모습을 더 빠르고 단순하게 바꿨습니다. 
-file=elevator-0.33.apk 14289583 21034ec50a7baaa393fe4c8c8f41b176397451737db743c2113eb9851738c76c
+note=박스 판단을 더 정확하게 하고, 이름에 2차나 3단지가 있는 아파트도 검색되게 했습니다 
+file=elevator-0.34.apk 14289583 7aac8768f1bc3771fc6d829c8a68db2219a3982b3743af4a135c47a60ca2d64e

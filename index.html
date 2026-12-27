@@ -153,8 +153,10 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0;b
 /* 막대가 바뀌어 나오는 박스 입력줄. 자판 바로 위에 붙는다. 상자 버튼에서 커지며 나오고 그리로 작아지며 들어간다(ui.js의 boxOpen). */
 #boxform{position:fixed;z-index:4;left:8px;right:8px;bottom:calc(8px + var(--kb,0px));max-width:624px;margin:auto;padding:8px;border-radius:var(--r-out);background:var(--card);box-shadow:0 8px 24px var(--shade),0 0 0 1px var(--line);transform-origin:var(--from,50%) calc(100% - 34px);opacity:0;transform:scale(.3,.7);pointer-events:none;transition:transform .2s cubic-bezier(.4,0,.6,1),opacity .16s}
 #boxform.on{opacity:1;transform:none;pointer-events:auto;transition:transform .32s cubic-bezier(.32,.72,0,1),opacity .14s}
-.cells{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}.cells label{flex:1 1 60px;font-size:16px;color:var(--soft);white-space:nowrap;text-align:center}.cells input{display:block;width:100%;height:48px;border:1px solid var(--edge);border-radius:var(--r-btn);background:var(--bg);color:var(--ink);padding:0 4px;font-size:17px;font-weight:600;text-align:center}.cells input:focus-visible{outline-offset:-1px}.cells input.miss{border:2px solid var(--hot)}
+.cells{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}.cells label{flex:1 1 60px;font-size:16px;color:var(--soft);line-height:1.25;word-break:keep-all;text-align:center}.cells span{display:inline-block}.cells input{display:block;width:100%;height:48px;border:1px solid var(--edge);border-radius:var(--r-btn);background:var(--bg);color:var(--ink);padding:0 4px;font-size:17px;font-weight:600;text-align:center}.cells input:focus-visible{outline-offset:-1px}.cells input.miss{border:2px solid var(--hot)}
 .cells button{flex:0 0 auto;min-width:64px;min-height:48px;padding:0 14px;border-radius:var(--r-btn);background:var(--key);color:var(--onkey);font-weight:700}
+#boxask{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 12px}#boxask p{flex:1 0 100%;padding:0 8px;font-size:16px;font-weight:600}#boxask button{flex:1 0 auto;white-space:nowrap;min-height:48px;padding:0 8px;border-radius:var(--r-btn);background:var(--bg);color:var(--ink);border:1px solid var(--edge);font-size:17px;font-weight:600}
+@media(max-height:300px){#boxform{max-height:calc(100vh - 16px - var(--kb,0px));overflow:auto}}
 #boxbad{color:var(--hot);font-weight:600;font-size:16px;padding:4px 8px 8px}
 @media(prefers-reduced-motion:reduce){#dock *,#dock .skin,#dock button{transition:none}#boxform,#boxform.on{transform:none;transition:opacity .15s}button:active{transform:none}}
 /* 이전에 입력한 박스 */
@@ -164,13 +166,13 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0;b
 /* 사용 방법 */
 summary{min-height:52px;padding:12px 16px;border-radius:var(--r-card);background:var(--card);font-weight:600;cursor:pointer}details{margin-top:12px}details .step{margin-top:12px}
 .step p{margin-top:4px}.step .no{color:var(--hot);margin-right:8px}
-.pic{background:var(--bg);border-radius:var(--r-in);padding:12px;margin-top:12px}.pic>*+*{margin-top:8px}.pic .verdict{margin-top:0}.pic span{display:block}.pic .fld{background:var(--card);border:1px solid var(--line);border-radius:var(--r-in);padding:10px 12px}.pic .btn{background:var(--key);color:var(--onkey);border-radius:var(--r-in);padding:10px;font-weight:700;text-align:center}.pic .btn.lite{background:var(--card);color:var(--hot);font-weight:600}
+.pic{background:var(--bg);border-radius:var(--r-in);padding:12px;margin-top:12px}.pic>*+*{margin-top:8px}.pic .verdict{margin-top:0}.pic span:not(.word){display:block}.pic .fld{background:var(--card);border:1px solid var(--line);border-radius:var(--r-in);padding:10px 12px}.pic .btn{background:var(--key);color:var(--onkey);border-radius:var(--r-in);padding:10px;font-weight:700;text-align:center}.pic .btn.lite{background:var(--card);color:var(--hot);font-weight:600}
 .pic .menu,.pic .seg{display:flex;flex-wrap:wrap;width:fit-content;max-width:100%}.pic .menu{background:var(--card);border-radius:var(--r-btn);box-shadow:0 4px 14px var(--shade);padding:2px}.pic .menu span,.pic .seg span{padding:8px 12px;border-radius:var(--r-in)}.pic .on{background:var(--key);color:var(--onkey);font-weight:700}.pic mark{background:#b9d4ff;color:#1c1c1e}.pic .key{display:flex;align-items:center;gap:12px}.pic .key svg{flex:none;width:44px;height:44px;padding:10px;border-radius:50%;background:var(--card);fill:currentColor}
 .page input{width:100%;height:48px;margin-top:12px;border:1px solid var(--edge);border-radius:var(--r-btn);background:var(--bg);padding:0 14px}
 @media(prefers-reduced-motion:no-preference){main>*{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}main.still>*{animation:none}}
 @media(max-width:300px){.dim,.dim b{white-space:normal}#back{width:40px}#search{min-width:52px;padding:0 8px}#q{padding:0 36px 0 10px}#clear{width:38px}.dongs input{width:5em}}
 /* 2020년 이전 화면 엔진은 버튼 사이 간격(gap)을 모른다. */
-@supports not (inset:0){.old>*,.fact>*{margin-right:8px}.tools>*{margin:3px}.home .tools>*{margin:4px 0}.plate>*,.cell>*,.cells>*{margin-right:8px}.meta button,.dongs .strip{margin-left:8px}.size>div{margin-bottom:12px}}
+@supports not (inset:0){.old>*,.fact>*{margin-right:8px}.tools>*{margin:3px}.home .tools>*{margin:4px 0}.plate>*,.cell>*,.cells>*{margin-right:8px}#boxask>*{margin:0 8px 8px 0}.meta button,.dongs .strip{margin-left:8px}.size>div{margin-bottom:12px}}
 
 /* 이어지는 움직임. 순서와 이름표는 ui.js의 motion이 정한다 */
 .flow main>*{animation:none!important}
@@ -237,7 +239,7 @@ body.sim{overflow:hidden}
 <main class="in" id="out"></main>
 <!-- 아이콘: Phosphor Icons (MIT), https://phosphoricons.com -->
 <nav id="dock" aria-label="도구" hidden><i class="shade"></i><i class="shade one"></i><div class="hold"><div class="skin"><button type="button" id="dockbox" aria-label="박스 크기 확인"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M225.6,62.64l-88-48.17a19.91,19.91,0,0,0-19.2,0l-88,48.17A20,20,0,0,0,20,80.19v95.62a20,20,0,0,0,10.4,17.55l88,48.17a19.89,19.89,0,0,0,19.2,0l88-48.17A20,20,0,0,0,236,175.81V80.19A20,20,0,0,0,225.6,62.64ZM128,36.57,200,76,178.57,87.73l-72-39.42Zm0,78.83L56,76,81.56,62l72,39.41ZM44,96.79l72,39.4v76.67L44,173.44Zm96,116.07V136.19l24-13.13V152a12,12,0,0,0,24,0V109.92l24-13.13v76.65Z"/></svg></button><button type="button" id="docksearch" aria-label="검색칸으로 이동"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,44,112Z"/></svg></button><button type="button" id="dockpaste" aria-label="복사한 주소로 검색"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M172,164a12,12,0,0,1-12,12H96a12,12,0,0,1,0-24h64A12,12,0,0,1,172,164Zm-12-52H96a12,12,0,0,0,0,24h64a12,12,0,0,0,0-24Zm60-64V216a20,20,0,0,1-20,20H56a20,20,0,0,1-20-20V48A20,20,0,0,1,56,28H90.53a51.88,51.88,0,0,1,74.94,0H200A20,20,0,0,1,220,48ZM100.29,60h55.42a28,28,0,0,0-55.42,0ZM196,52H178.59A52.13,52.13,0,0,1,180,64v8a12,12,0,0,1-12,12H88A12,12,0,0,1,76,72V64a52.13,52.13,0,0,1,1.41-12H60V212H196Z"/></svg></button><i class="cap"></i></div></div></nav>
-<form id="boxform" aria-label="박스 크기" novalidate hidden><p id="boxbad" role="alert" hidden>가로, 높이, 두께를 모두 입력해 주세요.</p><div class="cells"><label>가로(cm)<input id="boxw" inputmode="decimal" autocomplete="off" enterkeyhint="next"></label><label>높이(cm)<input id="boxh" inputmode="decimal" autocomplete="off" enterkeyhint="next"></label><label>두께(cm)<input id="boxt" inputmode="decimal" autocomplete="off" enterkeyhint="done"></label><button>확인</button></div></form>
+<form id="boxform" aria-label="박스 크기" novalidate hidden><p id="boxbad" role="alert" hidden>가로, 높이, 두께를 모두 입력해 주세요.</p><div class="cells"><label>가로<wbr><span>(cm)</span><input id="boxw" inputmode="decimal" autocomplete="off" enterkeyhint="next"></label><label>높이<wbr><span>(cm)</span><input id="boxh" inputmode="decimal" autocomplete="off" enterkeyhint="next"></label><label>두께<wbr><span>(cm)</span><input id="boxt" inputmode="decimal" autocomplete="off" enterkeyhint="done"></label><button>확인</button></div></form>
 <div id="pop" role="status" hidden><div class="plate"><i class="spin"></i><div><b>검색 중 <span id="popsec" aria-hidden="true"></span></b><span id="poptext"></span></div><button type="button" id="popstop">취소</button></div></div>
 <script>
 // 아주 오래된 휴대폰(WebView 80 미만)은 아래 코드를 읽지 못해 빈 화면이 된다. 그때 할 일을 알려 준다. 이 부분만은 옛 문법으로 쓴다.
@@ -288,6 +290,9 @@ const LiftSearch = (() => {
   const ROAD = /([가-힣A-Za-z0-9·]*(?:로|길))\s*(지하\s*)?(\d+(?:-\d+)?)(?!\d|번?길)/;
   const LOT = /([가-힣]+\d*동)\s*(산\s*)?(\d+(?:-\d+)?)(?!\d|\s*동|\s*호|\s*층)/;
   const RI = /(?:^|\s)([가-힣]+\d*리)\s*(산\s*)?(\d+(?:-\d+)?)(?!\d|\s*동|\s*호|\s*층)/;
+  // 검색어의 '백로 2차', '목동 3단지'는 도로명이나 지번이 아니라 이름이다. '566 차병원'은 주소로 둔다.
+  const named = re => new RegExp(re.source.replace('(\\d+(?:-\\d+)?)', '(?!\\d{1,2}(?:차(?!병원|움|의과)|\\s?단지(?!내)))$&'));
+  const Q = { ROAD: named(ROAD), LOT: named(LOT), RI: named(RI) };
   const DONG = /(?:^|[\s,(])제?(\d{1,4}|[A-Za-z]|[가나다라마바사아자차카타파하])\s*동(?=$|[\s,\d)])/;
 
   // 대부분은 이미 다듬어져 있어, 고칠 것이 있는 글자만 다듬는다(목록이 수만 줄이라 차이가 크다).
@@ -438,7 +443,7 @@ const LiftSearch = (() => {
       if (parts.length) out.name = parts[parts.length - 1];
     }
     const main = tidy(s.replace(/\([^)]*\)?/g, ' '));
-    const r = main.match(ROAD), ri = !r && !noRi && !main.match(LOT) && !s.match(LOT) && main.match(RI), l = !r && (main.match(LOT) || s.match(LOT) || ri);
+    const r = main.match(Q.ROAD), ri = !r && !noRi && !main.match(Q.LOT) && !s.match(Q.LOT) && main.match(Q.RI), l = !r && (main.match(Q.LOT) || s.match(Q.LOT) || ri);
     let rest = main;
     if (r) { out.road = roadKey(r); out.label = r[1] + ' ' + (r[2] ? '지하 ' : '') + r[3]; rest = main.slice(r.index + r[0].length); }
     else if (l) { out.lot = lotKey(l); out.ri = !!ri; out.label = l[1] + ' ' + (l[2] ? '산 ' : '') + l[3]; rest = main.replace(l[0], ' '); }
@@ -878,7 +883,18 @@ const LiftFit = (() => {
     const k = v.some(x => x > 300) ? 1 : 10, [a, b, c] = v.map(x => Math.round(x * k));
     return Math.min(a, b, c) < 10 ? null : { w: a, h: b, t: c };
   }
-  return { check, read, deep, SPARE };
+  // cm와 mm를 섞어 적은 것 같으면, 칸마다 단위를 나눠 읽은 크기를 준다. 아니면 null. 맞는지는 화면(ui.js)이 물어본다.
+  // TV와 냉장고 박스의 가로와 높이는 30cm보다 크고, 두께는 10cm에서 100cm 사이라고 본다. 가로와 두께를 바꿔 적은 것은 섞인 것으로 보지 않는다.
+  function mixed(w, h, t) {
+    const x = read(w, h, t), v = [w, h, t].map(x => parseFloat(String(x ?? '').replace(/,/g, '').trim()));
+    if (!x) return null;
+    const [a, b, c] = v, odd = v.some(n => n > 300)
+      ? v.some(n => n < 100 || (n <= 300 && n % 1)) || (Math.min(a, b) <= 300 && c <= 900)
+      : c > 150 && a > 50 && b > 50;
+    const mm = (n, over) => Math.round(n > over ? n : n * 10), y = { w: mm(a, 300), h: mm(b, 300), t: mm(c, 100) };
+    return odd && (y.w !== x.w || y.h !== x.h || y.t !== x.t) ? y : null;
+  }
+  return { check, read, mixed, deep, SPARE };
 })();
 if (typeof module !== 'undefined') module.exports = LiftFit;
 
@@ -923,12 +939,12 @@ const LiftSim = (() => {
     const rest = k => { const i = k % NA, y = y0 + (k - i) / NA * DY; return Math.max(0, Math.min(L, L / 2 - y / Math.max(SIN[i], .02))); }; // 박스 길이 가운데 아직 밖에 있는 만큼
     // 비용이 작은 것부터. 비용을 정수 칸에 담아 정렬 없이 꺼낸다.
     const bins = [[NA - 1]]; cost[NA - 1] = 0; look(NA - 1);
-    let best = NA - 1, left = rest(best);
+    let best = NA - 1, left = rest(best), done = false;
     for (let b = 0; b < bins.length; b++) for (let q = 0; bins[b] && q < bins[b].length; q++) {
       const k = bins[b][q];
       if ((cost[k] | 0) !== b) continue;
       const i = k % NA, r = rest(k);
-      if (out(k) <= DY / 2) { best = k; left = 0; return quick ? true : path(k); }
+      if (out(k) <= DY / 2) { best = k; left = 0; done = true; return quick ? true : path(k); }
       if (r < left - 1) { left = r; best = k; }
       for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
         if (!di && !dj || i + di < 0 || i + di >= NA) continue;
@@ -938,12 +954,14 @@ const LiftSim = (() => {
         if (c < cost[n]) { cost[n] = c; from[n] = k; (bins[c | 0] || (bins[c | 0] = [])).push(n); }
       }
     }
+    // 문선에 거의 닿았어도 모서리가 남았으면 들어간 것이 아니다(quick의 답과 같게)
+    if (!quick && left <= 0) left = Math.max(1, out(best));
     return quick ? false : path(best);
     function path(k) {
       const p = [];
       for (; k >= 0; k = from[k]) { const i = k % NA; p.push({ a: i * DA, y: y0 + (k - i) / NA * DY, lo: lo[k], hi: hi[k] }); }
       p.reverse();
-      return { inside: !left, left, steps: p, m };
+      return { inside: done, left, steps: p, m };
     }
   }
   // 격자를 따라 꺾인 길을 매끄럽게 편다. 벽에 닿지 않는 자리로만 옮긴다.
@@ -1139,8 +1157,10 @@ const LiftView = (() => {
     if (v.level === 'ok') return { level: 'ok', go: true, text: '여유 있게 들어갑니다.', why: straight(L, D, 'ok') ? '돌리지 않고 그대로 실을 수 있습니다.' : '비스듬히 돌려 넣으면 문을 닫을 수 있습니다.' };
     if (!passes(L, T, r)) return { level: 'no', go: false, turn: true, text: '돌려 넣을 공간이 모자랍니다.', why: turn };
     const k = Object.keys(at).filter(k => at[k][0] < at[k][1]).sort((a, b) => at[a][0] - at[b][0])[0];
+    // 박스가 1cm만 커도 들어가지 않는 크기. 들어간다고 적지 않고, 카드(card)는 옆으로 세운 쪽이 여유 있으면 그쪽을 적는다.
+    if ((!k || at[k][0] >= 10) && !passes(L + 10, T + 10, r)) return { level: 'tight', go: true, barely: true, text: '돌릴 공간 여유가 거의 없습니다.', why: turn };
     if (!k) return { level: 'tight', go: true, text: '들어가지만 돌릴 공간이 좁습니다.', why: turn };
-    return { level: 'tight', go: true, text: `${k} 여유가 ${at[k][0] < 10 ? '거의 없습니다.' : (k === '내부 깊이' ? Math.floor(at[k][0] / 10) : cm(at[k][0])) + 'cm뿐입니다.'}`, why: at[k][2] };
+    return { level: 'tight', go: true, barely: k === '내부 깊이' && at[k][0] < 10, text: `${k} 여유가 ${at[k][0] < 10 ? '거의 없습니다.' : (k === '내부 깊이' ? Math.floor(at[k][0] / 10) : cm(at[k][0])) + 'cm뿐입니다.'}`, why: at[k][2] };
   }
 
   // 카드의 판단은 두 줄이다. 첫 줄은 짧은 문장 하나, 둘째 줄은 박스 치수와 View 글자. 상자 전체가 단추라 글자는 작아도 누르기 쉽다. 근거와 주의할 말은 이 화면(open) 안에서 보인다.
@@ -1149,7 +1169,7 @@ const LiftView = (() => {
   // 사다리차 안내는 이 화면(open)과 목록 아래 안내(ui.js)에 있다.
   // i는 카드 번호. 상자(data-sim)를 누르면 그 카드의 승강기로 연다. -1이면 단추를 빼고 그린다(사용 방법의 예시).
   function card(b, r, i, boxText) {
-    const up = tell(b.w, b.h, b.t, r), s = up.go || !up.level ? null : side(b, r);
+    const up = tell(b.w, b.h, b.t, r), turned = up.level && (!up.go || up.barely) ? side(b, r) : null, s = up.go && turned && turned.level !== 'ok' ? null : turned;
     const level = s ? 'tight' : up.level || '', text = !s ? up.text : s.lean ? '옆으로 세워 기울이면 빠듯합니다.' : s.level === 'ok' ? '옆으로 세우면 들어갑니다.' : '옆으로 세우면 빠듯합니다.';
     const see = up.level && i >= 0, tag = see ? 'button' : 'div';
     return `<${tag}${see ? ` type="button" data-sim="${i}"` : ''} class="verdict ${level}${see ? ' see' : ''}">${text}<span class="has"><small>${boxText.replace(/^박스 /, '<span class="word">박스 </span>')}</small>${see ? `<span class="open">${NAME}</span>` : ''}</span></${tag}>`;
@@ -1647,6 +1667,7 @@ function draw(still) {
   out.className = 'in' + (still ? ' still' : '');
   const typing = document.activeElement?.id === 'dong' ? document.activeElement.value : null;
   const r = now;
+  if (!r && !(st.v in TITLE) && st.v !== 'home') return; // 늦게 시작된 redraw가 새 화면을 찾는 중에 불리면 그리지 않는다. 찾고 나면 show가 그린다
   if (st.v === 'home') { out.innerHTML = home(); $('where').innerHTML = where(); rise(); }
   else if (st.v === 'help') out.innerHTML = help();
   else if (st.v === 'info') out.innerHTML = info();
@@ -1990,7 +2011,7 @@ function boxOpen(on) {
     f.style.setProperty('--from', b.left + b.width / 2 - f.offsetLeft + 'px');
     f.offsetWidth; // 작은 모습을 한 번 계산하게 해야 커지는 움직임이 보인다
   } else boxTimer = setTimeout(() => { f.hidden = true; }, 220);
-  f.classList.toggle('on', on); document.body.classList.toggle('boxing', on); $('boxbad').hidden = true;
+  f.classList.toggle('on', on); document.body.classList.toggle('boxing', on); $('boxbad').hidden = true; unask();
   const b = boxes.get(), cells = { boxw: b?.w, boxh: b?.h, boxt: b?.t };
   for (const [id, v] of Object.entries(cells)) { $(id).classList.remove('miss'); if (on) $(id).value = v ? cm(v) : ''; else $(id).blur(); }
   if (on) $('boxw').focus({ preventScroll: true });
@@ -2004,9 +2025,24 @@ $('boxform').addEventListener('submit', e => {
   e.preventDefault();
   const cells = ['boxw', 'boxh', 'boxt'].map($), text = cells.map(x => x.value.trim()), x = LiftFit.read(...text), none = text.every(t => !t);
   if (!x && !none) { $('boxbad').hidden = false; for (const c of cells) c.classList.toggle('miss', !(parseFloat(c.value) > 0)); return; }
+  const y = LiftFit.mixed(...text);
+  if (y) return ask([y, x]);
+  useBox(x);
+});
+function useBox(x) {
   boxes.put(x && { ...x, at: now.group.id }); boxOpen(false);
   motion.swap(() => { draw(true); showVerdict(); });
-});
+}
+// cm와 mm가 섞인 것 같으면 어느 크기가 맞는지 고르게 한다. 숫자를 고치면 사라진다.
+function ask(sizes) {
+  unask(); $('boxbad').hidden = true;
+  const e = document.createElement('div'); e.id = 'boxask';
+  e.innerHTML = `<p role="alert">cm와 mm가 섞인 것 같습니다. 맞는 크기를 눌러 주세요.</p>${sizes.map(x => `<button type="button">${cm(x.w)}×${cm(x.h)}×${cm(x.t)}cm</button>`).join('')}`;
+  e.querySelectorAll('button').forEach((b, i) => { b.onclick = () => useBox(sizes[i]); });
+  $('boxform').prepend(e);
+}
+const unask = () => { const e = $('boxask'); if (e) e.remove(); };
+$('boxform').addEventListener('input', unask);
 // 판단이 화면 밖이면 보이게 한다
 function showVerdict() {
   const v = out.querySelector('.verdict'), y = v ? v.closest('.lift').getBoundingClientRect().top : 0, top = $('bar').offsetHeight;
