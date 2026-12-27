@@ -1,5 +1,5 @@
-code=30
-name=0.30
+code=31
+name=0.31
 min=26
-note=박스가 승강기 문을 지나 들어가는 모습을 볼 수 있습니다. 지역을 고를 때 빈 검색칸이 남던 문제도 고쳤습니다. 
-file=elevator-0.30.apk 14285487 959965ef999602239ce56feec724fca1ea4cce7691dd995c2e7b4862ec4b4e18
+note=View에서 자세를 바꾸면 박스가 넘어가고, 판단을 짧은 한 문장으로 알려 드립니다. 
+file=elevator-0.31.apk 14285487 33650f4cb849f5bfeb8b2ac47b0adad328d2046d580d6f33b0de5b5b4f9a9830
