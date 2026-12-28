@@ -207,6 +207,10 @@ summary{min-height:52px;padding:12px 16px;border-radius:var(--r-card);background
 .has{display:flex;flex-wrap:wrap;align-items:center;margin-left:-8px}.has small{flex:1 1 9em;margin-left:8px}
 @media(max-width:345px){.word{display:none}}
 button.verdict{width:100%;text-align:start}.open{flex:none;margin-left:8px;padding:0 12px;border-radius:12px;background:var(--card);color:var(--ink);font-size:16px;line-height:24px;font-weight:600}
+/* 눌림(ui.js의 press): 상자가 살짝 작아지고 View 글자판이 색이 바뀌며 들어간다. 누를 때는 바로, 뗄 때는 부드럽게. */
+.see,.see .open{transition:transform .22s cubic-bezier(.3,1.4,.5,1),background .18s,color .18s}.see:active{opacity:1}
+.see.down{transform:scale(.975);opacity:1}.see.down .open{transform:scale(.9);background:var(--key);color:var(--onkey)}.see.down,.see.down .open{transition-duration:.06s}
+@media(prefers-reduced-motion:reduce){.see.down,.see.down .open{transform:none}}
 #sim{--hall:#e6e7eb;--back3:#dfe1e7;--wall3:#d0d3db;--pane3:#7c808c47;--leaf:#b9bdc8d9;--shade3:#0000001f;--sel:#fff;--b-top:#e9c48f;--b-face:#d3a062;--b-front:#b98549;--b-edge:#7a5424;--bad:#d4183de0;
 position:fixed;top:0;right:0;bottom:0;left:0;z-index:5;background:var(--bg);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
 @media(prefers-color-scheme:dark){#sim{--hall:#242429;--back3:#43444d;--wall3:#4c4e58;--pane3:#a0a4b03d;--leaf:#5b5e69d9;--shade3:#0006;--sel:#5b5d64}}
@@ -743,7 +747,9 @@ const LiftLive = (() => {
       const n = parseFloat(v);
       return n || null;
     }));
-    return { total, got: rows.length, rows: rows.filter(r => r[4] === '엘리베이터' || r[4] === '주택형엘리베이터') };
+    // 조회 서버(live-server)는 답을 하루 기억하고, 공공데이터에 물어본 시각을 checked에 적어 준다.
+    const checked = new Date(doc.querySelector('checked')?.textContent ?? NaN), at = checked < new Date() ? checked : new Date();
+    return { total, at, got: rows.length, rows: rows.filter(r => r[4] === '엘리베이터' || r[4] === '주택형엘리베이터') };
   }
 
   // 같은 이름은 앱을 켜 둔 동안 다시 부르지 않는다. 하루 호출 한도를 모두가 나눠 쓰기 때문이다.
@@ -759,7 +765,7 @@ const LiftLive = (() => {
     const rest = await Promise.all(Array.from({ length: pages - 1 }, (_, i) => page(i + 2))), bad = rest.find(x => x.code);
     if (bad) return { code: bad.code };
     const parts = [first, ...rest], rows = parts.flatMap(x => x.rows), got = parts.reduce((n, x) => n + x.got, 0);
-    const out = { code: 'ok', rows, more: got < total, at: new Date() };
+    const out = { code: 'ok', rows, more: got < total, at: new Date(Math.min(...parts.map(x => x.at))) };
     if (cache.size > 50) cache.delete(cache.keys().next().value);
     cache.set(name, out);
     return out;
@@ -809,7 +815,7 @@ const LiftLive = (() => {
       for (const r of answers) {
         if (r.code !== 'ok') { failed = failed || r; continue; }
         const same = groupsOf(r.rows).filter(g => g.key === (group.key || key(group.id)) && (!group.sido || !g.sido || g.sido === group.sido) && (!group.city || g.address.includes(group.city.replace(/시$/, ''))));
-        if (same.length) { at = r.at; same.forEach(g => g.rows.forEach(add)); }
+        if (same.length) { at = at && at < r.at ? at : r.at; same.forEach(g => g.rows.forEach(add)); }
       }
       if (!at) return failed || { code: 'empty' };
       const fresh = all.size;
@@ -1319,6 +1325,8 @@ LiftSearch.setRegion(SET.places);
 const DATE = {}; for (const p of SET.places) if (p.open) DATE[p.name] = p.open;
 // 아이폰 앱(app-ios). 다른 앱의 선택 메뉴에 들어갈 수 없고, 새 버전은 TestFlight나 앱스토어가 알려 준다.
 const IOS = !!window.LiftNative?.ios;
+// Play 스토어판(app-android/store). 새 버전은 스토어가 설치하고, 인증키를 직접 넣는 칸이 없다.
+const STORE = !!window.LiftNative?.store?.(), SOURCE = 'https://www.data.go.kr/data/15151220/openapi.do';
 const LABEL = SET.missing.length ? `전국(${SET.missing.join(', ')} 제외)` : '전국';
 
 // 찾는 지역. 한 번 고르면 이 휴대폰에 남는다.
@@ -1411,6 +1419,7 @@ function remember(g, dong, floor) {
 const boxes = {
   get() { try { const b = JSON.parse(localStorage.getItem('box')); return b && Date.now() - b.t0 < DAY ? b : null; } catch { return null; } },
   put(b) { try { b ? localStorage.setItem('box', JSON.stringify({ ...b, t0: Date.now() })) : localStorage.removeItem('box'); } catch {} } };
+if (!boxes.get()) boxes.put(null); // 하루가 지난 박스 크기는 앱을 열 때 지운다
 const cm = v => String(v / 10), boxText = b => `박스 ${cm(b.w)}×${cm(b.h)}×${cm(b.t)}cm`;
 // 위에서 내려다본 승강기 내부 그림. 모두 같은 축척(가로 2,400mm, 더 큰 것만 예외)이라 크기를 눈으로 비교할 수 있다.
 function plan(r) {
@@ -1529,7 +1538,7 @@ let fresh = false;
 const renew = () => { if (fresh && st.v === 'home' && !q.value && document.activeElement !== q) { fresh = false; location.reload(); return true; } };
 window.liftData = () => { fresh = true; renew(); };
 let checking = null; // 안내 화면의 '새 버전 확인'
-window.liftChecked = ok => { if (checking !== 'wait') return; checking = !ok ? '확인하지 못했습니다. 인터넷 연결을 확인해 주세요.' : fresh ? '새 승강기 정보를 받았습니다. 처음 화면으로 돌아가면 적용됩니다.' : IOS ? '최신 승강기 정보를 사용 중입니다.' : news().state === 'none' ? '최신 버전을 사용 중입니다.' : '새 버전이 있습니다. 처음 화면에서 업데이트해 주세요.'; if (st.v === 'info') draw(true); };
+window.liftChecked = ok => { if (checking !== 'wait') return; checking = !ok ? '확인하지 못했습니다. 인터넷 연결을 확인해 주세요.' : fresh ? '새 승강기 정보를 받았습니다. 처음 화면으로 돌아가면 적용됩니다.' : IOS || STORE ? '최신 승강기 정보를 사용 중입니다.' : news().state === 'none' ? '최신 버전을 사용 중입니다.' : '새 버전이 있습니다. 처음 화면에서 업데이트해 주세요.'; if (st.v === 'info') draw(true); };
 function home() {
   const rs = recent.all(), undone = undo ? `<div class="undo" role="status"><span>최근 검색 ${undo.n}건을 삭제했습니다.</span><button type="button" class="text" data-act="undo">되돌리기</button></div>` : '';
   return newApp() + `<p class="soft near">다른 지역은 지역 이름도 함께 입력해 주세요.</p>` + undone + (rs.length ? `<div class="head"><h3>최근 검색</h3><button class="text" data-act="wipe">전체 삭제</button></div><div class="group">${rs.map((r, i) => `<div class="row"><button class="go" data-recent="${i}"><span class="cell"><span><b>${esc(r.name)}${r.dong ? ` ${esc(r.dong)}동` : ''}</b><small>${short(r.address)}${r.floor ? ` · ${r.floor}층` : ''}</small></span></span></button><button class="del" data-del="${i}" aria-label="${esc(r.name)} 삭제">${CROSS}</button></div>`).join('')}</div>`
@@ -1560,10 +1569,11 @@ function gotDates() {
 }
 const part = (title, body) => `<section class="part"><h3>${title}</h3>${body}</section>`;
 const facts = list => `<dl class="group">${list.map(([a, b]) => `<div class="fact"><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
-const info = () => part('승강기 정보', facts([['제공', '한국승강기안전공단'], ['기준일', gotDates()], ['지역', esc(LABEL)], ['없는 정보', '승강기 내부 높이']]) + '<p class="sub">시험용 앱입니다. 실제와 다를 수 있으니 반입 전 현장에서 확인해 주세요.</p>') +
-  part('개인정보', `<div class="page"><p>최근 검색과 박스 크기는 이 휴대폰에만 저장되고 하루 뒤 삭제됩니다. 호수는 저장하지 않습니다.</p><p>${LiftLive.app ? '최신 정보를 확인할 때 건물 이름만 공공데이터 서버로 보냅니다.' : '입력한 주소는 외부로 보내지 않습니다.'}</p></div>`) +
-  (LiftLive.app && !LiftLive.builtIn ? part('전국 검색', `<div class="page"><p>${LiftLive.hasKey() ? '인증키가 등록되어 있습니다.' : '앱 문의처에서 받은 인증키를 입력하면 전국의 최신 정보를 검색할 수 있습니다. 인증키가 없어도 저장된 정보는 검색됩니다.'}</p><input id="key" type="password" aria-label="인증키" placeholder="인증키 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="warn" id="keybad" role="alert" hidden>인증키가 올바르지 않습니다. 다시 확인해 주세요.</p><button class="big" data-act="keysave">저장</button>${LiftLive.hasKey() ? '<button class="big calm" data-act="keydel">인증키 삭제</button>' : ''}</div>`) : '') +
-  (window.LiftNative?.version ? part('앱 버전', `<div class="page"><p><b>${esc(LiftNative.version())}</b></p><p>${checking === 'wait' ? '확인 중입니다.' : checking || '승강기 정보는 자동으로 업데이트됩니다.' + (IOS ? '' : ' 새 버전이 나오면 처음 화면에서 알려 드립니다.')}</p><button type="button" class="big calm" data-act="check">업데이트 확인</button></div>`) : '') +
+const link = (url, text) => `<a class="big calm" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-link>${text}</a>`;
+const info = () => part('승강기 정보', facts([['제공', '한국승강기안전공단'], ['기준일', gotDates()], ['지역', esc(LABEL)], ['없는 정보', '승강기 내부 높이']]) + (STORE ? `<p class="sub">공공데이터로 만든 앱이며 공공기관의 공식 앱이 아닙니다. 실제와 다를 수 있으니 반입 전 현장에서 확인해 주세요.</p>${link(SOURCE, '승강기 정보 출처 보기')}` : '<p class="sub">시험용 앱입니다. 실제와 다를 수 있으니 반입 전 현장에서 확인해 주세요.</p>')) +
+  part('개인정보', `<div class="page"><p>최근 검색과 박스 크기는 이 휴대폰에만 저장되고 하루 뒤 삭제됩니다. ${STORE ? '최근 검색에 호수는 남기지 않습니다.' : '호수는 저장하지 않습니다.'}</p><p>${STORE ? (LiftLive.builtIn ? '최신 정보를 확인할 때 건물 이름만 조회 서버로 보냅니다.' : '입력한 주소는 외부로 보내지 않습니다.') : LiftLive.app ? '최신 정보를 확인할 때 건물 이름만 공공데이터 서버로 보냅니다.' : '입력한 주소는 외부로 보내지 않습니다.'}</p>${STORE && LiftNative.privacy() ? link(LiftNative.privacy(), '개인정보처리방침') : ''}</div>`) +
+  (LiftLive.app && !LiftLive.builtIn && !STORE ? part('전국 검색', `<div class="page"><p>${LiftLive.hasKey() ? '인증키가 등록되어 있습니다.' : '앱 문의처에서 받은 인증키를 입력하면 전국의 최신 정보를 검색할 수 있습니다. 인증키가 없어도 저장된 정보는 검색됩니다.'}</p><input id="key" type="password" aria-label="인증키" placeholder="인증키 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="warn" id="keybad" role="alert" hidden>인증키가 올바르지 않습니다. 다시 확인해 주세요.</p><button class="big" data-act="keysave">저장</button>${LiftLive.hasKey() ? '<button class="big calm" data-act="keydel">인증키 삭제</button>' : ''}</div>`) : '') +
+  (window.LiftNative?.version ? part('앱 버전', `<div class="page"><p><b>${esc(LiftNative.version())}</b></p><p>${checking === 'wait' ? '확인 중입니다.' : checking || '승강기 정보는 자동으로 업데이트됩니다.' + (IOS || STORE ? '' : ' 새 버전이 나오면 처음 화면에서 알려 드립니다.')}</p><button type="button" class="big calm" data-act="check">업데이트 확인</button></div>`) : '') +
   part('앱 문의처', `<div class="page"><p>앱이 잘 열리지 않거나 궁금한 점이 있으면 카카오톡으로 보내 주세요.</p>${ASK}</div>`);
 
 const blank = (title, text, act, label) => `<div class="empty"><h2>${title}</h2>${text.map(t => `<p>${t}</p>`).join('')}${act ? `<button class="big" data-act="${act}">${label}</button>` : ''}${asks(text.join())}</div>`;
@@ -1574,7 +1584,8 @@ const FAIL = {
   network: ['인터넷에 연결할 수 없습니다', '와이파이나 데이터가 켜져 있는지 확인해 주세요.', '다시 검색'],
   slow: ['응답이 늦어 검색을 멈췄습니다', '잠시 후 다시 검색해 주세요.', '다시 검색'],
   server: ['서버에 연결할 수 없습니다', '공공데이터 서버에 문제가 있습니다. 잠시 후 다시 검색해 주세요.', '다시 검색'],
-  limit: ['오늘 검색 횟수를 모두 사용했습니다', '내일 다시 검색해 주세요.'],
+  // 스토어판의 조회 서버는 하루 한도 말고도 잠깐 붐빌 때 같은 답을 준다.
+  limit: STORE ? ['지금은 최신 정보를 확인할 수 없습니다', '잠시 후 다시 검색해 주세요.', '다시 검색'] : ['오늘 검색 횟수를 모두 사용했습니다', '내일 다시 검색해 주세요.'],
   key: LiftLive.builtIn ? ['지금은 전국 검색을 할 수 없습니다', '이 화면을 앱 문의처로 보내 주세요.'] : ['인증키를 확인해 주세요', '앱 정보 화면에서 인증키를 다시 입력해 주세요.', '인증키 확인'],
   stopped: ['검색을 취소했습니다', '', '다시 검색'] };
 const ONSITE = '승강기가 없다는 뜻은 아닙니다. 현장에서 확인해 주세요.';
@@ -1815,7 +1826,11 @@ async function showRows(mine) {
 
 // 휴대폰에 저장된 정보를 보여 줄 때의 줄
 const saved = () => ({ text: dateOf(now) + ' 기준', act: 'live', label: '새로고침' });
-const clock = d => d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
+// '오후 3:10'. 조회 서버가 기억해 둔 답이면 오늘이 아닐 수 있어 날짜도 적는다.
+const clock = d => {
+  const time = d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' }), day = n => { const x = new Date(); x.setDate(x.getDate() - n); return x.toDateString() === d.toDateString(); };
+  return day(0) ? time : `${day(1) ? '어제' : `${d.getMonth() + 1}월 ${d.getDate()}일`} ${time}`;
+};
 const LIMIT = 30, SLOW = 8; // 초
 function quit() {
   if (!busy) return;
@@ -1876,7 +1891,7 @@ async function askLive(mine) {
     status = r.code === 'noname' ? null
       : r.code === 'empty' ? { text: `최신 정보가 없어 ${date} 기준으로 표시했습니다.` }
       : r.code === 'stopped' ? saved()
-      : r.code === 'key' || r.code === 'limit' ? { kind: 'bad', text: fail }
+      : r.code === 'key' || (r.code === 'limit' && !STORE) ? { kind: 'bad', text: fail }
       : { kind: 'bad', text: fail, act: 'live', label: '다시 시도' };
   } else if (r.code === 'noname' || r.code === 'empty') now = before;
   else now = { kind: 'fail', code: r.code, p, before };
@@ -1946,9 +1961,11 @@ function setDong(d) {
 }
 out.addEventListener('click', e => {
   const sim = e.target.closest('[data-sim]');
-  if (sim) return LiftView.open(boxes.get(), shown[sim.dataset.sim]);
+  if (sim) return press.then(sim, () => LiftView.open(boxes.get(), shown[sim.dataset.sim]));
   // 앱의 화면은 다른 주소를 열지 않으므로 휴대폰에 맡긴다. 웹은 링크 그대로 연다.
   if (e.target.closest('[data-chat]') && window.LiftNative?.chat) { e.preventDefault(); if (!LiftNative.chat(CHAT)) hint('카카오톡을 열지 못했습니다. 카카오톡이 설치되어 있는지 확인해 주세요.'); return; }
+  const page = e.target.closest('[data-link]');
+  if (page && window.LiftNative?.link) { e.preventDefault(); if (!LiftNative.link(page.href)) hint('인터넷 화면을 열지 못했습니다.'); return; }
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
   if ('dong' in d) setDong(d.dong);
@@ -2043,6 +2060,19 @@ function ask(sizes) {
 }
 const unask = () => { const e = $('boxask'); if (e) e.remove(); };
 $('boxform').addEventListener('input', unask);
+// 판단 상자(View)의 눌림. 짧게 톡 누르면 새 화면이 바로 덮어 눌린 모습이 보이지 않으므로, 0.12초는 보인 뒤에 연다.
+// 휴대폰의 :active는 늦게 켜지거나 지나가 버려서 직접 켜고 끈다. 밀어서 스크롤하면(pointercancel) 풀린다.
+const press = {
+  e: null, at: 0,
+  off() { if (press.e) press.e.classList.remove('down'); press.e = null; },
+  then(e, open) {
+    const left = press.e === e ? 120 - (performance.now() - press.at) : 0;
+    if (left <= 0) { press.off(); return open(); }
+    const at = turn;
+    setTimeout(() => { press.off(); if (at === turn && e.isConnected && !LiftView.on()) open(); }, left);
+  } };
+out.addEventListener('pointerdown', e => { const b = e.target.closest('.see'); press.off(); if (b) { press.e = b; press.at = performance.now(); b.classList.add('down'); } });
+for (const n of ['pointercancel', 'pointerup']) addEventListener(n, e => { const b = press.e; if (b && (n === 'pointercancel' || !b.contains(document.elementFromPoint(e.clientX, e.clientY)))) press.off(); });
 // 판단이 화면 밖이면 보이게 한다
 function showVerdict() {
   const v = out.querySelector('.verdict'), y = v ? v.closest('.lift').getBoundingClientRect().top : 0, top = $('bar').offsetHeight;

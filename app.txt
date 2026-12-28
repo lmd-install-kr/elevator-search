@@ -1,5 +1,5 @@
-code=34
-name=0.34
+code=35
+name=0.35
 min=26
-note=박스 판단을 더 정확하게 하고, 이름에 2차나 3단지가 있는 아파트도 검색되게 했습니다 
-file=elevator-0.34.apk 14289583 7aac8768f1bc3771fc6d829c8a68db2219a3982b3743af4a135c47a60ca2d64e
+note=View를 누를 때 눌리는 느낌을 넣었습니다 
+file=elevator-0.35.apk 14289583 ff97e8f96ea5a9da681287136d5aed16511ef72a4fd992f3a9d9835c834d6d4e
