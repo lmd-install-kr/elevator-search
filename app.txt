@@ -1,5 +1,5 @@
-code=35
-name=0.35
+code=36
+name=0.36
 min=26
-note=View를 누를 때 눌리는 느낌을 넣었습니다 
-file=elevator-0.35.apk 14289583 ff97e8f96ea5a9da681287136d5aed16511ef72a4fd992f3a9d9835c834d6d4e
+note=새 디자인으로 바꾸고, 주소 여러 개 확인과 박스 기억을 넣었습니다 
+file=elevator-0.36.apk 14457350 87545c5d22f49b7a2b2e1d4d3218af6bd94203ad280ff44b4f5d756b5f5dea82
