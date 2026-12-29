@@ -1,5 +1,5 @@
-code=38
-name=0.38
+code=39
+name=0.39
 min=26
-note=화면이 바뀔 때 멈추거나 겹쳐 보이던 것을 고쳤습니다 
-file=elevator-0.38.apk 14461514 4a37e858f372a1cc65169d1f2d0aa4b5070db97f176a13caa36c563881140b2f
+note=실제 치수를 신고하고, 다른 설치프로의 반입 결과를 함께 볼 수 있습니다 
+file=elevator-0.39.apk 14465610 61f75cb6b8aac476857b7fd00f0f9f48ed412a5155c0fb02ab787a4fc670b9c1
