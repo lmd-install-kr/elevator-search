@@ -50,7 +50,7 @@ body.up::before{opacity:0!important}
 #where{padding-top:28px}#where p{margin-top:4px}
 .areas{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:18px}.areas button{min-height:52px;border-radius:18px;background:var(--fill);font-weight:650}.areas button[aria-pressed=true]{background:var(--key);color:var(--onkey)}
 /* 위쪽 줄. 처음 화면에서는 큰 검색칸, 목록에서는 뒤로와 검색칸, 건물에서는 뒤로와 더보기 단추만 보인다(ui.js의 frame). */
-#bar{position:sticky;top:0;z-index:2;padding:8px 16px 0;pointer-events:none}.tools{display:flex;align-items:center;gap:8px;max-width:608px;margin:auto}.tools>*{pointer-events:auto}
+#bar{position:sticky;top:0;z-index:2;padding:8px 16px 0;pointer-events:none}.tools{display:flex;align-items:center;gap:8px;max-width:608px;margin:auto;position:relative}.tools>*{pointer-events:auto}
 body:not(.home) #bar::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:72px;background:linear-gradient(var(--bg) 30%,transparent);opacity:.9}
 #title{flex:1;display:none;padding-left:4px;font-size:21px}.plain #title{display:block}
 .field{flex:1;display:flex;align-items:center;height:52px;padding:0 6px 0 18px;border-radius:26px}
@@ -61,15 +61,20 @@ body:not(.home) #bar::before{content:"";position:absolute;z-index:-1;left:0;righ
 #search,#paste{flex:none;height:44px;padding:0 14px;border-radius:22px;background:var(--key);color:var(--onkey);font-weight:650;font-size:16px;white-space:nowrap}
 #search .spin{--w:3px;width:22px;height:22px;margin:auto;color:inherit}
 #paste{display:none}.home .field:not(.has) #paste{display:block}.home .field:not(.has) #search{display:none}
-.home #back,.home #more,.plain .field,.seek #more,.list #more{display:none}.res:not(.seek) .field{display:none}.res:not(.seek) .tools,.plain .tools{justify-content:space-between}
+.home #back,.home #more,.plain .field,.list #more{display:none}.res:not(.seek) .field{display:none}.res:not(.seek) .tools,.plain .tools{justify-content:space-between}
 .home #bar{padding-top:18px}.home .field{height:64px;padding:0 8px 0 22px;border-radius:32px}.home #search,.home #paste{height:48px;padding:0 18px;border-radius:24px}.list #look,.seek #look{display:none}
 /* 글자를 넣는 동안(.up) 제목을 접어 검색칸을 맨 위로 올린다. 자판이 올라와도 결과가 보이고, 넣는 동안에는 더 움직이지 않는다. */
 .up #where,.up #top,.up #hero{display:none}.home.up #bar{padding-top:12px}
 @media(max-height:345px){#bar{position:relative}#mid{display:none!important}}
 /* 아래로 내리면 이름과 동 단추가 함께 위쪽 줄에 붙는다. 원래 단추가 위쪽 줄에 닿을 때 나타난다(ui.js의 stick). */
-#mid{display:none;min-width:0;margin-right:auto;align-items:center;gap:10px;height:48px;padding:0 2px 0 18px;border-radius:24px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .16s,transform .16s,visibility 0s .16s}
-.res:not(.seek) #mid{display:flex}.stuck #mid{opacity:1;visibility:visible;transform:none;transition:opacity .22s,transform .3s cubic-bezier(.32,.72,0,1)}
-#midname{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:650}#mid .chip{flex:none;min-height:44px;padding:0 12px 0 16px;font-size:15px}
+#mid{display:none;min-width:0;margin-left:auto;margin-right:auto;align-items:center;height:48px;padding:0 2px 0 0;border-radius:24px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .16s,transform .16s,visibility 0s .16s}
+.res #mid{display:flex}.stuck #mid{opacity:1;visibility:visible;transform:none;transition:opacity .22s,transform .3s cubic-bezier(.32,.72,0,1)}
+#midname{flex:0 1 auto;min-width:0;height:48px;padding:0 10px 0 18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:650}#mid .chip{flex:none;min-height:44px;padding:0 12px 0 16px;font-size:15px}
+/* 검색칸(.seek)은 이 막대가 늘어난 것처럼 같은 높이, 같은 글자 자리에서 이어진다. 사라지는 것들은 자리만 비우고 옅어진다(ui.js의 seek). */
+.res .field{height:48px;padding:0 2px 0 18px;border-radius:24px}.seek #more{position:absolute;right:0;top:0;visibility:hidden;pointer-events:none}
+.seek #mid{position:absolute;top:0;z-index:1;margin:0;opacity:0;visibility:hidden;transform:none;transition:none;pointer-events:none;background:none;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.unseek.res .field{display:flex;position:absolute;top:0;z-index:1;pointer-events:none}.unseek #look{display:none}
+.unseek #mid{position:relative;z-index:2}
 #mid.only{padding-left:2px}.only #midname{display:none}
 /* 잠깐 알리는 말. 위에서 내려왔다가 사라진다(ui.js의 hint). */
 #hint{position:fixed;z-index:9;top:calc(12px + env(safe-area-inset-top));left:20px;right:20px;width:fit-content;max-width:600px;margin:auto;padding:13px 22px;border-radius:26px;font-weight:650;text-align:center;pointer-events:none;background:var(--key);color:var(--onkey);box-shadow:0 8px 28px var(--shade);animation:fall .4s cubic-bezier(.3,1.3,.5,1)}@keyframes fall{from{transform:translateY(-80px);opacity:0}}
@@ -157,7 +162,7 @@ details{margin-top:12px}summary{padding:16px 20px;border-radius:28px;background:
 @media(max-height:480px){.pad button{height:44px}.plan{max-width:340px}.grab{min-height:48px;padding-top:12px}}
 @media(max-width:330px){.in{padding-left:14px;padding-right:14px}h1{font-size:26px}.home .field{padding-left:16px}.home #search,.home #paste{padding:0 12px}#look{width:28px}.thumb{width:60px;height:60px}.cell{gap:12px}}
 /* 2020년 이전 화면 엔진은 버튼 사이 간격(gap)을 모른다. */
-@supports not (inset:0){.tools>*,.cell>*,.plate>*,.menu button>*,.key>*,.old>*{margin-right:8px}.name>*{margin:0 10px 6px 0}.used button{margin-right:8px}#boxask>*{margin:0 8px 8px 0}#top>.chip{margin-right:8px}#mid .chip{margin-left:10px}}
+@supports not (inset:0){.tools>*,.cell>*,.plate>*,.menu button>*,.key>*,.old>*{margin-right:8px}.name>*{margin:0 10px 6px 0}.used button{margin-right:8px}#boxask>*{margin:0 8px 8px 0}#top>.chip{margin-right:8px}}
 
 /* 이어지는 움직임. 순서와 이름표는 ui.js의 motion이 정한다 */
 .flow main>*{animation:none!important}
@@ -208,7 +213,7 @@ body.sim{overflow:hidden}
 <div id="hero" class="in"><h1>어느 현장으로 가세요?</h1><p>승강기 문과 내부 크기를 알려 드립니다.</p></div>
 <div id="where" class="in" hidden></div>
 <header id="bar"><div class="tools">
-<button id="back" type="button" class="round glass" aria-label="뒤로"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button><h2 id="title"></h2><div id="mid" class="glass"><span id="midname"></span><button type="button" class="chip" id="midpick" aria-haspopup="dialog"></button></div>
+<button id="back" type="button" class="round glass" aria-label="뒤로"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button><h2 id="title"></h2><div id="mid" class="glass"><button type="button" id="midname"></button><button type="button" class="chip" id="midpick" aria-haspopup="dialog"></button></div>
 <div class="field glass"><button type="button" id="look" aria-label="검색칸으로 이동" tabindex="-1"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.200 16.200L20.500 20.500M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"/></svg></button><input id="q" type="search" aria-label="아파트 이름이나 주소" placeholder="아파트 이름이나 주소" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="clear" type="button" aria-label="입력 내용 삭제" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="paste" type="button">붙여넣기</button><button id="search" type="button">검색</button></div>
 <button type="button" id="more" class="round glass" data-act="more" aria-label="더보기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 16h14"/></svg></button></div></header>
 <main class="in" id="out"></main>
@@ -1878,11 +1883,11 @@ function stick() {
   stuck?.disconnect(); stuck = null;
   const b = $('dongs'), m = $('mid').classList;
   const put = on => {
-    if (on && !document.body.classList.contains('stuck')) { m.remove('only'); const n = $('midname'); m.toggle('only', n.scrollWidth > n.clientWidth && n.clientWidth < 4 * parseFloat(getComputedStyle(n).fontSize)); } // 이름이 두세 글자만 보일 만큼 좁으면 동 단추만 둔다
+    if (on && !document.body.classList.contains('stuck')) { m.remove('only'); const n = $('midname'); m.toggle('only', n.scrollWidth > n.clientWidth && n.clientWidth - 28 < 4 * parseFloat(getComputedStyle(n).fontSize)); } // 이름이 두세 글자만 보일 만큼 좁으면 동 단추만 둔다
     document.body.classList.toggle('stuck', on);
   };
   if (!b || !window.IntersectionObserver) return put(false);
-  $('midname').textContent = now.group.name; $('midpick').innerHTML = b.innerHTML; $('midpick').className = b.className;
+  $('midname').textContent = now.group.name; $('midname').setAttribute('aria-label', now.group.name + ', 다시 검색'); $('midpick').innerHTML = b.innerHTML; $('midpick').className = b.className;
   // 자리를 직접 재면 화면을 넘길 때 배치를 한 번 더 계산해 느려지므로 휴대폰이 알려 주는 값을 쓴다
   stuck = new IntersectionObserver(l => put(l[l.length - 1].boundingClientRect.top < 14), { rootMargin: '-14px 0px 0px 0px', threshold: 1 }); stuck.observe(b);
 }
@@ -1954,10 +1959,24 @@ function frame() {
   document.querySelector('.field').classList.toggle('has', !!q.value || !!busy);
 }
 // 건물 화면에서 검색칸을 꺼내고 넣는다. 바뀌었으면 true
-function seek(on) {
-  const c = document.body.classList; if (c.contains('seek') === on || on && !c.contains('res')) return false;
-  c.toggle('seek', on); if (!on) { q.blur(); q.value = st.q || q.value; }
-  if (on && motion.on()) document.querySelector('.field').animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: EASE });
+// 위쪽 줄의 막대(없으면 더보기 단추)가 검색칸으로 늘어나고, 닫으면 그 자리로 줄어든다. cut이면 움직임 없이 바꾼다.
+let seeking = [];
+function seek(on, cut) {
+  const c = document.body.classList, f = document.querySelector('.field'), mid = $('mid'), line = f.parentNode, same = c.contains('seek') === on;
+  if (cut || !same) { seeking.forEach(a => a.cancel()); seeking = []; c.remove('unseek'); f.style.left = f.style.width = ''; }
+  if (same || on && !c.contains('res')) return false;
+  const flow = !cut && motion.on() && !!f.animate, box = e => e.getBoundingClientRect(), small = () => box(c.contains('stuck') && mid.offsetWidth ? mid : $('more')), at = flow && line.getBoundingClientRect().left;
+  let a = flow && (on ? small() : box(f));
+  if (on && flow && c.contains('stuck')) { mid.style.left = a.left - at + 'px'; mid.style.width = a.width + 'px'; }
+  c.toggle('seek', on); if (!on) { mid.style.left = mid.style.width = ''; q.blur(); q.value = st.q || q.value; }
+  if (!flow) return true;
+  let b;
+  if (on) b = box(f); else { b = a; a = small(); f.style.left = b.left - at + 'px'; f.style.width = b.width + 'px'; c.add('unseek'); }
+  const clip = [`inset(${a.top - b.top}px ${b.right - a.right}px ${b.bottom - a.bottom}px ${a.left - b.left}px round 24px)`, 'inset(-36px -36px -40px -36px round 60px)'], ease = { duration: on ? 320 : 260, easing: EASE };
+  const run = (e, k, o) => { const x = e.animate(k, o); seeking.push(x); return x; }, show = (e, d) => run(e, { opacity: [0, 1] }, { duration: 180, delay: d, fill: 'backwards', easing: 'ease-out' }), hide = e => run(e, { opacity: [1, 0], visibility: ['visible', 'visible'] }, { duration: 150, easing: 'ease-out' });
+  const grow = run(f, { clipPath: on ? clip : clip.reverse() }, ease), inside = [...f.children];
+  if (on) { inside.forEach(e => show(e, 70)); hide($('more')); hide($('dock')); if (c.contains('stuck')) hide(mid); }
+  else { inside.forEach(e => run(e, { opacity: [1, 0] }, { duration: 110, fill: 'forwards' })); show($('more'), 90); show($('dock'), 60); grow.onfinish = () => { seeking.forEach(x => x.cancel()); seeking = []; c.remove('unseek'); f.style.left = f.style.width = ''; }; }
   return true;
 }
 let wide = innerWidth;
@@ -1977,7 +1996,7 @@ async function show(live) {
   const mine = ++turn, plain = st.v === 'home' || st.v in TITLE;
   frame(); $('clear').hidden = !q.value;
   hint('');
-  status = null; now = null; undo = null; telling = false; seek(false); sheet.shut(true); mini(false); document.body.classList.remove('stuck');
+  status = null; now = null; undo = null; telling = false; seek(false, true); sheet.shut(true); mini(false); document.body.classList.remove('stuck');
   scrollTo(0, 0);
   if (renew()) return;
   if (st.v !== 'info') checking = null;
@@ -2355,7 +2374,8 @@ const unask = () => { const e = $('boxask'); if (e) e.remove(); };
 $('dockbox').addEventListener('click', () => sheet.open('box'));
 $('dockpaste').addEventListener('click', paste);
 // 검색칸을 꺼낸다. 적힌 글을 골라 두어 바로 새로 입력할 수 있다.
-$('docksearch').addEventListener('click', () => { seek(true); $('clear').hidden = !q.value; frame(); q.focus(); q.select(); });
+// 위쪽 줄의 아파트 이름도 검색칸처럼 보이므로 누르면 검색칸을 연다
+for (const id of ['docksearch', 'midname']) $(id).addEventListener('click', () => { seek(true); $('clear').hidden = !q.value; frame(); q.focus(); q.select(); });
 q.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== q && !busy) seek(false); }, 250));
 // View 단추의 눌림. 짧게 톡 누르면 새 화면이 바로 덮어 눌린 모습이 보이지 않으므로, 0.12초는 보인 뒤에 연다.
 // 휴대폰의 :active는 늦게 켜지거나 지나가 버려서 직접 켜고 끈다. 밀어서 스크롤하면(pointercancel) 풀린다.

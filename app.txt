@@ -1,5 +1,5 @@
-code=40
-name=0.40
+code=41
+name=0.41
 min=26
-note=아래로 내려도 아파트 이름과 동 선택이 위에 보입니다. 
-file=elevator-0.40.apk 14465610 8c96ca64d28131eb9b575364a993f71732bfd75c657971190c4f244586500251
+note=위쪽 막대를 가운데로 맞추고, 이름을 누르면 바로 검색할 수 있습니다. 
+file=elevator-0.41.apk 14465610 6580c6275c758a28667162ea090d0a9ddcacf69873bf9a9992d26acf493c9dff
