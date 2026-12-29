@@ -1,5 +1,5 @@
-code=44
-name=0.44
+code=45
+name=0.45
 min=26
-note=버튼과 막대의 두께를 맞추고, 검색칸이 더 자연스럽게 열리고 닫힙니다. 
-file=elevator-0.44.apk 14465610 eb6f1291171fc971dbd0102af3dfc62584f50da1e47b3e470f03f3b4cc05de3b
+note=검색칸을 여닫는 움직임을 고쳤습니다. 
+file=elevator-0.45.apk 14465610 9252237692a69df6039b56f9acce0e3c7f0e61dd5dca09866f3e4331f01db0ad
