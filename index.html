@@ -161,14 +161,22 @@ details{margin-top:12px}summary{padding:16px 20px;border-radius:28px;background:
 ::view-transition-group(*){animation-duration:.36s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
 ::view-transition-old(*){animation-duration:.14s;animation-timing-function:ease-out}::view-transition-new(*){animation-duration:.24s;animation-timing-function:ease-out}
 /* 다음 화면은 오른쪽에서 밀려 들어오고, 뒤로 가면 반대로 움직인다 */
-::view-transition-old(root){animation:vo .16s ease-out both}::view-transition-new(root){animation:vn .36s cubic-bezier(.32,.72,0,1) both}
-@keyframes vo{to{opacity:0;transform:translateX(-28px)}}@keyframes vn{from{opacity:0;transform:translateX(56px)}}
-[data-way=back]::view-transition-old(root){animation-name:wo}[data-way=back]::view-transition-new(root){animation-name:wn}@keyframes wo{to{opacity:0;transform:translateX(56px)}}@keyframes wn{from{opacity:0;transform:translateX(-28px)}}
-[data-way=near]::view-transition-old(root){animation-name:vf0}[data-way=near]::view-transition-new(root){animation-name:vf}@keyframes vf0{to{opacity:0}}@keyframes vf{from{opacity:0}}
-::view-transition-group(bar){z-index:6}::view-transition-group(dock){z-index:7}
+/* 앞 화면이 거의 사라진 뒤에 다음 화면이 나타난다. 두 화면의 글자가 겹쳐 보이지 않는다 */
+::view-transition-image-pair(root){background:var(--bg)}::view-transition-old(root),::view-transition-new(root),[data-way=sim]::view-transition-old(shot),[data-way=sim]::view-transition-new(shot){mix-blend-mode:normal}::view-transition-old(root){animation:vo .1s ease-in both}::view-transition-new(root){animation:vn .36s cubic-bezier(.32,.72,0,1) both,vf .2s .07s ease-out both}
+@keyframes vo{to{opacity:0;transform:translateX(-20px)}}@keyframes vn{from{transform:translateX(56px)}}
+[data-way=back]::view-transition-old(root){animation-name:wo}[data-way=back]::view-transition-new(root){animation-name:wn,vf}@keyframes wo{to{opacity:0;transform:translateX(40px)}}@keyframes wn{from{transform:translateX(-28px)}}
+[data-way=near]::view-transition-old(root){animation:vf0 .16s ease-out both}[data-way=near]::view-transition-new(root){animation:vf .24s ease-out both}[data-way=near]::view-transition-old(root),[data-way=near]::view-transition-new(root){mix-blend-mode:plus-lighter}[data-way=near]::view-transition-image-pair(root){background:none}@keyframes vf0{to{opacity:0}}@keyframes vf{from{opacity:0}}
+::view-transition-group(bar){z-index:6}::view-transition-group(dock){z-index:7;border-radius:32px;-webkit-backdrop-filter:blur(3px) saturate(1.5)!important;backdrop-filter:blur(3px) saturate(1.5)!important}
+/* 아래 판을 닫으며 화면이 바뀔 때는 판이 제 모습 그대로 내려간다 */
+[data-way] .sheeting #sheet{view-transition-name:sheet}[data-way] .sheeting #dim{view-transition-name:dim}#sheet.cut,#dim.cut{transition:none}
+::view-transition-group(dim){z-index:8}::view-transition-group(sheet){z-index:9}::view-transition-old(dim):only-child{animation:vf0 .24s ease-out both}::view-transition-old(sheet):only-child{animation:down .36s cubic-bezier(.32,.72,0,1) both}@keyframes down{to{transform:translateY(calc(100% + 60px))}}
+/* 반입 모습 화면: 뒤 화면은 그대로 두고 그림 판만 커진다 */
+[data-way=sim]::view-transition-old(root),[data-way=sim]::view-transition-new(root){animation:none}[data-way=sim]::view-transition-group(shot){z-index:10}
+[data-way=sim]::view-transition-image-pair(shot){background:linear-gradient(170deg,var(--stage1),var(--stage2))}
 ::view-transition-group(pick){z-index:4}::view-transition-old(pick),::view-transition-new(pick){height:100%;width:auto}
 /* 작은 그림이 큰 그림 판으로 커진다 */
 ::view-transition-group(shot){z-index:3;overflow:clip;border-radius:36px}::view-transition-old(shot),::view-transition-new(shot){width:100%;height:100%;object-fit:cover}
+::view-transition-new(shot):only-child{animation:vf .2s .07s ease-out both}[data-way=sim]::view-transition-old(shot),[data-way=sim]::view-transition-new(shot){height:auto}[data-way=sim]::view-transition-old(shot){animation:vf0 .1s ease-out both}[data-way=sim]::view-transition-new(shot){animation:vf .22s .07s ease-out both}
 /* 반입 모습 화면(view.js). 색은 결과 화면의 그림 판과 같다. */
 #sim{--card:var(--cab);--hall:#e4ddd7;--back3:#fbfaf9;--wall3:#efebe8;--pane3:#ffffff66;--floor:#ddd5ce;--edge:#c4bab1;--hot:#2a2a31;--leaf:#cfc9c4e6;--shade3:#0000001c;--b-top:#f7d7a8;--b-face:#e9b776;--b-front:#d39b55;--b-edge:#b07a38;--no3:#e62c5bd9;--rail:#d3cac3;
 position:fixed;inset:0;z-index:7;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(170deg,var(--stage1),var(--stage2))}
@@ -310,13 +318,14 @@ const LiftSearch = (() => {
     return null;
   }
 
+  const byNum = new Intl.Collator('ko', { numeric: true }).compare; // 한글과 번호 순서. localeCompare에 매번 적는 것보다 수십 배 빠르다
   // 묶음 하나의 동 목록, 이름, 찾기용 글자를 채운다.
   function finish(g) {
     const found = g.rows.map(dongOf);
     const weak = new Set(found.filter(f => f && !f.sure).map(f => f.d));
     g.n = g.rows.length;
     g.dongs = found.map(f => f && (f.sure || weak.size > 1) ? f.d : null);
-    g.dongList = [...new Set(g.dongs.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko', { numeric: true }));
+    g.dongList = [...new Set(g.dongs.filter(Boolean))].sort(byNum);
     g.name = [...g.names].sort((a, b) => b[1] - a[1])[0][0];
     g.nameText = flat([...g.names.keys()].join(' '));
     g.text = g.nameText + flat(g.address);
@@ -360,7 +369,14 @@ const LiftSearch = (() => {
       groups.push(g);
     }
     let ids = null;
-    const byId = { get: id => (ids = ids || new Map(groups.map(g => [g.id, g]))).get(id) };
+    // id에는 도로명이나 지번 열쇠가 그대로 들어 있어 그 열쇠의 건물만 본다. 모든 건물의 id를 만들면 건물을 열 때 화면이 멈춘다. 열쇠가 없는 드문 주소만 모두 만든다.
+    const byId = { get: id => {
+      if (!id.startsWith(sido + ' ')) return;
+      const at = id.slice(sido.length + 1).search(/[RL].*\||A/), key = at < 0 ? '' : id.slice(sido.length + 1 + at);
+      if (!/^[RL]/.test(key)) return (ids = ids || new Map(groups.filter(g => !keysOf(g.address).length).map(g => [g.id, g]))).get(id);
+      const x = byKey.get(key), same = !x ? [] : Array.isArray(x) ? x : [x];
+      return same.filter(g => g.id === id).pop();
+    } };
     return { sido, groups, byKey: { get: k => { const x = byKey.get(k); return !x ? [] : Array.isArray(x) ? x : [x]; } }, byId };
   }
   // 여러 시도의 목록을 하나처럼 찾는다.
@@ -612,7 +628,7 @@ const LiftSearch = (() => {
     return [...new Set(out)].slice(0, 12);
   }
 
-  return { build, several, noteless, fromIndex, join, fill, keysOf, split1, sidoOf, where, parse, search, clean, pick, stopsAt, order, setRegion, flat, floorText, withDong };
+  return { build, several, noteless, fromIndex, join, fill, keysOf, split1, sidoOf, where, parse, search, clean, pick, stopsAt, order, byNum, setRegion, flat, floorText, withDong };
 })();
 if (typeof module !== 'undefined') module.exports = LiftSearch;
 </script>
@@ -887,30 +903,54 @@ const LiftSim = (() => {
   for (let i = 0; i < NA; i++) { SIN.push(Math.sin(i * DA * Math.PI / 180)); COS.push(Math.cos(i * DA * Math.PI / 180)); }
   // 중심이 (0, y)일 때 놓을 수 있는 x의 구간을 R에 적는다. 없으면 false
   const R = [0, 0], px = [0, 0, 0, 0], py = [0, 0, 0, 0];
+  let lo0 = 0, hi0 = 0;
+  // 높이 from~to 사이에 걸친 부분이 벽(mid에서 양쪽으로 half)에 닿지 않게 구간을 좁힌다. 한 번 판단하는 데 수만 번 불러서 배열과 함수를 새로 만들지 않는다.
+  function band(from, to, half, mid) {
+    let a = 1e9, b = -1e9;
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) & 3, x1 = px[i], y1 = py[i], x2 = px[j], y2 = py[j];
+      if (y1 > from && y1 < to) { if (x1 < a) a = x1; if (x1 > b) b = x1; }
+      if ((y1 - from) * (y2 - from) < 0) { const x = x1 + (x2 - x1) * (from - y1) / (y2 - y1); if (x < a) a = x; if (x > b) b = x; }
+      if ((y1 - to) * (y2 - to) < 0) { const x = x1 + (x2 - x1) * (to - y1) / (y2 - y1); if (x < a) a = x; if (x > b) b = x; }
+    }
+    if (a > b) return;
+    if (mid - half - a > lo0) lo0 = mid - half - a;
+    if (mid + half - b < hi0) hi0 = mid + half - b;
+  }
   function free(s, c, y, m) {
     const lx = m.L * c / 2, ly = m.L * s / 2, tx = -m.T * s / 2, ty = m.T * c / 2;
     px[0] = lx + tx; py[0] = y + ly + ty; px[1] = lx - tx; py[1] = y + ly - ty; px[2] = -lx - tx; py[2] = y - ly - ty; px[3] = -lx + tx; py[3] = y - ly + ty;
     if (py[0] > m.D + .01) return false;
-    let lo = -1e6, hi = 1e6;
-    const band = (from, to, half, mid) => {
-      let a = 1e9, b = -1e9;
-      for (let i = 0; i < 4; i++) {
-        const j = (i + 1) % 4, x1 = px[i], y1 = py[i], x2 = px[j], y2 = py[j];
-        if (y1 > from && y1 < to) { if (x1 < a) a = x1; if (x1 > b) b = x1; }
-        for (const at of [from, to]) if ((y1 - at) * (y2 - at) < 0) { const x = x1 + (x2 - x1) * (at - y1) / (y2 - y1); if (x < a) a = x; if (x > b) b = x; }
-      }
-      if (a > b) return;
-      if (mid - half - a > lo) lo = mid - half - a;
-      if (mid + half - b < hi) hi = mid + half - b;
-    };
+    lo0 = -1e6; hi0 = 1e6;
     band(0, m.D, m.W / 2, 0); band(-SILL, 0, m.door / 2, m.off);
-    R[0] = lo; R[1] = hi;
-    return hi >= lo;
+    R[0] = lo0; R[1] = hi0;
+    return hi0 >= lo0;
+  }
+  // 들어가는지만 본다. 길의 모양은 필요 없어, 안쪽으로 가는 칸부터 한 번씩만 본다(walk가 가는 칸과 같아서 답도 같다).
+  let LO = new Float32Array(0), HI = LO, ST = new Uint8Array(0), WAY = new Int32Array(0);
+  function enters(L, T, W, D, door, off) {
+    const m = { L, T, W, D, door, off }, y0 = -(L / 2 + SILL + 250), NY = Math.ceil((D - y0) / DY) + 1, N = NA * NY;
+    if (ST.length < N) { LO = new Float32Array(N); HI = new Float32Array(N); ST = new Uint8Array(N); WAY = new Int32Array(N); } else ST.fill(0, 0, N);
+    // ST: 0은 아직, 1은 놓을 수 있음, 2는 없음, 3은 이미 갈 곳에 넣음
+    const at = k => { if (!ST[k]) { const i = k % NA; ST[k] = free(SIN[i], COS[i], y0 + (k - i) / NA * DY, m) ? 1 : 2; LO[k] = R[0]; HI[k] = R[1]; } return ST[k]; };
+    let n = 0; at(NA - 1); ST[NA - 1] = 3; WAY[n++] = NA - 1;
+    while (n) {
+      const k = WAY[--n], i = k % NA;
+      if ((L * SIN[i] + T * COS[i]) / 2 - (y0 + (k - i) / NA * DY) <= DY / 2) return true;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        if (!di && !dj || i + di < 0 || i + di >= NA) continue;
+        const to = k + di + dj * NA;
+        if (to < 0 || to >= N || at(to) !== 1 || LO[to] > HI[k] || HI[to] < LO[k]) continue;
+        ST[to] = 3; WAY[n++] = to;
+      }
+    }
+    return false;
   }
   // 곧게 선 자세로 문 밖에서 시작해 갈 수 있는 곳을 모두 찾는다. 다 들어간 곳이 있으면 그곳까지, 없으면 가장 깊이 들어간 곳까지의 길을 준다.
-  // quick이면 들어가는지만 본다.
+  // quick이면 들어가는지만 답한다(enters).
   // off는 문 한가운데가 승강기 한가운데에서 벗어난 거리
   function walk(L, T, W, D, door, quick, off = 0) {
+    if (quick) return enters(L, T, W, D, door, off);
     const m = { L, T, W, D, door, off }, y0 = -(L / 2 + SILL + 250), NY = Math.ceil((D - y0) / DY) + 1, N = NA * NY;
     const lo = new Float32Array(N), hi = new Float32Array(N), state = new Uint8Array(N), from = new Int32Array(N).fill(-1), cost = new Float32Array(N).fill(1e9);
     const look = k => { if (!state[k]) { const i = k % NA; state[k] = free(SIN[i], COS[i], y0 + (k - i) / NA * DY, m) ? 1 : 2; lo[k] = R[0]; hi[k] = R[1]; } return state[k] === 1; };
@@ -923,19 +963,19 @@ const LiftSim = (() => {
       const k = bins[b][q];
       if ((cost[k] | 0) !== b) continue;
       const i = k % NA, r = rest(k);
-      if (out(k) <= DY / 2) { best = k; left = 0; done = true; return quick ? true : path(k); }
+      if (out(k) <= DY / 2) { best = k; left = 0; done = true; return path(k); }
       if (r < left - 1) { left = r; best = k; }
       for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
         if (!di && !dj || i + di < 0 || i + di >= NA) continue;
         const n = k + di + dj * NA;
         if (n < 0 || n >= N || !look(n) || lo[n] > hi[k] || hi[n] < lo[k]) continue;
-        const room = Math.min(hi[n] - lo[n], 200), c = cost[k] + (di && dj ? 1.5 : 1) + (quick ? 0 : (200 - room) / 100);
+        const room = Math.min(hi[n] - lo[n], 200), c = cost[k] + (di && dj ? 1.5 : 1) + (200 - room) / 100;
         if (c < cost[n]) { cost[n] = c; from[n] = k; (bins[c | 0] || (bins[c | 0] = [])).push(n); }
       }
     }
     // 문선에 거의 닿았어도 모서리가 남았으면 들어간 것이 아니다(quick의 답과 같게)
-    if (!quick && left <= 0) left = Math.max(1, out(best));
-    return quick ? false : path(best);
+    if (left <= 0) left = Math.max(1, out(best));
+    return path(best);
     function path(k) {
       const p = [];
       for (; k >= 0; k = from[k]) { const i = k % NA; p.push({ a: i * DA, y: y0 + (k - i) / NA * DY, lo: lo[k], hi: hi[k] }); }
@@ -943,10 +983,15 @@ const LiftSim = (() => {
       return { inside: done, left, steps: p, m };
     }
   }
+  const fit = (x, lo, hi) => { const g = Math.min(25, (hi - lo) * .3); return Math.max(lo + g, Math.min(hi - g, x)); };
+  // 다 들어간 자리만. smooth는 처음과 끝을 옮기지 않으므로, 길을 펴지 않아도 smooth의 마지막 자리와 같다.
+  function end(w) {
+    let x = w.m.off; for (const s of w.steps) x = fit(x, s.lo, s.hi);
+    const s = w.steps[w.steps.length - 1]; return { a: s.a, y: s.y, x };
+  }
   // 격자를 따라 꺾인 길을 매끄럽게 편다. 벽에 닿지 않는 자리로만 옮긴다.
   function smooth(w) {
     const p = w.steps.map(s => ({ a: s.a, y: s.y, x: 0, lo: s.lo, hi: s.hi })), rad = Math.PI / 180;
-    const fit = (x, lo, hi) => { const g = Math.min(25, (hi - lo) * .3); return Math.max(lo + g, Math.min(hi - g, x)); };
     p.forEach((s, i) => { s.x = fit(i ? p[i - 1].x : w.m.off, s.lo, s.hi); });
     for (let n = 0; n < 120; n++) for (let i = 1; i < p.length - 1; i++) {
       const u = p[i - 1], v = p[i + 1], s = p[i], a = (u.a + v.a) / 2, y = (u.y + v.y) / 2;
@@ -979,7 +1024,7 @@ const LiftSim = (() => {
     }
     return best ? [best, least] : [];
   }
-  return { walk, leans, smooth, pose, free, R, SILL };
+  return { walk, leans, smooth, end, pose, free, R, SILL };
 })();
 if (typeof module !== 'undefined') module.exports = LiftSim;
 
@@ -1156,7 +1201,7 @@ const LiftView = (() => {
   function spot(L, T, r, level) {
     if (straight(L, r[9], level)) return path(L, r[9])[1];
     const key = [L, T, r[6], r[8], r[9]].join();
-    if (!spots.has(key)) { if (spots.size > 500) spots.clear(); const p = LiftSim.smooth(way(L, T, r, false)); spots.set(key, p[p.length - 1]); }
+    if (!spots.has(key)) { if (spots.size > 500) spots.clear(); spots.set(key, LiftSim.end(way(L, T, r, false))); }
     return spots.get(key);
   }
 
@@ -1285,7 +1330,7 @@ const LiftView = (() => {
 {
 const $ = id => document.getElementById(id), out = $('out'), q = $('q');
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num = v => v == null ? null : Number(v).toLocaleString('ko-KR');
+const num = v => v == null ? null : String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 const cm = v => String(Math.round(v) / 10); // 화면의 크기는 모두 cm로 적는다
 const size = (a, b) => a && b ? cm(a) + '×' + cm(b) + 'cm' : '정보 없음';
 // 자료의 주소에는 '(반송동 ，이름)'처럼 전각 쉼표가 섞여 있어 보일 때만 고친다.
@@ -1372,7 +1417,8 @@ function go(next, push = true) {
 }
 const back = () => seek(false) || (st.d > 0 ? history.back() : (go({ v: 'home' }, false), q.value = '', render()));
 let skip = null; // 되돌린 칸에서 다시 그리지 않고 할 일
-addEventListener('popstate', e => { const f = skip; skip = null; if (LiftView.hide() || f) return f?.(); save(); st = e.state || { v: 'home', d: 0 }; if (q.value !== (st.q || '')) { q.value = st.q || ''; q.blur(); } render(); });
+let viewOut = false; // 반입 모습 화면이 닫히는 중
+addEventListener('popstate', e => { const f = skip; skip = null; if (f) { LiftView.hide(); return f(); } if (LiftView.on() && !viewOut) { viewOut = true; return motion.sim(() => { viewOut = false; LiftView.hide(); }); } LiftView.hide(); save(); st = e.state || { v: 'home', d: 0 }; if (q.value !== (st.q || '')) { q.value = st.q || ''; q.blur(); } render(); });
 window.appBack = () => { if (LiftView.on()) { history.back(); return true; } if (sheet.shut() || seek(false)) return true; if (st.v === 'home' && aim) { q.blur(); return true; } if (st.d > 0) { history.back(); return true; } if (st.v !== 'home') { back(); return true; } return false; };
 
 // 최근 검색. 이 휴대폰에만 두고 하루가 지나면 지운다. 호수는 남기지 않는다.
@@ -1466,7 +1512,7 @@ function card(rows, floor, name, box) {
   // 건물명은 제목과 다를 때만 적는다.
   const names = [...new Set(rows.map(x => x[0]))].filter(x => x !== name).slice(0, 3);
   const kind = /자동차/.test(r[5]) ? '자동차용 ' : /(^|\/)화물/.test(r[5]) ? '화물용 ' : ''; // 나머지 종류(승객용, 장애인용 등)는 설치프로에게 차이가 없어 아래에 적는다
-  const places = rows.map(x => String(x[3])).sort((a, b) => a.localeCompare(b, 'ko', { numeric: true })), few = places.slice(0, 8).map(x => `<span>${esc(x)}</span>`).join(', ') + (places.length > 8 ? ` 외 ${places.length - 8}대` : '');
+  const places = rows.map(x => String(x[3])).sort(LiftSearch.byNum), few = places.slice(0, 8).map(x => `<span>${esc(x)}</span>`).join(', ') + (places.length > 8 ? ` 외 ${places.length - 8}대` : '');
   const size = r.slice(6, 10), j = box && LiftView.judge(box, r), i = shown.push(r) - 1, free = beside(size, j), title = `${kind}승강기 ${rows.length}대`;
   // 박스를 넣지 않았으면 승강기만 보인다. 판단이 있으면 그 문장이 제목이 된다.
   const head = j ? `<p class="count">${title}</p><h3 class="verdict ${j.level}">${j.text.replace(/\.$/, '')}</h3>` : `<h3 class="verdict">${title}</h3>`;
@@ -1655,7 +1701,7 @@ const motion = (() => {
   let slow = 0, depth = 0, view = '', active = null, done = null, picked = null, last = '';
   const on = () => !!document.startViewTransition && !still.matches && slow < 2;
   const flag = () => root.classList.toggle('flow', on());
-  let named = [];
+  let named = [], moving = false;
   const name = (e, n) => { if (!e || named.some(x => x[1] === n || x[0] === e)) return; e.style.viewTransitionName = n; named.push([e, n]); };
   const clear = () => { for (const [e] of named) e.style.viewTransitionName = ''; named = []; };
   const seen = e => { const b = e.getBoundingClientRect(); return b.height && b.bottom > 0 && b.top < innerHeight; };
@@ -1670,17 +1716,20 @@ const motion = (() => {
   }
   // 누른 줄의 작은 그림은 결과의 큰 그림 판으로, 이름은 제목으로 이어진다
   const shot = row => { const e = row && row.querySelector('svg.thumb'); if (e && seen(e)) name(e, 'shot'); };
-  function start(way, fn) {
+  // View를 누른 그림 판. 여는 동안 화면이 새로 그려졌으면 같은 차례의 것을 찾는다
+  let nth = 0;
+  const stage = () => { const e = out.querySelectorAll('.stage')[nth]; return e && seen(e) ? e : null; };
+  function start(way, fn, was = view) { // was: 떠나는 화면
     const near = way === 'near', row = picked, from = row ? idOf(row) : last; picked = null;
     if (active) { active.cut = true; active.skipTransition(); } clear(); root.dataset.way = way;
-    if (near) parts(); else { shot(row); name(row ? row.querySelector('b') : view === 'b' ? out.querySelector('h2') : null, 'pick'); if (!row && view === 'b' && scrollY < 60) name(out.querySelector('.stage'), 'shot'); }
+    if (way === 'sim') name(LiftView.on() ? $('sim') : stage(), 'shot'); else if (near) parts(); else { shot(row); name(row ? row.querySelector('b') : was === 'b' ? out.querySelector('h2') : null, 'pick'); if (!row && was === 'b' && scrollY < 60) name(out.querySelector('.stage'), 'shot'); }
     const t = active = document.startViewTransition(() => new Promise(ok => {
       clear();
       const mine = done = () => {
         if (done === mine) done = null;
         if (active === t) {
           clear();
-          if (near) parts(); else {
+          if (way === 'sim') name(LiftView.on() ? $('sim') : stage(), 'shot'); else if (near) parts(); else {
             if (now?.kind === 'building') { name(out.querySelector('h2'), 'pick'); if (from === now.group.id) name(out.querySelector('.stage'), 'shot'); last = now.group.id; }
             else if (way === 'back') { const b = [...out.querySelectorAll('.go')].find(b => idOf(b) === from); if (b && seen(b)) { name(b.querySelector('b'), 'pick'); shot(b); } }
           }
@@ -1688,7 +1737,8 @@ const motion = (() => {
         ok();
       };
       setTimeout(mine, 250); // 자료를 읽는 데 오래 걸리면 기다리지 않고 '불러오는 중'을 보인다
-      fn();
+      moving = true; try { fn(); } finally { moving = false; }
+      if (way === 'sim') mine();
     }));
     // 움직임은 0.32초다. 휴대폰이 끝났다고 알려 주지 않아도 덮인 그림이 화면에 남지 않게 늦어도 1초 뒤에는 걷어 낸다.
     t.ready.then(() => { pace(t); setTimeout(() => { if (active === t) { t.cut = true; t.skipTransition(); } }, 1000); }, () => {}); t.updateCallbackDone.catch(e => setTimeout(() => { throw e; }));
@@ -1708,6 +1758,9 @@ const motion = (() => {
   still.addEventListener?.('change', flag); flag();
   return {
     on,
+    get moving() { return moving; },
+    // 그림 판이 반입 모습 화면으로 커지고, 닫으면 제자리로 돌아간다
+    sim(fn, from) { if (from) nth = [...out.querySelectorAll('.stage')].indexOf(from.closest('.stage')); if (on()) start('sim', fn); else fn(); },
     // 새 화면을 다 그렸다
     drawn() { const wait = !(st.v in TITLE) && st.v !== 'home' && (now?.kind === 'load' || (now?.kind === 'building' && !now.group.rows && !now.failed)); if (!wait) done?.(); },
     // 화면을 옮길 때. 글자를 넣는 동안과 앱을 막 열었을 때는 바로 바꾼다.
@@ -1715,7 +1768,7 @@ const motion = (() => {
       const was = view, way = st.d < depth ? 'back' : st.v === 'home' && was === 'home' ? 'near' : 'next', typing = st.v === 'q' && !st.done && (was === 'q' || was === 'home');
       depth = st.d; view = st.v === 'q' && st.done ? 'b' : st.v;
       if (!on() || !was || typing) return fn();
-      start(way, fn);
+      start(way, fn, was);
     },
     // 같은 화면에서 일부를 바꿀 때
     swap(fn) { if (on()) start('near', fn); else fn(); }
@@ -1811,7 +1864,7 @@ async function show(live) {
   const mine = ++turn, plain = st.v === 'home' || st.v in TITLE;
   frame(); $('clear').hidden = !q.value;
   hint('');
-  status = null; now = null; undo = null; telling = false; seek(false); sheet.shut(); mini(false);
+  status = null; now = null; undo = null; telling = false; seek(false); sheet.shut(true); mini(false);
   scrollTo(0, 0);
   if (renew()) return;
   if (st.v !== 'info') checking = null;
@@ -1997,23 +2050,22 @@ $('back').addEventListener('click', back);
 
 function pickArea(name) {
   try { localStorage.setItem('area', name); } catch {}
-  sheet.shut(); render();
+  render();
 }
 $('where').addEventListener('click', e => { const a = e.target.closest('button')?.dataset.area; if (a) pickArea(a); });
 document.addEventListener('click', e => { const a = e.target.closest('#top [data-act],#more')?.dataset.act; if (a) sheet.open(a); });
 function setDong(d) {
-  sheet.shut();
   // 검색칸의 동도 함께 바꾼다. 그대로 두면 다시 검색할 때 옛 동으로 돌아간다.
   const g = now.group, text = LiftSearch.withDong(q.value, d) ?? g.name + (d ? ` ${d}동` : '');
   go({ v: 'b', id: g.id, q: text, dong: d || null, floor: floorNow() }, false);
   q.value = text; telling = false;
   remember(now.group, st.dong, floorNow());
-  motion.swap(() => { scrollTo(0, 0); mini(false); draw(true); });
+  motion.swap(() => { sheet.shut(true); scrollTo(0, 0); mini(false); draw(true); });
 }
 const openChat = e => { if (!window.LiftNative?.chat) return; e.preventDefault(); if (!LiftNative.chat(CHAT)) hint('카카오톡을 열지 못했습니다. 카카오톡이 설치되어 있는지 확인해 주세요.'); };
 out.addEventListener('click', e => {
   const sim = e.target.closest('[data-sim]');
-  if (sim) return press.then(sim, () => LiftView.open(boxes.get(), shown[sim.dataset.sim]));
+  if (sim) return press.then(sim, () => motion.sim(() => LiftView.open(boxes.get(), shown[sim.dataset.sim]), sim));
   // 앱의 화면은 다른 주소를 열지 않으므로 휴대폰에 맡긴다. 웹은 링크 그대로 연다.
   if (e.target.closest('[data-chat]')) return openChat(e);
   const page = e.target.closest('[data-link]');
@@ -2082,15 +2134,17 @@ const sheet = (() => {
   function open(kind) {
     if (busy && !$('pop').hidden) popup(false);
     if (!on()) from = document.activeElement;
-    clearTimeout(timer); e.innerHTML = VIEWS[kind](); e.dataset.kind = kind; e.scrollTop = 0; e.style.removeProperty('--pull');
+    clearTimeout(timer); e.classList.remove('cut'); $('dim').classList.remove('cut'); e.innerHTML = VIEWS[kind](); e.dataset.kind = kind; e.scrollTop = 0; e.style.removeProperty('--pull');
     e.setAttribute('aria-label', e.querySelector('h3').textContent);
     if (!on()) { e.offsetWidth; body.add('sheeting'); behind(true); }
     if (kind === 'box') boxReady(); else (e.querySelector('[aria-pressed=true]') || e.querySelector('button')).focus({ preventScroll: true });
     if (kind === 'dongs') { const c = e.querySelector('[aria-pressed=true]'); if (c && c.offsetTop > e.clientHeight * .6) e.scrollTop = c.offsetTop - e.clientHeight / 2; }
   }
   // 닫았으면 true
-  function shut() {
+  // moving이면 화면이 바뀌는 움직임과 함께 닫는다. 그때는 내려가는 모습을 그 움직임(index.html의 sheet)이 맡는다.
+  function shut(moving) {
     if (!on()) return false;
+    e.classList.toggle('cut', !!moving && motion.moving); $('dim').classList.toggle('cut', !!moving && motion.moving);
     body.remove('sheeting'); behind(false); e.contains(document.activeElement) && document.activeElement.blur();
     if (from && from.isConnected && from !== q) from.focus({ preventScroll: true });
     if (busy && kept2()) popup(true);
@@ -2143,7 +2197,7 @@ sheet.el.addEventListener('click', e => {
   else if (d.area) pickArea(d.area);
   else if (d.do === 'boxdel') useBox(null);
   else if (d.do === 'area') sheet.open('area');
-  else if (d.do === 'help' || d.do === 'info') { sheet.shut(); if (st.v === d.do) return; go({ v: d.do }, !(st.v in TITLE)); render(); }
+  else if (d.do === 'help' || d.do === 'info') { if (st.v === d.do) return sheet.shut(); go({ v: d.do }, !(st.v in TITLE)); render(); }
   else if (d.do === 'wipe') {
     // 되돌릴 수 없으니 한 번 더 누르게 한다
     if (!b.classList.contains('bad')) { b.classList.add('bad'); b.querySelector('span').innerHTML = '한 번 더 누르면 모두 삭제합니다'; return; }
@@ -2166,7 +2220,7 @@ function useBox(x) {
   boxes.put(x && { ...x, at: now.group ? now.group.id : 'many' });
   // 지우면 이 건물의 최근 검색에 적어 둔 박스도 지운다
   if (now.group) { if (!x) recent.put(recent.all().map(r => r.id === now.group.id ? { ...r, b: null } : r)); remember(now.group, dongNow(), floorNow()); }
-  sheet.shut(); motion.swap(() => { draw(true); showVerdict(); });
+  motion.swap(() => { sheet.shut(true); draw(true); showVerdict(); });
 }
 // cm와 mm가 섞인 것 같으면 어느 크기가 맞는지 고르게 한다. 숫자를 고치면 사라진다.
 function ask(sizes) {

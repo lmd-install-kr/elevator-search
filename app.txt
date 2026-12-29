@@ -1,5 +1,5 @@
-code=37
-name=0.37
+code=38
+name=0.38
 min=26
-note=실제로 들어갔는지 누르면 결과가 앱 운영자에게 전달됩니다 
-file=elevator-0.37.apk 14461514 54264ad15e4e9d6eb676966035143a2d6aa8440b52369504528da74355d48e47
+note=화면이 바뀔 때 멈추거나 겹쳐 보이던 것을 고쳤습니다 
+file=elevator-0.38.apk 14461514 4a37e858f372a1cc65169d1f2d0aa4b5070db97f176a13caa36c563881140b2f
