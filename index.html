@@ -73,7 +73,8 @@ body:not(.home) #bar::before{content:"";position:absolute;z-index:-1;left:0;righ
 /* 검색칸(.seek)은 이 막대가 늘어난 것처럼 같은 높이, 같은 글자 자리에서 이어진다. 사라지는 것들은 자리만 비우고 옅어진다(ui.js의 seek). */
 .res .field{height:48px;padding:0 2px 0 18px;border-radius:24px}.seek #more{position:absolute;right:0;top:0;visibility:hidden;pointer-events:none}
 .seek #mid{position:absolute;top:0;z-index:1;margin:0;opacity:0;visibility:hidden;transform:none;transition:none;pointer-events:none;background:none;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.unseek.res .field{display:flex;position:absolute;top:0;z-index:1;pointer-events:none}.unseek #look{display:none}
+.shy #midname,.shy #midpick,.shy #more,.shy #dockbox,.shy #docksearch,.shy #dockpaste{pointer-events:none}
+.unseek.res .field{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;display:flex;position:absolute;top:0;z-index:1;pointer-events:none}.unseek #look{display:none}
 .unseek #mid{position:relative;z-index:2}
 #mid.only{padding-left:2px}.only #midname{display:none}
 /* 잠깐 알리는 말. 위에서 내려왔다가 사라진다(ui.js의 hint). */
@@ -117,7 +118,8 @@ body.busy main{padding-bottom:120px}
 .see.down{transform:scale(.9);background:var(--key);color:var(--onkey);transition-duration:.06s}.see:active{transform:none}.see.down:active{transform:scale(.9)}
 .nums,dl{display:grid;grid-template-columns:1fr 1.618fr;gap:0 16px;margin:24px 0 0}.nums{display:flex;flex-wrap:wrap}.nums>div{flex:1 0 calc((100% - 17px)*.618);min-width:max-content}.nums>div:first-child{flex-basis:calc((100% - 17px)*.382)}.nums b{display:block;font-size:25px;font-size:clamp(20px,6.6vw,25px);line-height:1.3;font-weight:700;letter-spacing:-.04em;white-space:nowrap;font-variant-numeric:tabular-nums}.nums i{font-style:normal;font-weight:500;font-size:16px;color:var(--soft);letter-spacing:0}
 dl{gap:18px 16px}dl>div{display:block}dt{font-size:15px;color:var(--soft)}dd{margin:0;font-weight:600}dd span{white-space:nowrap}dl .wide{grid-column:1/-1}
-.lift+.lift{margin-top:44px}
+/* 화면 밖의 승강기는 배치를 미룬다. 큰 단지(53종)에서 자판이 오르내릴 때 모두 다시 계산하던 것을 막는다. 그림 판이 옆으로 8px 나가 있어 그만큼 넓힌다. */
+.lift{display:flow-root;margin:0 -8px;padding:0 8px;content-visibility:auto;contain-intrinsic-size:auto 612px}.lift+.lift{margin-top:28px}
 .after{margin-top:32px}.after>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.after button{min-height:52px;padding:0 8px;border-radius:18px;background:var(--raise);font-weight:650}.after button[aria-pressed=true]{background:var(--key);color:var(--onkey)}
 .chat{margin-top:16px}
 /* 결과 화면 아래의 유리 막대. 아래로 내리면 단추들이 합쳐져 오른쪽의 동그란 단추(검색) 하나가 되고, 위로 올리면 다시 펼쳐진다.
@@ -1946,9 +1948,12 @@ function lift(on) {
   }
   bar.animate([{ transform: `translateY(${gap}px)` }, { transform: 'none' }], { duration: 300, easing: EASE });
 }
+// 검색칸 밖을 눌렀을 때 얼마나 기다렸다 닫을지. 단추를 눌렀으면 그 단추가 먼저 눌리게 기다리고, 빈 곳이나 글이면 바로 닫는다.
+const touch = { at: -1e4, x: 0, y: 0, key: false, wait: () => touch.key && performance.now() - touch.at < 500 ? 250 : 0 };
+addEventListener('pointerdown', e => { touch.at = performance.now(); touch.x = e.clientX; touch.y = e.clientY; touch.key = !!e.target.closest?.('button,a,input,summary,#bar'); }, true);
 q.addEventListener('focus', () => lift(true));
 // 버튼을 누르느라 나온 것이면 누르기가 끝난 뒤에 내린다. 먼저 내리면 버튼이 손가락 밑에서 달아난다.
-q.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== q) lift(false); }, 250));
+q.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== q) lift(false); }, touch.wait()));
 // 위쪽 틀. 처음 화면에서 글자를 넣기 시작해도(st.top) 검색을 누르거나 건물을 고를 때까지 검색칸 자리를 그대로 둔다.
 // 건물 화면(.res)에서는 검색칸을 감추고, 아래 막대의 돋보기를 누르면(.seek) 꺼낸다.
 function frame() {
@@ -1972,11 +1977,11 @@ function seek(on, cut) {
   if (!flow) return true;
   let b;
   if (on) b = box(f); else { b = a; a = small(); f.style.left = b.left - at + 'px'; f.style.width = b.width + 'px'; c.add('unseek'); }
-  const clip = [`inset(${a.top - b.top}px ${b.right - a.right}px ${b.bottom - a.bottom}px ${a.left - b.left}px round 24px)`, 'inset(-36px -36px -40px -36px round 60px)'], ease = { duration: on ? 320 : 260, easing: EASE };
+  const clip = [`inset(${a.top - b.top}px ${b.right - a.right}px ${b.bottom - a.bottom}px ${a.left - b.left}px round 24px)`, 'inset(-36px -36px -40px -36px round 60px)'], ease = { duration: on ? 320 : 220, easing: EASE };
   const run = (e, k, o) => { const x = e.animate(k, o); seeking.push(x); return x; }, show = (e, d) => run(e, { opacity: [0, 1] }, { duration: 180, delay: d, fill: 'backwards', easing: 'ease-out' }), hide = e => run(e, { opacity: [1, 0], visibility: ['visible', 'visible'] }, { duration: 150, easing: 'ease-out' });
   const grow = run(f, { clipPath: on ? clip : clip.reverse() }, ease), inside = [...f.children];
   if (on) { inside.forEach(e => show(e, 70)); hide($('more')); hide($('dock')); if (c.contains('stuck')) hide(mid); }
-  else { inside.forEach(e => run(e, { opacity: [1, 0] }, { duration: 110, fill: 'forwards' })); show($('more'), 90); show($('dock'), 60); grow.onfinish = () => { seeking.forEach(x => x.cancel()); seeking = []; c.remove('unseek'); f.style.left = f.style.width = ''; }; }
+  else { inside.forEach(e => run(e, { opacity: [1, 0] }, { duration: 110, fill: 'forwards' })); show($('more'), 60); show($('dock'), 120); grow.onfinish = () => { seeking.forEach(x => x.cancel()); seeking = []; c.remove('unseek'); f.style.left = f.style.width = ''; }; }
   return true;
 }
 let wide = innerWidth;
@@ -2376,7 +2381,14 @@ $('dockpaste').addEventListener('click', paste);
 // 검색칸을 꺼낸다. 적힌 글을 골라 두어 바로 새로 입력할 수 있다.
 // 위쪽 줄의 아파트 이름도 검색칸처럼 보이므로 누르면 검색칸을 연다
 for (const id of ['docksearch', 'midname']) $(id).addEventListener('click', () => { seek(true); $('clear').hidden = !q.value; frame(); q.focus(); q.select(); });
-q.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== q && !busy) seek(false); }, 250));
+q.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== q && !busy) seek(false); }, touch.wait()));
+// 커서가 나가기를 기다리면 휴대폰마다 늦어지므로, 다른 곳에서 손을 떼는 순간 닫는다. 밀어서 스크롤한 것은 넘긴다.
+// 닫히며 나타난 단추가 같은 손짓에 눌리지 않게 잠깐 막는다(.shy).
+let shy = 0;
+addEventListener('pointerup', e => {
+  if (!document.body.classList.contains('seek') || busy || e.target.closest?.('#bar') || Math.hypot(e.clientX - touch.x, e.clientY - touch.y) > 10) return;
+  document.body.classList.add('shy'); clearTimeout(shy); shy = setTimeout(() => document.body.classList.remove('shy'), 350); seek(false);
+}, true);
 // View 단추의 눌림. 짧게 톡 누르면 새 화면이 바로 덮어 눌린 모습이 보이지 않으므로, 0.12초는 보인 뒤에 연다.
 // 휴대폰의 :active는 늦게 켜지거나 지나가 버려서 직접 켜고 끈다. 밀어서 스크롤하면(pointercancel) 풀린다.
 const press = {
@@ -2398,7 +2410,7 @@ function showVerdict() {
 // 블루투스 자판의 Enter도 '다음'과 '확인'으로 움직이고, 직접 친 글자도 숫자만 받는다.
 sheet.el.addEventListener('input', e => { if (cells.includes(e.target.id)) { e.target.value = e.target.value.replace(/[^\d.,]/g, '').slice(0, 7); whole = false; spoil(); } });
 // 아이폰은 자판이 화면을 줄이지 않고 덮으므로 덮인 만큼 판을 올린다. 안드로이드 앱은 화면이 줄어 0이다.
-if (window.visualViewport) { const up = () => document.body.style.setProperty('--kb', Math.max(0, Math.round(innerHeight - visualViewport.height - visualViewport.offsetTop)) + 'px'); visualViewport.addEventListener('resize', up); visualViewport.addEventListener('scroll', up); }
+if (window.visualViewport) { let was = 0; const up = () => { const n = Math.max(0, Math.round(innerHeight - visualViewport.height - visualViewport.offsetTop)); if (n !== was) sheet.el.style.setProperty('--kb', (was = n) + 'px'); }; /* 판에만 적는다. 화면 전체에 적으면 자판이 움직일 때마다 모두 다시 계산한다 */ visualViewport.addEventListener('resize', up); visualViewport.addEventListener('scroll', up); }
 
 sheet.el.addEventListener('input', e => {
   if (e.target.id !== 'dong') return;
