@@ -1,5 +1,5 @@
-code=45
-name=0.45
+code=47
+name=0.47
 min=26
-note=검색칸을 여닫는 움직임을 고쳤습니다. 
-file=elevator-0.45.apk 14465610 9252237692a69df6039b56f9acce0e3c7f0e61dd5dca09866f3e4331f01db0ad
+note=확인한 반입 결과만 함께 보이도록 바꿨습니다. 큰 글씨와 가로 화면도 고쳤습니다. 
+file=elevator-0.47.apk 14469706 9cab941b3ff6e0e8b22b332d7e599008c830b4ae5121e7d1d11362858cdbc8b0
