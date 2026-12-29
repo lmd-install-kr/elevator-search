@@ -1,5 +1,5 @@
-code=39
-name=0.39
+code=40
+name=0.40
 min=26
-note=실제 치수를 신고하고, 다른 설치프로의 반입 결과를 함께 볼 수 있습니다 
-file=elevator-0.39.apk 14465610 61f75cb6b8aac476857b7fd00f0f9f48ed412a5155c0fb02ab787a4fc670b9c1
+note=아래로 내려도 아파트 이름과 동 선택이 위에 보입니다. 
+file=elevator-0.40.apk 14465610 8c96ca64d28131eb9b575364a993f71732bfd75c657971190c4f244586500251

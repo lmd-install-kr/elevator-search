@@ -65,7 +65,12 @@ body:not(.home) #bar::before{content:"";position:absolute;z-index:-1;left:0;righ
 .home #bar{padding-top:18px}.home .field{height:64px;padding:0 8px 0 22px;border-radius:32px}.home #search,.home #paste{height:48px;padding:0 18px;border-radius:24px}.list #look,.seek #look{display:none}
 /* 글자를 넣는 동안(.up) 제목을 접어 검색칸을 맨 위로 올린다. 자판이 올라와도 결과가 보이고, 넣는 동안에는 더 움직이지 않는다. */
 .up #where,.up #top,.up #hero{display:none}.home.up #bar{padding-top:12px}
-@media(max-height:345px){#bar{position:relative}}
+@media(max-height:345px){#bar{position:relative}#mid{display:none!important}}
+/* 아래로 내리면 이름과 동 단추가 함께 위쪽 줄에 붙는다. 원래 단추가 위쪽 줄에 닿을 때 나타난다(ui.js의 stick). */
+#mid{display:none;min-width:0;margin-right:auto;align-items:center;gap:10px;height:48px;padding:0 2px 0 18px;border-radius:24px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .16s,transform .16s,visibility 0s .16s}
+.res:not(.seek) #mid{display:flex}.stuck #mid{opacity:1;visibility:visible;transform:none;transition:opacity .22s,transform .3s cubic-bezier(.32,.72,0,1)}
+#midname{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:650}#mid .chip{flex:none;min-height:44px;padding:0 12px 0 16px;font-size:15px}
+#mid.only{padding-left:2px}.only #midname{display:none}
 /* 잠깐 알리는 말. 위에서 내려왔다가 사라진다(ui.js의 hint). */
 #hint{position:fixed;z-index:9;top:calc(12px + env(safe-area-inset-top));left:20px;right:20px;width:fit-content;max-width:600px;margin:auto;padding:13px 22px;border-radius:26px;font-weight:650;text-align:center;pointer-events:none;background:var(--key);color:var(--onkey);box-shadow:0 8px 28px var(--shade);animation:fall .4s cubic-bezier(.3,1.3,.5,1)}@keyframes fall{from{transform:translateY(-80px);opacity:0}}
 main{padding-top:16px;padding-bottom:48px}.home main{padding-top:0}.home.up main{padding-top:24px}
@@ -118,13 +123,13 @@ dl{gap:18px 16px}dl>div{display:block}dt{font-size:15px;color:var(--soft)}dd{mar
 #dock .skin{position:relative;display:flex;padding:0 4px;pointer-events:auto;box-shadow:none}
 #dock .skin::after,#dock .cap{content:"";position:absolute;top:0;bottom:0;pointer-events:none;border:1px solid var(--rim)}
 #dock .skin::after{left:0;right:30px;border-right:0;border-radius:30px 0 0 30px}#dock .cap{right:0;width:30px;border-left:0;border-radius:0 30px 30px 0;transition:transform var(--go)}
-#dock .shade{position:absolute;top:0;left:0;width:212px;height:60px;border-radius:30px;box-shadow:0 10px 30px var(--shade),0 1px 3px #0000001f;transition:opacity .18s .2s}
+#dock .shade{position:absolute;top:0;left:0;width:212px;height:60px;border-radius:30px;box-shadow:0 3px 14px var(--shade),0 1px 3px #0000001f;transition:opacity .18s .2s}
 /* 그림자는 틀 밖에 그려야 해서 따로 둔다. 펼친 그림자는 제자리에서 사라지고, 동그란 그림자는 오른쪽 끝을 따라간다. */
 #dock .one{left:auto;right:0;width:60px;opacity:0;transition:transform var(--go),opacity .12s}
 #dock button{flex:none;width:68px;height:60px;transition:transform var(--go),opacity .2s,visibility .36s}#dock button:active .i{transform:scale(.86)}#dock .i{width:26px;height:26px;transition:transform .2s}
 .mini #dock .hold,.mini #dock .one{transform:translateX(calc(50vw - 122px))}.mini #dock .skin{transform:translateX(152px)}.mini #dock .cap{transform:translateX(-152px)}
 .mini #dock .shade{opacity:0;transition:opacity .06s}.mini #dock .one{opacity:1;transition:transform var(--go),opacity .2s .08s}.mini #dock button{opacity:0;visibility:hidden}.mini #dock #docksearch{opacity:1;visibility:inherit;transform:translateX(-76px)}
-@media(prefers-reduced-motion:reduce){#dock *{transition:none!important}button:active{transform:none}#hint{animation:none}}
+@media(prefers-reduced-motion:reduce){#dock *,#mid{transition:none!important}button:active{transform:none}#hint{animation:none}}
 .busy #dock,.sheeting #dock,.seek #dock{visibility:hidden;opacity:0}
 .docked main{padding-bottom:112px}
 /* 아래에서 올라오는 판: 박스 크기, 동, 지역, 더보기 */
@@ -152,7 +157,7 @@ details{margin-top:12px}summary{padding:16px 20px;border-radius:28px;background:
 @media(max-height:480px){.pad button{height:44px}.plan{max-width:340px}.grab{min-height:48px;padding-top:12px}}
 @media(max-width:330px){.in{padding-left:14px;padding-right:14px}h1{font-size:26px}.home .field{padding-left:16px}.home #search,.home #paste{padding:0 12px}#look{width:28px}.thumb{width:60px;height:60px}.cell{gap:12px}}
 /* 2020년 이전 화면 엔진은 버튼 사이 간격(gap)을 모른다. */
-@supports not (inset:0){.tools>*,.cell>*,.plate>*,.menu button>*,.key>*,.old>*{margin-right:8px}.name>*{margin:0 10px 6px 0}.used button{margin-right:8px}#boxask>*{margin:0 8px 8px 0}#top>.chip{margin-right:8px}}
+@supports not (inset:0){.tools>*,.cell>*,.plate>*,.menu button>*,.key>*,.old>*{margin-right:8px}.name>*{margin:0 10px 6px 0}.used button{margin-right:8px}#boxask>*{margin:0 8px 8px 0}#top>.chip{margin-right:8px}#mid .chip{margin-left:10px}}
 
 /* 이어지는 움직임. 순서와 이름표는 ui.js의 motion이 정한다 */
 .flow main>*{animation:none!important}
@@ -203,7 +208,7 @@ body.sim{overflow:hidden}
 <div id="hero" class="in"><h1>어느 현장으로 가세요?</h1><p>승강기 문과 내부 크기를 알려 드립니다.</p></div>
 <div id="where" class="in" hidden></div>
 <header id="bar"><div class="tools">
-<button id="back" type="button" class="round glass" aria-label="뒤로"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button><h2 id="title"></h2>
+<button id="back" type="button" class="round glass" aria-label="뒤로"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button><h2 id="title"></h2><div id="mid" class="glass"><span id="midname"></span><button type="button" class="chip" id="midpick" aria-haspopup="dialog"></button></div>
 <div class="field glass"><button type="button" id="look" aria-label="검색칸으로 이동" tabindex="-1"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.200 16.200L20.500 20.500M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"/></svg></button><input id="q" type="search" aria-label="아파트 이름이나 주소" placeholder="아파트 이름이나 주소" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="clear" type="button" aria-label="입력 내용 삭제" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="paste" type="button">붙여넣기</button><button id="search" type="button">검색</button></div>
 <button type="button" id="more" class="round glass" data-act="more" aria-label="더보기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 16h14"/></svg></button></div></header>
 <main class="in" id="out"></main>
@@ -1867,8 +1872,23 @@ const motion = (() => {
     swap(fn) { if (on()) start('near', fn); else fn(); }
   };
 })();
+// 내려도 어느 현장인지 보이고 동을 바꿀 수 있게, 원래 동 단추가 위쪽 줄에 닿으면 이름과 함께 그 줄에 붙인다.
+let stuck = null;
+function stick() {
+  stuck?.disconnect(); stuck = null;
+  const b = $('dongs'), m = $('mid').classList;
+  const put = on => {
+    if (on && !document.body.classList.contains('stuck')) { m.remove('only'); const n = $('midname'); m.toggle('only', n.scrollWidth > n.clientWidth && n.clientWidth < 4 * parseFloat(getComputedStyle(n).fontSize)); } // 이름이 두세 글자만 보일 만큼 좁으면 동 단추만 둔다
+    document.body.classList.toggle('stuck', on);
+  };
+  if (!b || !window.IntersectionObserver) return put(false);
+  $('midname').textContent = now.group.name; $('midpick').innerHTML = b.innerHTML; $('midpick').className = b.className;
+  // 자리를 직접 재면 화면을 넘길 때 배치를 한 번 더 계산해 느려지므로 휴대폰이 알려 주는 값을 쓴다
+  stuck = new IntersectionObserver(l => put(l[l.length - 1].boundingClientRect.top < 14), { rootMargin: '-14px 0px 0px 0px', threshold: 1 }); stuck.observe(b);
+}
+function draw(still) { paint(still); stick(); }
 // 그리기만 한다. still이면 움직임 없이 바꾼다.
-function draw(still) {
+function paint(still) {
   frame();
   out.className = 'in' + (still ? ' still' : '');
   const r = now;
@@ -1957,7 +1977,7 @@ async function show(live) {
   const mine = ++turn, plain = st.v === 'home' || st.v in TITLE;
   frame(); $('clear').hidden = !q.value;
   hint('');
-  status = null; now = null; undo = null; telling = false; seek(false); sheet.shut(true); mini(false);
+  status = null; now = null; undo = null; telling = false; seek(false); sheet.shut(true); mini(false); document.body.classList.remove('stuck');
   scrollTo(0, 0);
   if (renew()) return;
   if (st.v !== 'info') checking = null;
@@ -2148,13 +2168,14 @@ function pickArea(name) {
 }
 $('where').addEventListener('click', e => { const a = e.target.closest('button')?.dataset.area; if (a) pickArea(a); });
 document.addEventListener('click', e => { const a = e.target.closest('#top [data-act],#more')?.dataset.act; if (a) sheet.open(a); });
+$('midpick').addEventListener('click', () => sheet.open('dongs'));
 function setDong(d) {
   // 검색칸의 동도 함께 바꾼다. 그대로 두면 다시 검색할 때 옛 동으로 돌아간다.
   const g = now.group, text = LiftSearch.withDong(q.value, d) ?? g.name + (d ? ` ${d}동` : '');
   go({ v: 'b', id: g.id, q: text, dong: d || null, floor: floorNow() }, false);
   q.value = text; telling = false;
   remember(now.group, st.dong, floorNow());
-  motion.swap(() => { sheet.shut(true); scrollTo(0, 0); mini(false); draw(true); });
+  motion.swap(() => { sheet.shut(true); scrollTo(0, 0); mini(false); document.body.classList.remove('stuck'); draw(true); });
 }
 const openChat = e => { if (!window.LiftNative?.chat) return; e.preventDefault(); if (!LiftNative.chat(CHAT)) hint('카카오톡을 열지 못했습니다. 카카오톡이 설치되어 있는지 확인해 주세요.'); };
 out.addEventListener('click', e => {
