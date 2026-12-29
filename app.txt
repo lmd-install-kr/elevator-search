@@ -1,5 +1,5 @@
-code=36
-name=0.36
+code=37
+name=0.37
 min=26
-note=새 디자인으로 바꾸고, 주소 여러 개 확인과 박스 기억을 넣었습니다 
-file=elevator-0.36.apk 14457350 87545c5d22f49b7a2b2e1d4d3218af6bd94203ad280ff44b4f5d756b5f5dea82
+note=실제로 들어갔는지 누르면 결과가 앱 운영자에게 전달됩니다 
+file=elevator-0.37.apk 14461514 54264ad15e4e9d6eb676966035143a2d6aa8440b52369504528da74355d48e47

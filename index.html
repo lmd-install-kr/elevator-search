@@ -5,7 +5,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0c0c0e" media="(prefers-color-scheme:dark)">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'self';img-src 'self' data:;font-src 'self';manifest-src 'self';worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'self' https://script.google.com https://script.googleusercontent.com;img-src 'self' data:;font-src 'self';manifest-src 'self';worker-src 'self'">
 <link rel="icon" href="data:,"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="app.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="엘베핏">
 <style>
@@ -1429,6 +1429,30 @@ function plan(size, j, small) {
 }
 // 곧게 실었을 때 박스 양옆에 남는 폭(mm). 설치프로와 부기사가 함께 탈 자리를 어림할 수 있다. 비스듬히 실으면 0
 const beside = (size, j) => j && j.at && j.at.a === 90 ? (size[2] - j.T) / 2 : 0;
+// 반입 결과 보내기. 모으는 곳(구글 시트)이 정해져 있을 때만 켜진다. 앱은 앱이, 웹은 화면이 직접 보낸다. 호수와 누가 눌렀는지는 보내지 않는다.
+// 인터넷이 없으면 여기에 두었다가 앱을 열 때, 인터넷이 돌아올 때 하나씩 보낸다. 같은 번호로 다시 보내면 시트의 그 줄이 바뀐다.
+const outbox = (() => {
+  const url = 'https://script.google.com/macros/s/AKfycbykDVa8GnmxMvzvTJthjXVLqAjE9sjQlOJL5AO_OpVtQTA45-3BT24QEsQaBoVhaBd7/exec', on = window.LiftNative ? !!LiftNative.results?.() : !!url, list = kept('send', 300); let going = null, tries = 0, timer;
+  const flush = () => {
+    if (!on || going) return; const x = list.all()[0]; if (!x) return;
+    clearTimeout(timer); going = JSON.stringify(x);
+    if (window.LiftNative) return LiftNative.result(x.id, going);
+    const stop = new AbortController(), late = setTimeout(() => stop.abort(), 40000);
+    fetch(url, { method: 'POST', body: going, signal: stop.signal, credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.text()).catch(() => '').then(t => { clearTimeout(late); t = t.trim(); liftSent(x.id, t === 'ok' || t === 'bad' ? t : 'wait'); });
+  };
+  window.liftSent = (id, said) => {
+    const sent = going; going = null;
+    if (said === 'wait') { if (++tries < 4) timer = setTimeout(flush, 15000 * tries); return; }
+    tries = 0;
+    // 보내는 동안 고쳐 눌렀으면 새 내용이 남아 있으니 지우지 않고 다시 보낸다.
+    list.put(list.all().filter(x => x.id !== id || JSON.stringify(x) !== sent)); flush();
+  };
+  addEventListener('online', () => { tries = 0; flush(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { tries = 0; flush(); } });
+  return { on, flush, clear() { list.put([]); }, add(x) { if (!on) return; list.put([...list.all().filter(y => y.id !== x.id), x].slice(-300)); tries = 0; flush(); } };
+})();
+const newId = () => [...crypto.getRandomValues(new Uint8Array(10))].map(x => x.toString(16).padStart(2, '0')).join('');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
 let shown = []; // 화면의 승강기마다 치수 줄. LiftView가 쓴다
 const pair = (a, b) => a && b ? `${cm(a)}<i> × </i>${cm(b)}` : '<i>정보 없음</i>';
 function card(rows, floor, name, box) {
@@ -1478,14 +1502,20 @@ function building(g, dong, floor) {
   const tell = dong && !res.matched ? `<p class="tell miss">${esc(dong)}동 승강기를 찾지 못해 단지 전체를 표시했습니다. 현장에서 확인해 주세요.</p>` : '';
   const key = realKey(g, res.matched ? dong : null), was = real.all().filter(x => x.key === key), last = was.find(x => !same(x.b, box)), mine = was.find(x => same(x.b, box));
   const before = last ? `<p class="tell past">${mine ? '다른 박스' : '지난번 박스'} ${boxText(last.b)}는 실제로 ${last.ok ? '들어갔습니다' : '안 들어갔습니다'}.</p>` : '';
-  const after = box && cards.some(c => LiftView.judge(box, c[0]).level) ? `<section class="after"><h3>실제로는 어땠나요?</h3><small>다음에 이 건물을 찾으면 알려 드립니다.</small><div>${[[1, '들어갔습니다'], [0, '안 들어갔습니다']].map(([v, t]) => `<button type="button" data-real="${v}" aria-pressed="${!!mine && +mine.ok === v}">${t}</button>`).join('')}</div></section>` : '';
+  const after = box && cards.some(c => LiftView.judge(box, c[0]).level) ? `<section class="after"><h3>실제로는 어땠나요?</h3><small>다음에 이 건물을 찾으면 알려 드립니다.${outbox.on ? ' 누르면 결과가 앱 운영자에게 전달됩니다.' : ''}</small><div>${[[1, '들어갔습니다'], [0, '안 들어갔습니다']].map(([v, t]) => `<button type="button" data-real="${v}" aria-pressed="${!!mine && +mine.ok === v}">${t}</button>`).join('')}</div></section>` : '';
   return head + `${tell}${before}${old}${mixed}${(shown = [], cards.map(c => card(c, floor, g.name, box)).join(''))}${after}
 <p class="foot">${box && cards.some(c => LiftView.stuck(box, c[0])) ? '박스가 들어가지 않으면 사다리차가 필요할 수 있습니다. ' : ''}${box ? '문이 가운데에 있다고 보고 계산했습니다. ' : ''}내부 높이는 정보에 없고, 표시된 크기도 실제와 다를 수 있습니다. 반입 전 현장에서 확인해 주세요.</p>${status && status.kind !== 'bad' ? line(' end') : ''}${tellBox()}`;
 }
 function setReal(ok) {
-  const g = now.group, dong = dongNow(), key = realKey(g, LiftSearch.pick(g, dong).matched ? dong : null), b = pack(boxes.get()), l = real.all(), i = l.findIndex(x => x.key === key && same(x.b, b)), old = i < 0 ? null : l.splice(i, 1)[0];
-  if (!old || old.ok !== ok) l.unshift({ key, b, ok, t: Date.now() });
-  real.put(l); draw(true); hint(old && old.ok === ok ? '표시를 지웠습니다.' : '이 휴대폰에만 저장했습니다.');
+  const g = now.group, dong = dongNow(), ours = LiftSearch.pick(g, dong).matched ? dong : null, key = realKey(g, ours), b = pack(boxes.get()), l = real.all(), i = l.findIndex(x => x.key === key && same(x.b, b)), old = i < 0 ? null : l.splice(i, 1)[0];
+  const undo = old && old.ok === ok, id = old?.id || (undo ? '' : newId()); // 모으기 전에 남긴 것은 번호가 없다. 지워도 보내지 않는다
+  if (!undo) l.unshift({ key, b, ok, id, t: Date.now() });
+  real.put(l);
+  if (id) {
+    const c = kinds(g, dong, floorNow()).cards, r = c[0][0], j = LiftView.judge(b, r), mm = v => (v || 0) / 10;
+    outbox.add({ id, day: today(), name: g.name, addr: g.address, dong: ours || '', box: [b.w, b.h, b.t].map(mm), size: r.slice(6, 10).map(mm), kinds: c.length, level: j.level || 'none', text: j.text || '', real: undo ? -1 : +ok, app: window.LiftNative?.version?.() || '웹' });
+  }
+  draw(true); hint(undo ? '표시를 지웠습니다.' : outbox.on ? '저장했습니다.' : '이 휴대폰에만 저장했습니다.');
 }
 // 잘못된 정보 신고. 누르면 신고 글을 복사하고 안내를 보인 뒤, 버튼으로 카카오톡 채팅방을 연다. 층과 호수는 넣지 않는다.
 // 받는 곳을 바꿀 때는 이 주소만 바꾼다. 앱은 open.kakao.com과 pf.kakao.com(채널) 주소만 연다(MainActivity.chat).
@@ -1582,7 +1612,7 @@ function help() {
     ['주소 여러 개', '여러 현장의 주소를 한꺼번에 복사해 붙여넣으면 한 화면에서 함께 확인할 수 있습니다. 주소마다 줄을 바꿔 주세요. 한 번에 12곳까지 됩니다.'],
     ['승강기 그림', '승강기를 위에서 내려다본 그림입니다. 위쪽 숫자가 폭, 옆쪽 숫자가 깊이이고 아래쪽 열린 곳이 문입니다. 박스 양옆의 숫자는 남는 자리입니다.'],
     ['아래쪽 버튼', '검색 결과 화면 아래에 있습니다. 화면을 내리면 검색 버튼만 남고, 올리면 다시 나옵니다.', [['dockbox', '박스 크기 입력'], ['docksearch', '새로 검색'], ['dockpaste', '복사한 주소로 검색']].map(([id, t]) => `<span class="key">${$(id).innerHTML}${t}</span>`).join('')],
-    ['실제 결과 남기기', '반입을 마친 뒤 <b>들어갔습니다</b>나 <b>안 들어갔습니다</b>를 눌러 두면, 다음에 같은 건물을 찾을 때 알려 드립니다. 이 휴대폰에만 저장됩니다.'],
+    ['실제 결과 남기기', '반입을 마친 뒤 <b>들어갔습니다</b>나 <b>안 들어갔습니다</b>를 눌러 두면, 다음에 같은 건물을 찾을 때 알려 드립니다. ' + (outbox.on ? '결과는 앱 운영자에게도 전달되어 계산을 고치는 데 쓰입니다.' : '이 휴대폰에만 저장됩니다.')],
     ...(LiftLive.app && !IOS ? [['다른 앱에서 바로 검색', '주소를 길게 눌러 선택한 뒤, 메뉴에서 <b>승강기 검색</b>을 눌러 주세요. 메뉴에 없으면 점 세 개(더보기)를 눌러 주세요.', '<span class="menu2"><span>복사</span><span>모두 선택</span><b>승강기 검색</b></span>']] : [])];
   return `${first.map(step).join('')}<details><summary>더 알아보기</summary>${more.map(x => step(x)).join('')}</details><button type="button" class="big" data-act="start">검색하러 가기</button>`;
 }
@@ -1595,7 +1625,7 @@ const part = (title, body) => `<section class="part"><h3>${title}</h3>${body}</s
 const facts = list => `<dl class="facts">${list.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
 const link = (url, text) => `<a class="big calm" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-link>${text}</a>`;
 const info = () => part('승강기 정보', facts([['제공', '한국승강기안전공단'], ['기준일', gotDates()], ['지역', esc(LABEL)], ['없는 정보', '승강기 내부 높이']]) + (STORE ? `<p class="sub">공공데이터로 만든 앱이며 공공기관의 공식 앱이 아닙니다. 실제와 다를 수 있으니 반입 전 현장에서 확인해 주세요.</p>${link(SOURCE, '승강기 정보 출처 보기')}` : '<p class="sub">시험용 앱입니다. 실제와 다를 수 있으니 반입 전 현장에서 확인해 주세요.</p>')) +
-  part('개인정보', `<div class="page"><p>최근 검색은 이 휴대폰에만 저장되고 하루 뒤 삭제됩니다. 다시 쓰기 쉽게 남겨 둔 박스 크기와, 실제로 들어갔는지 누른 결과(주소와 동)는 직접 삭제할 때까지 이 휴대폰에만 남습니다. 더보기에서 모두 삭제할 수 있습니다. ${STORE ? '최근 검색에 호수는 남기지 않습니다.' : '호수는 저장하지 않습니다.'}</p><p>${STORE ? (LiftLive.builtIn ? '최신 정보를 확인할 때 건물 이름만 조회 서버로 보냅니다.' : '입력한 주소는 외부로 보내지 않습니다.') : LiftLive.app ? '최신 정보를 확인할 때 건물 이름만 공공데이터 서버로 보냅니다.' : '입력한 주소는 외부로 보내지 않습니다.'}</p>${STORE && LiftNative.privacy() ? link(LiftNative.privacy(), '개인정보처리방침') : ''}</div>`) +
+  part('개인정보', `<div class="page"><p>최근 검색은 이 휴대폰에만 저장되고 하루 뒤 삭제됩니다. 다시 쓰기 쉽게 남겨 둔 박스 크기와, 실제로 들어갔는지 누른 결과(주소와 동)는 직접 삭제할 때까지 이 휴대폰에${outbox.on ? '' : '만'} 남습니다. 더보기에서 모두 삭제할 수 있습니다.${outbox.on ? ' 결과를 누르면 건물 주소와 동, 승강기와 박스 크기, 앱의 판단, 결과, 날짜가 앱 운영자에게 전달됩니다. 이름과 전화번호, 호수는 보내지 않으며, 이미 전달된 결과는 앱에서 기록을 삭제해도 남습니다.' : ''} ${STORE ? '최근 검색에 호수는 남기지 않습니다.' : '호수는 저장하지 않습니다.'}</p><p>${STORE ? (LiftLive.builtIn ? '최신 정보를 확인할 때 건물 이름만 조회 서버로 보냅니다.' : (outbox.on ? '검색하려고 입력한 주소는 외부로 보내지 않습니다.' : '입력한 주소는 외부로 보내지 않습니다.')) : LiftLive.app ? '최신 정보를 확인할 때 건물 이름만 공공데이터 서버로 보냅니다.' : (outbox.on ? '검색하려고 입력한 주소는 외부로 보내지 않습니다.' : '입력한 주소는 외부로 보내지 않습니다.')}</p>${STORE && LiftNative.privacy() ? link(LiftNative.privacy(), '개인정보처리방침') : ''}</div>`) +
   (LiftLive.app && !LiftLive.builtIn && !STORE ? part('전국 검색', `<div class="page"><p>${LiftLive.hasKey() ? '인증키가 등록되어 있습니다.' : '앱 문의처에서 받은 인증키를 입력하면 전국의 최신 정보를 검색할 수 있습니다. 인증키가 없어도 저장된 정보는 검색됩니다.'}</p><input id="key" type="password" aria-label="인증키" placeholder="인증키 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="warn" id="keybad" role="alert" hidden>인증키가 올바르지 않습니다. 다시 확인해 주세요.</p><button class="big" data-act="keysave">저장</button>${LiftLive.hasKey() ? '<button class="big calm" data-act="keydel">인증키 삭제</button>' : ''}</div>`) : '') +
   (window.LiftNative?.version ? part('앱 버전', `<div class="page"><p><b>${esc(LiftNative.version())}</b></p><p>${checking === 'wait' ? '확인 중입니다.' : checking || '승강기 정보는 자동으로 업데이트됩니다.' + (IOS || STORE ? '' : ' 새 버전이 나오면 처음 화면에서 알려 드립니다.')}</p><button type="button" class="big calm" data-act="check">업데이트 확인</button></div>`) : '') +
   part('앱 문의처', `<div class="page"><p>앱이 잘 열리지 않거나 궁금한 점이 있으면 카카오톡으로 보내 주세요.</p>${ASK}</div>`);
@@ -2117,7 +2147,7 @@ sheet.el.addEventListener('click', e => {
   else if (d.do === 'wipe') {
     // 되돌릴 수 없으니 한 번 더 누르게 한다
     if (!b.classList.contains('bad')) { b.classList.add('bad'); b.querySelector('span').innerHTML = '한 번 더 누르면 모두 삭제합니다'; return; }
-    recent.put([]); used.put([]); real.put([]); boxes.put(null); seen = null; undo = null; sheet.shut(); if (st.v === 'home' || now?.kind === 'building' || now?.kind === 'many') redraw(); hint('최근 검색, 박스 크기, 반입 결과를 모두 삭제했습니다.');
+    recent.put([]); used.put([]); real.put([]); outbox.clear(); boxes.put(null); seen = null; undo = null; sheet.shut(); if (st.v === 'home' || now?.kind === 'building' || now?.kind === 'many') redraw(); hint('최근 검색, 박스 크기, 반입 결과를 모두 삭제했습니다.');
   }
 });
 sheet.el.addEventListener('submit', e => {
@@ -2194,6 +2224,7 @@ const again = LiftLive.hasKey() && ((st.v === 'q' && !!st.done) || (st.v === 'b'
 history.replaceState(st, '');
 q.value = st.q || '';
 window.liftReady = true;
+outbox.flush();
 render(again);
 // 다른 앱에서 글자를 골라 이 앱을 누르면 그 글자로 바로 찾는다. 앱이 켜져 있을 때는 앱이 appText를 부른다.
 // 반입 모습이 열려 있으면 그 칸을 먼저 닫는다. 그대로 두면 예전 건물의 그림이 새 결과를 덮는다.
