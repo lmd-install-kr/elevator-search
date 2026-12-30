@@ -110,7 +110,7 @@ main{padding-top:16px;padding-bottom:48px}.home main{padding-top:0}.home.up main
 .adds{list-style:none;margin:0;padding:0}.adds li{display:flex;align-items:center;gap:16px;padding:8px;font-size:17px}.adds li>span:last-child{flex:1}.adds b{font-weight:700}.pics{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:56px;min-height:56px;padding:12px 0;border-radius:18px;background:var(--fill)}
 /* 큰 단추와 안내 */
 .big{display:block;width:100%;min-height:56px;border-radius:24px;background:var(--key);color:var(--onkey);font-weight:700;padding:0 16px;margin-top:16px}.big+.big{margin-top:8px}a.big{line-height:56px;text-align:center;text-decoration:none}.big.calm{background:var(--fill);color:var(--ink)}
-.page,.step,.empty,.after{padding:20px;border-radius:28px;background:var(--fill)}.page+.page,.step+.step{margin-top:12px}.page p,.empty p{margin-top:8px}.page p:first-child{margin-top:0}.page p+p>b:first-child{display:inline-block;margin-top:8px}.page .big.calm,.empty .big.calm{background:var(--raise)}
+.page,.empty,.after{padding:20px;border-radius:28px;background:var(--fill)}.page+.page{margin-top:12px}.page p,.empty p{margin-top:8px}.page p:first-child{margin-top:0}.page p+p>b:first-child{display:inline-block;margin-top:8px}.page .big.calm,.empty .big.calm{background:var(--raise)}
 .seeking{padding:56px 0 24px;text-align:center}.seeking p{margin-top:8px}/* 불러오는 동안의 뼈대(ui.js의 loading) */
 .hear{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.wait{position:relative;animation:vf .2s var(--late,.3s) ease-out both}.bone{display:block;border-radius:12px;background:var(--fill2);animation:bone 1.4s ease-in-out infinite}@keyframes bone{50%{opacity:.5}}
 .bone.h{width:46%;height:30px}.bone.cab{width:50%;height:158px;margin:46px auto 60px;border-radius:16px}.bone.b{height:56px;border-radius:16px}.bones{padding:14px 0}.bone.n{width:52%;height:22px}.bone.l{width:78%;height:16px;margin-top:10px;border-radius:8px}.wait>.bone.h{margin-bottom:12px}
@@ -177,11 +177,20 @@ dl{gap:18px 16px}dl>div{display:block}dt{font-size:15px;color:var(--soft)}dd{mar
 #boxgo{margin-top:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}.grid button{min-height:52px;padding:0 4px;border-radius:18px;background:var(--fill);font-weight:650;overflow:hidden}.grid button[aria-pressed=true]{background:var(--key);color:var(--onkey);font-weight:700}
 #dong,.page input{display:block;width:100%;height:52px;border:0;border-radius:18px;background:var(--fill);padding:0 18px;margin-bottom:12px}.page input{background:var(--raise);margin-top:12px}#nodong{padding:12px 8px;color:var(--soft)}
-.menu button,.menu a{display:flex;align-items:center;gap:16px;width:100%;min-height:60px;padding:0 8px;border-radius:20px;text-align:start;font-weight:650;color:inherit;text-decoration:none}.menu button.bad{color:var(--bad)}.menu .i{margin:0}.menu span{flex:1}.menu small{flex:none;max-width:50%;text-align:end}
-/* 앱 정보와 사용 방법 */
-.part{margin-top:32px}.part:first-child{margin-top:4px}.part>h3{margin-bottom:10px}.facts{display:block;margin:0;padding:6px 20px;border-radius:28px;background:var(--fill)}.facts>div{display:flex;gap:16px;justify-content:space-between;padding:12px 0}.facts dt{flex:none;font-size:17px}.facts dd{text-align:end}.part .sub{margin-top:12px}
-.step p{margin-top:4px}.step .n{color:var(--soft);margin-right:8px}.pic{margin-top:14px;padding:16px;border-radius:20px;background:var(--bg);text-align:center}.pic .key{display:flex;align-items:center;gap:14px;text-align:start}.pic .key+.key{margin-top:14px}.pic .fake{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 6px 0 18px;border-radius:26px;background:var(--fill);color:var(--soft)}.pic .fake b{padding:0 14px;border-radius:20px;background:var(--key);color:var(--onkey);font-size:15px;line-height:40px}.pic .menu2{display:flex;justify-content:center;font-size:16px;background:var(--fill);border-radius:20px;padding:12px 4px}.pic .menu2>*{padding:0 10px}
-details:not(.note){margin-top:12px}summary::-webkit-details-marker{display:none}summary .i{color:var(--soft);transition:transform .2s}details[open] summary .i{transform:rotate(180deg)}details:not(.note)>summary{display:flex;align-items:center;justify-content:space-between;list-style:none;padding:16px 20px;border-radius:28px;background:var(--fill);font-weight:650;cursor:pointer}details .step{margin-top:12px}.rights{margin-top:28px}.rights .page{margin-top:12px}.rights small{margin-top:12px;font-size:14px;white-space:pre-line;letter-spacing:0}
+.menu .group+.group{margin-top:12px}.menu button,.menu a{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;width:100%;min-height:58px;padding:9px 20px;text-align:start;font-weight:650;color:inherit;text-decoration:none}.menu button.bad{color:var(--bad)}.menu .i{margin:0}.menu span{flex:1 0 auto;max-width:calc(100% - 40px)}.menu small{margin-left:auto;text-align:end}
+/* 앱 정보와 사용 방법. 줄을 모은 묶음(.group)은 더보기 판과 함께 쓴다. */
+.group{border-radius:28px;background:var(--fill);overflow:hidden}.group>*{border-radius:0}.group :focus-visible{outline-offset:-3px;border-radius:28px}
+.part{margin-top:32px}.part>h3{margin-bottom:10px}.part .sub,.lead{margin-top:12px;font-size:16px;color:var(--soft)}.lead{margin:-4px 0 12px}
+.group .facts{display:block;margin:0;padding:6px 0}.facts>div{display:flex;gap:16px;justify-content:space-between;padding:11px 20px}.facts dt{flex:none;font-size:17px}.facts dd{text-align:end;overflow-wrap:break-word}
+.group>[data-link],.group summary{display:flex;align-items:center;gap:12px;min-height:58px;padding:9px 20px;font-weight:650;color:inherit;text-decoration:none;list-style:none;cursor:pointer}.group>[data-link] span,.group summary span{flex:1}.group summary small{font-weight:500}.group>[data-link] .i,.group summary .i{width:20px;height:20px;color:var(--soft)}
+summary::-webkit-details-marker{display:none}summary .i{transition:transform .2s}details[open] summary .i{transform:rotate(180deg)}.fold{padding:0 20px 18px;color:var(--soft2);font-size:16px}.fold p+p{margin-top:10px}.fold b{color:var(--ink)}.fold .good{color:var(--good)}.fold .care{color:var(--care)}.fold .bad{color:var(--bad)}.fold small{margin-top:12px;font-size:14px;white-space:pre-line;letter-spacing:0}
+.about{padding:20px 0 0;text-align:center}.about img{display:block;margin:0 auto 14px;border-radius:19px;box-shadow:0 8px 28px var(--shade)}.about .chip{margin-top:14px;padding:0 20px}.about [role=status]{margin-top:10px;font-size:15px}.rights{margin-top:32px}
+.step+.step{margin-top:36px}.step:first-child{padding-top:8px}.step p{margin-top:4px;color:var(--soft2)}.step p b{color:var(--ink)}.step .n{color:var(--soft);margin-right:8px}
+.pic{display:flex;flex-direction:column;align-items:center;position:relative;margin-top:14px;padding:22px 20px;border-radius:28px;background:var(--stage)}.pic .plan{max-width:300px;margin-top:10px}
+.pic .fake{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 6px 6px 16px;border-radius:26px;background:var(--raise);color:var(--soft)}.fake span{flex:1}.pic .fake b{flex:none;padding:0 14px;border-radius:20px;background:var(--key);color:var(--onkey);font-size:15px;line-height:40px}
+.pic .pair{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px}.pair>b{font-size:22px;font-weight:700;letter-spacing:-.035em}.pic .chip{background:var(--raise)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);width:100%;padding:12px 0 10px;border-radius:22px;background:var(--raise);text-align:center;font-size:15px;color:var(--soft)}.trio b{display:block;font-size:26px;line-height:1.35;font-weight:700;letter-spacing:-.04em;color:var(--ink)}
+.said{text-align:center;font-size:22px;line-height:1.35;font-weight:700;letter-spacing:-.035em}.pic .soft{font-size:15px}.pic .look{align-self:flex-end;margin:0 -6px -8px 0;padding:0 18px;border-radius:21px;background:var(--raise);line-height:42px;font-size:16px;font-weight:700}
 @media(prefers-reduced-motion:no-preference){main>*{animation:in .22s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}main.still>*{animation:none}}
 @media(max-height:700px){#hero{padding-top:calc(16px + var(--low))}.pad button{height:46px}}
 @media(max-height:660px){.quick{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}.quick::-webkit-scrollbar{display:none}.quick button{flex:none;padding:0 16px}}
@@ -189,7 +198,7 @@ details:not(.note){margin-top:12px}summary::-webkit-details-marker{display:none}
 @media(max-height:480px){.pad button{height:44px}.plan{max-width:340px}.grab{min-height:48px;padding-top:12px}}
 /* 가로로 눕힌 휴대폰: 숫자판을 오른쪽에 두어 확인 버튼까지 한눈에 보인다 */
 @media(max-height:480px) and (min-width:560px){#sheet[data-kind=box],#sheet[data-kind=real],#sheet[data-kind=size]{max-width:760px}#boxform,#sizeform{display:grid;grid-template-columns:1.1fr 1fr;column-gap:20px;align-content:start}#boxform>*,#sizeform>*{grid-column:1}#boxform>*{min-width:0}#boxform .quick{margin:0;padding:0}#boxform>.pad,#sizeform>.pad{grid-column:2;grid-row:1/span 8;align-self:center;margin:0}}
-@media(max-width:300px){.home #top{padding-right:16px}.home #brand{flex:1 0 100%}.pic{padding:16px 12px}.pic .menu2{flex-wrap:wrap}.pic .menu2>*{padding:0 6px}}
+@media(max-width:300px){.home #top{padding-right:16px}.home #brand{flex:1 0 100%}.pic{padding:16px 12px}.pic .fake .i{display:none}}
 @media(max-width:330px){.in{padding-left:16px;padding-right:16px}.stage{padding-bottom:32px}.after{padding:20px 16px}.after button{padding-left:0;padding-right:0;font-size:16px}h1{font-size:26px}.home .field{padding-left:16px}.home #search,.home #paste{padding:0 12px}#look{width:28px}.thumb{width:56px;height:56px}.cell{gap:12px}}
 /* 2020년 이전 화면 엔진은 버튼 사이 간격(gap)을 모른다. */
 @supports not (inset:0){.tools>*,.cell>*,.plate>*,.menu button>*,.key>*,.old>*{margin-right:8px}.name>*{margin:0 10px 6px 0}.used button,.quick button{margin-right:8px}#boxask>*{margin:0 8px 8px 0}#top>.chip{margin-right:8px}}
@@ -2035,21 +2044,26 @@ function home() {
 const areaList = () => `<div class="areas">${SET.choices.map(c => `<button type="button" data-area="${esc(AREA(c))}" aria-pressed="${chosen() && c === myArea()}">${esc(AREA(c))}</button>`).join('')}</div>`;
 // 지역을 고른 적이 없으면 처음 화면에서 먼저 고르게 하고, 고른 뒤에는 위쪽 단추로 보인다.
 const where = () => chosen() ? '' : `<h2>검색할 지역을 선택해 주세요</h2><p class="soft">언제든 바꿀 수 있어요</p>${areaList()}`;
-// 사용 방법. 그림은 실제 화면과 같은 색과 모양으로 그린다.
+// 눌러서 펼치는 줄. 앱 정보와 사용 방법이 함께 쓴다. 제목 아래 작은 글은 펼치지 않아도 보이는 요점이다.
+const fold = (title, sub, body) => `<details><summary><span>${title}${sub ? `<small>${sub}</small>` : ''}</span>${DOWN}</summary><div class="fold">${body}</div></details>`;
+// 사용 방법. 네 단계는 화면을 쓰는 차례 그대로이고, 그림은 실제 화면과 같은 색과 모양으로 그린다. 화면을 바꾸면 여기도 함께 고친다.
 function help() {
-  const step = ([t, how, pic], i) => `<section class="step"><h3>${i == null ? '' : `<span class="n">${i + 1}</span>`}${t}</h3><p>${how}</p>${pic ? `<div class="pic" aria-hidden="true">${pic}</div>` : ''}</section>`, tv = { w: 1200, h: 800, t: 200 }, size = [900, 2100, 1600, 1500], j = LiftView.judge(tv, [0, 0, 0, 0, 0, 0, ...size]);
+  const tv = { w: 1200, h: 800, t: 200 }, size = [900, 2100, 1600, 1500], j = LiftView.judge(tv, [0, 0, 0, 0, 0, 0, ...size]);
   const first = [
-    ['검색', '복사한 주소가 있으면 <b>붙여넣기</b>만 누르면 됩니다. 직접 입력할 때는 아파트 이름이나 주소에 동을 붙여 쓰고 <b>검색</b>을 눌러 주세요.', '<span class="fake">아파트 이름이나 주소<b>붙여넣기</b></span>'],
-    ['동 선택', '아파트 이름 옆의 동 버튼을 누르면 배송할 동을 고를 수 있습니다.', `<span class="chip">3동${DOWN}</span>`],
-    ['박스 크기 확인', `<b>박스 입력</b>을 누르고 가로, 높이, 두께를 입력하면 승강기에 들어가는지 알려 드립니다. <b>${LiftView.NAME}</b>를 누르면 박스가 문을 지나는 모습이 나옵니다. 박스를 아직 못 봤다면 TV 인치나 냉장고를 눌러 대표 크기로 먼저 확인할 수 있습니다.`, `<b class="${j.level}">${j.text.replace(/\.$/, '')}</b>${plan(size, j)}`]];
+    ['검색', '복사한 주소가 있으면 <b>붙여넣기</b>만 누르면 됩니다. 직접 입력할 때는 아파트 이름이나 주소 뒤에 동을 써 주세요.', `<span class="fake">${FIND}<span>아파트 이름이나 주소</span><b>붙여넣기</b></span>`],
+    ['동 선택', '아파트 이름 옆의 버튼에서 동을 고를 수 있습니다. 동마다 승강기 크기가 다를 수 있습니다.', `<span class="pair"><b>푸른아파트</b><span class="chip">3동${DOWN}</span></span>`],
+    ['박스 입력', '화면 아래의 <b>박스 입력</b>을 누르고 박스에 적힌 크기를 입력해 주세요. 박스를 못 봤다면 TV 인치나 냉장고를 눌러 대표 크기로 먼저 확인할 수 있습니다.', `<span class="trio">${[['가로', tv.w], ['높이', tv.h], ['두께', tv.t]].map(([t, v]) => `<span>${t}<b>${cm(v)}</b></span>`).join('')}</span>`],
+    ['반입 확인', `승강기에 들어가는지 문장과 그림으로 알려 드립니다. <b>${LiftView.NAME}</b>를 누르면 박스가 문을 지나는 모습을 볼 수 있습니다.`, `<b class="said ${j.level}">${j.text.replace(/\.$/, '')}</b><span class="soft">박스 ${boxText(tv)}</span>${plan(size, j)}<b class="look">${LiftView.NAME}</b>`]];
   const more = [
-    ['주소 여러 개', '여러 현장의 주소를 한꺼번에 복사해 붙여넣으면 한 화면에서 함께 확인할 수 있습니다. 주소마다 줄을 바꿔 주세요. 한 번에 12곳까지 됩니다.'],
-    ['승강기 그림', '승강기를 위에서 내려다본 그림입니다. 위쪽 숫자가 폭, 옆쪽 숫자가 깊이이고 아래쪽 열린 곳이 문입니다. 박스 양옆의 숫자는 남는 자리입니다.'],
-    ['아래쪽 버튼', '검색 결과 화면 아래에 있습니다. 화면을 내리면 이름이 사라지고 작아집니다. 올리면 다시 커집니다.', [['dockbox', '박스 크기 입력'], ['docksearch', '새로 검색'], ['dockpaste', '복사한 주소로 검색']].map(([id, t]) => `<span class="key">${$(id).firstElementChild.outerHTML}${t}</span>`).join('')],
+    ['승강기 그림 보는 법', '승강기를 위에서 내려다본 그림입니다. 위쪽 숫자가 내부 폭, 왼쪽 숫자가 내부 깊이이고 아래쪽 열린 곳이 문입니다. 자리가 넉넉하면 박스 양옆에 남는 폭도 나옵니다. 단위는 모두 cm입니다.'],
+    ['결과 색의 뜻', '<b class="good">초록</b>은 여유 있게 들어가는 크기, <b class="care">주황</b>은 빠듯하거나 방향을 바꿔야 들어가는 크기, <b class="bad">빨강</b>은 들어가지 않는 크기입니다.'],
+    ['주소 여러 곳을 한 번에', '여러 주소를 줄을 바꿔 복사한 뒤 붙여넣으면 한 화면에서 함께 확인할 수 있습니다. 한 번에 12곳까지 됩니다.'],
+    ['다른 지역 검색', '지역 이름을 함께 입력하면 고른 지역이 아니어도 찾을 수 있습니다. 자주 찾는 지역은 더보기의 <b>검색 지역</b>에서 바꿀 수 있습니다.'],
+    ['최근 확인한 현장', '한 번 본 건물은 처음 화면에 하루 동안 남습니다. 누르면 바로 다시 열립니다.'],
     ['실제 결과 남기기', '반입을 마친 뒤 <b>들어갔습니다</b>나 <b>안 들어갔습니다</b>를 눌러 두면, 다음에 같은 건물을 찾을 때 알려 드립니다. ' + (feed.on ? OTHERS + '가 남긴 결과도 운영자가 확인하면 이름 없이 함께 보입니다. 결과는 계산을 고치는 데도 쓰입니다.' : outbox.on ? '결과는 앱 운영자에게도 전달되어 계산을 고치는 데 쓰입니다.' : '이 휴대폰에만 저장됩니다.')],
-    ...(feed.on ? [['치수가 다를 때', '건물 화면 맨 아래의 <b>잘못된 정보 신고</b>를 누르고 직접 잰 치수를 입력해 주세요. 운영자가 확인하면 모두의 화면에 반영됩니다.']] : []),
-    ...(LiftLive.app && !IOS ? [['다른 앱에서 바로 검색', '주소를 길게 눌러 선택한 뒤, 메뉴에서 <b>승강기 검색</b>을 눌러 주세요. 메뉴에 없으면 점 세 개(더보기)를 눌러 주세요.', '<span class="menu2"><span>복사</span><span>모두 선택</span><b>승강기 검색</b></span>']] : [])];
-  return `${first.map(step).join('')}<details><summary>더 알아보기${DOWN}</summary>${more.map(x => step(x)).join('')}</details><button type="button" class="big" data-act="start">검색하러 가기</button>`;
+    ['치수가 실제와 다를 때', '건물 화면 맨 아래의 <b>잘못된 정보 신고</b>를 눌러 주세요. ' + (feed.on ? '직접 잰 치수를 입력하면 운영자가 확인한 뒤 모두의 화면에 반영됩니다.' : '신고 내용이 복사되면 카카오톡 채팅창에 붙여넣어 보내 주세요.')],
+    ...(LiftLive.app && !IOS ? [['다른 앱에서 바로 검색', '주소를 길게 눌러 선택한 뒤, 메뉴에서 <b>승강기 검색</b>을 눌러 주세요. 메뉴에 없으면 점 세 개(더보기)를 눌러 주세요.']] : [])];
+  return `${first.map(([t, how, pic], i) => `<section class="step"><h3><span class="n">${i + 1}</span>${t}</h3><p>${how}</p><div class="pic" aria-hidden="true">${pic}</div></section>`).join('')}${part('더 알아보기', `<div class="group">${more.map(([t, how]) => fold(t, '', `<p>${how}</p>`)).join('')}</div>`)}<button type="button" class="big" data-act="start">검색하러 가기</button>`;
 }
 // '2026.12.22~12.23'. 지역마다 받은 날이 달라 처음과 끝만 적는다.
 function gotDates() {
@@ -2058,16 +2072,20 @@ function gotDates() {
 }
 const part = (title, body) => `<section class="part"><h3>${title}</h3>${body}</section>`;
 const facts = list => `<dl class="facts">${list.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
-const link = (url, text) => `<a class="big calm" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-link>${text}</a>`;
-const info = () => part('승강기 정보', facts([['제공', '한국승강기안전공단'], ['기준일', gotDates()], ['지역', esc(LABEL)], ['없는 정보', '승강기 내부 높이']]) + (STORE ? `<p class="sub">공공데이터로 만든 앱이며 공공기관의 공식 앱이 아닙니다. 실제와 다를 수 있으니 반입 전 현장에서 확인해 주세요.</p>${link(SOURCE, '승강기 정보 출처 보기')}` : '<p class="sub">시험용 앱입니다. 실제와 다를 수 있으니 반입 전 현장에서 확인해 주세요.</p>')) +
-  part('개인정보', `<div class="page"><p><b>이 휴대폰에 남는 것</b><br>최근 검색은 하루 뒤 삭제됩니다. ${STORE ? '최근 검색에 호수는 남기지 않습니다.' : '호수는 저장하지 않습니다.'} 다시 쓰기 쉽게 남겨 둔 박스 크기와 실제로 들어갔는지 누른 결과는 직접 삭제할 때까지 남습니다. 더보기에서 모두 삭제할 수 있습니다.</p>` +
-    (outbox.on ? `<p><b>앱 운영자에게 전달되는 것</b><br>결과를 누르면 건물 주소와 동, 승강기와 박스 크기, 선택한 제품(TV 인치 등), 앱의 판단, 결과, 날짜가 전달됩니다.${feed.on ? ' 치수를 신고하면 건물 주소와 동, 입력한 치수, 날짜가 전달됩니다. 운영자가 확인한 반입 결과와 치수는 다른 설치프로에게도 누가 남겼는지 표시하지 않고 보입니다.' : ''} 이미 전달된 결과는 앱에서 기록을 삭제해도 남습니다.</p>` : '') +
-    `<p><b>보내지 않는 것</b><br>${outbox.on ? '이름과 전화번호, 호수는 보내지 않습니다. ' : ''}${LiftLive.app && (!STORE || LiftLive.builtIn) ? `최신 정보를 확인할 때는 건물 이름만 ${STORE ? '조회' : '공공데이터'} 서버로 보냅니다.` : outbox.on ? '검색하려고 입력한 주소는 외부로 보내지 않습니다.' : '입력한 주소는 외부로 보내지 않습니다.'}</p>${STORE && LiftNative.privacy() ? link(LiftNative.privacy(), '개인정보처리방침') : ''}</div>`) +
+const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-link><span>${text}</span>${NEXT}</a>`;
+// 앱 정보. 맨 위에 이름과 버전, 그 아래에 승강기 정보와 개인정보. 앱 문의처와 기록 모두 삭제는 더보기 판에 있어 여기에 되풀이하지 않는다.
+const about = () => { const v = window.LiftNative?.version?.() || '0.58', app = !!window.LiftNative?.version;
+  return `<section class="about"><img src="${document.querySelector('#brand img').src}" width="76" height="76" alt=""><h2>엘베핏</h2><p class="soft">${STORE ? '버전' : app ? '시험용 앱' : '시험용 웹'} ${esc(v)}</p>${app ? `<button type="button" class="chip" data-act="check"${checking === 'wait' ? ' disabled' : ''}>업데이트 확인</button><p class="soft" role="status">${checking === 'wait' ? '확인 중입니다.' : checking || '승강기 정보는 자동으로 업데이트됩니다.'}</p>` : ''}</section>`; };
+const info = () => about() +
+  part('승강기 정보', `<div class="group">${facts([['제공', '한국승강기안전공단'], ['기준일', gotDates()], ['지역', esc(LABEL)]])}${STORE ? link(SOURCE, '승강기 정보 출처 보기') : ''}</div><p class="sub">공공데이터로 만든 앱이며 공공기관의 공식 앱이 아닙니다. 승강기 내부 높이는 정보에 없고, 표시된 크기도 실제와 다를 수 있으니 반입 전 현장에서 확인해 주세요.</p>`) +
+  part('개인정보', `<p class="lead">${outbox.on ? '이름과 전화번호, 호수는 보내지 않습니다. ' : ''}${LiftLive.app && (!STORE || LiftLive.builtIn) ? '' : outbox.on ? '검색하려고 입력한 주소도 외부로 보내지 않습니다.' : '입력한 주소는 외부로 보내지 않습니다.'}</p><div class="group">` +
+    fold('이 휴대폰에 남는 것', '최근 검색, 박스 크기, 반입 결과', `<p>최근 검색은 하루 뒤 삭제됩니다. ${STORE ? '최근 검색에 호수는 남기지 않습니다.' : '호수는 저장하지 않습니다.'}</p><p>입력한 박스 크기와 실제로 들어갔는지 누른 결과는 직접 삭제할 때까지 남습니다. 더보기의 <b>기록 모두 삭제</b>로 한 번에 지울 수 있습니다.</p>`) +
+    (outbox.on ? fold('앱 운영자에게 전달되는 것', feed.on ? '반입 결과나 치수를 남길 때만' : '반입 결과를 남길 때만', `<p>결과를 누르면 건물 주소와 동, 승강기와 박스 크기, 선택한 제품(TV 인치 등), 앱의 판단, 결과, 날짜가 전달됩니다.</p>${feed.on ? `<p>치수를 신고하면 건물 주소와 동, 입력한 치수, 날짜가 전달됩니다.</p><p>운영자가 확인한 반입 결과와 치수는 ${OTHERS}에게도 누가 남겼는지 표시하지 않고 보입니다.</p>` : ''}<p>이미 전달된 결과는 앱에서 기록을 삭제해도 남습니다.</p>`) : '') +
+    (LiftLive.app && (!STORE || LiftLive.builtIn) ? fold('최신 정보를 확인할 때', '건물 이름만 전송', `<p>최신 정보를 확인할 때는 건물 이름만 ${STORE ? '조회' : '공공데이터'} 서버로 보냅니다.</p>`) : '') +
+    `${STORE && LiftNative.privacy() ? link(LiftNative.privacy(), '개인정보처리방침') : ''}</div>`) +
   (LiftLive.app && !LiftLive.builtIn && !STORE ? part('전국 검색', `<div class="page"><p>${LiftLive.hasKey() ? '인증키가 등록되어 있습니다.' : '앱 문의처에서 받은 인증키를 입력하면 전국의 최신 정보를 검색할 수 있습니다. 인증키가 없어도 저장된 정보는 검색됩니다.'}</p><input id="key" type="password" aria-label="인증키" placeholder="인증키 붙여넣기" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="warn" id="keybad" role="alert" hidden>인증키가 올바르지 않습니다. 다시 확인해 주세요.</p><button class="big" data-act="keysave">저장</button>${LiftLive.hasKey() ? '<button class="big calm" data-act="keydel">인증키 삭제</button>' : ''}</div>`) : '') +
-  (window.LiftNative?.version ? part('앱 버전', `<div class="page"><p><b>${esc(LiftNative.version())}</b></p><p>${checking === 'wait' ? '확인 중입니다.' : checking || '승강기 정보는 자동으로 업데이트됩니다.' + (IOS || STORE ? '' : ' 새 버전이 나오면 처음 화면에서 알려 드립니다.')}</p><button type="button" class="big calm" data-act="check">업데이트 확인</button></div>`) : '') +
-  part('앱 문의처', `<div class="page"><p>앱이 잘 열리지 않거나 궁금한 점이 있으면 카카오톡으로 보내 주세요.</p>${ASK}</div>`) +
   // 글꼴의 사용 조건(OFL)이 저작권 표시와 라이선스 글을 함께 두라고 정한다. 글은 font-license.txt 그대로다.
-  `<details class="rights"><summary>오픈소스 라이선스${DOWN}</summary><div class="page"><p>이 앱의 글꼴은 Pretendard를 앱에 맞게 줄인 것입니다.</p><small lang="en">${esc($('rights').textContent.replace(/(.{45,})\n(?=\S)/g, '$1 '))}</small></div></details>`;
+  `<div class="group rights">${fold('오픈소스 라이선스', '', `<p>이 앱의 글꼴은 Pretendard를 앱에 맞게 줄인 것입니다.</p><small lang="en">${esc($('rights').textContent.replace(/(.{45,})\n(?=\S)/g, '$1 '))}</small>`)}</div>`;
 
 const blank = (title, text, act, label) => `<div class="empty"><h2>${title}</h2>${text.map(t => `<p>${t}</p>`).join('')}${act ? `<button class="big" data-act="${act}">${label}</button>` : ''}${asks(text.join())}</div>`;
 const NAME = () => LiftLive.hasKey() ? '아파트 이름으로 검색하면 전국에서 찾을 수 있습니다.' : '';
@@ -2639,7 +2657,9 @@ const sheet = (() => {
 })();
 function moreSheet() {
   const item = (act, i, t, s = '') => `<button type="button" data-do="${act}">${i}<span>${t}</span>${s ? `<small>${s}</small>` : ''}</button>`;
-  return `<div class="grab"><h3>더보기</h3></div><div class="menu">${item('area', PIN, '검색 지역', esc(chosen() ? AREA(myArea()) : '선택 안 함'))}${LiftAdd.kind() ? item('add', PLUS, '홈 화면에 추가') : ''}${item('help', HELP, '사용 방법')}<a href="${CHAT}" target="_blank" rel="noopener noreferrer" data-chat>${TALK}<span>앱 문의처</span><small>카카오톡</small></a>${item('wipe', BIN, '기록 모두 삭제')}${item('info', INFO, '앱 정보', window.LiftNative?.version ? esc(LiftNative.version()) : '')}</div>`;
+  const group = (...l) => `<div class="group">${l.join('')}</div>`;
+  // 자주 쓰는 것, 안내, 삭제로 나눈다. 되돌릴 수 없는 삭제는 다른 것을 누르다 잘못 누르지 않게 맨 아래에 따로 둔다.
+  return `<div class="grab"><h3>더보기</h3></div><div class="menu">${group(item('area', PIN, '검색 지역', esc(chosen() ? AREA(myArea()) : '선택 안 함')), LiftAdd.kind() ? item('add', PLUS, '홈 화면에 추가') : '')}${group(item('help', HELP, '사용 방법'), `<a href="${CHAT}" target="_blank" rel="noopener noreferrer" data-chat>${TALK}<span>앱 문의처</span><small>카카오톡</small></a>`, item('info', INFO, '앱 정보', esc(window.LiftNative?.version ? LiftNative.version() : '0.58')))}${group(item('wipe', BIN, '기록 모두 삭제'))}</div>`;
 }
 function dongSheet() {
   const g = now.group, on = dongNow(), chip = (v, t) => `<button type="button" data-dong="${esc(v)}" aria-pressed="${v ? v === on : !g.dongList.includes(on)}">${esc(t)}</button>`;

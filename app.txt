@@ -1,5 +1,5 @@
-code=55
-name=0.55
+code=58
+name=0.58
 min=26
-note=아래 막대에 버튼 이름을 넣고, 화면을 넘기는 움직임을 더 부드럽게 했습니다. 
-file=elevator-0.55.apk 14412570 99b33fddf7805c6ff962c32d2e64b8d4b5ff1e5150f679653f8aaccc3c74abec
+note=더보기, 사용 방법, 앱 정보를 보기 쉽게 정돈했습니다. 
+file=elevator-0.58.apk 14424858 40f08a3ed6975c17e71f7f4e9dddff80e19d47b393c0a5d9043ce59c379026ba
