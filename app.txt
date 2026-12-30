@@ -1,5 +1,5 @@
-code=58
-name=0.58
+code=62
+name=0.62
 min=26
-note=더보기, 사용 방법, 앱 정보를 보기 쉽게 정돈했습니다. 
-file=elevator-0.58.apk 14424858 40f08a3ed6975c17e71f7f4e9dddff80e19d47b393c0a5d9043ce59c379026ba
+note=실제 결과와 바뀐 치수를 한눈에 보이게 하고, 화면 모드와 내가 남긴 기록을 넣었습니다 
+file=elevator-0.62.apk 14428954 95e2b8e77852da6398946f9f768ba8f2cc4e6500da84b1c0afdb2e8c0a1d0537

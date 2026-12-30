@@ -4,6 +4,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0c0c0e" media="(prefers-color-scheme:dark)">
+<script>
+// 화면 모드(system, light, dark). 화면을 그리기 전에 html에 .dark를 붙인다. 앱은 휴대폰 쪽(MainActivity)이 기억해 시작 화면과 상태 표시줄까지 맞추고, 웹은 이 브라우저에 남긴다.
+// liftMode('dark')는 바꾸고, liftMode()는 지금 고른 것을 답한다. 휴대폰의 설정이 바뀌면 앱이 다시 부른다.
+window.liftMode = function (set) {
+  var app = window.LiftNative, night = matchMedia('(prefers-color-scheme:dark)'), mode;
+  if (set) { if (app && app.setTheme) app.setTheme(set); try { localStorage.setItem('mode', set); } catch (e) {} }
+  try { mode = app && app.theme ? app.theme() : localStorage.getItem('mode'); } catch (e) {}
+  if (mode !== 'light' && mode !== 'dark') mode = 'system';
+  var dark = mode === 'dark' || mode === 'system' && (app && app.night ? app.night() : night.matches), root = document.documentElement, was = root.classList.contains('dark');
+  root.classList.toggle('dark', dark);
+  document.querySelectorAll('meta[name=theme-color]').forEach(function (m) { m.content = dark ? '#0c0c0e' : '#ffffff'; });
+  if (was !== dark) dispatchEvent(new Event('liftmode'));
+  return mode;
+};
+liftMode();
+matchMedia('(prefers-color-scheme:dark)').addListener(function () { liftMode(); });
+</script>
 <meta name="robots" content="noindex">
 <!-- 카카오톡 등에서 링크를 공유할 때 나오는 미리보기. 그림을 바꾸면 파일 이름의 숫자를 올린다(예전 그림이 남아 보이지 않게). -->
 <meta name="description" content="아파트 이름이나 주소만 입력하면 승강기 문 폭과 내부 크기가 바로 나와요.">
@@ -20,11 +37,11 @@
    모서리: 그림 판 36, 묶음 28, 안쪽 조각 18~20, 떠 있는 것은 알약. 여백: 화면 옆 20, 그 밖은 4의 배수. 글자: 30, 26, 19, 17, 15. 굵기: 500, 650, 700.
    유리(.glass)는 내용 위에 떠 있는 것(위쪽 단추, 검색칸, 아래 막대, View)에만 쓴다. 크기 단위는 모두 cm. */
 @font-face{font-family:ElvFit;src:url(font.woff2) format('woff2');font-weight:500 700;font-display:swap}
-:root{color-scheme:light dark;--drop:#fff;--bg:#fff;--ink:#15151a;--soft:#65656f;--soft2:#45454f;--fill:#f3f3f6;--fill2:#e8e8ed;--sheet:#fff;--raise:#fff;--on:#fff;--key:#15151a;--onkey:#fff;--good:#06713f;--care:#994a00;--bad:#c4163a;--brand:#e62c5b;--glass:#ffffff9e;--solid:#ffffffeb;--rim:#ffffffe6;--shade:#1a1a2e26;--stage:#eaedf3;--cab:#fff;--wall:#2a2a31;--b1:#efc48c;--b2:#dda562;--b3:#8a5a22;--dim:#0b0b1052;--glow1:#ffb68a8c;--glow2:#ee3d5c61;--glow3:#b70e4d2e;--move:cubic-bezier(.32,.72,0,1);--hit:#ffe0c9;--low:0px}
-@media(prefers-color-scheme:dark){:root{--drop:#26262c;--bg:#0c0c0e;--ink:#f6f6f8;--soft:#aaaab4;--soft2:#cdcdd5;--fill:#1c1c20;--fill2:#2a2a30;--sheet:#1b1b1f;--raise:#2f2f36;--on:#3d3d46;--key:#f6f6f8;--onkey:#15151a;--good:#5fd79b;--care:#ffb45e;--bad:#ff8a9d;--glass:#2c2c33a6;--solid:#26262cf0;--rim:#ffffff30;--shade:#00000080;--stage:#1c1d23;--cab:#2b2a2e;--wall:#d9d9e0;--b1:#c9985c;--b2:#a67840;--b3:#f0cf9f;--dim:#00000085;--glow1:#ffb68a3d;--glow2:#ee3d5c47;--glow3:#b70e4d3d;--hit:#6b4026}}
-@media(prefers-color-scheme:dark){#sheet{--fill:#2a2a30;--fill2:#44444c}}
+:root{color-scheme:light;--drop:#fff;--bg:#fff;--ink:#15151a;--soft:#65656f;--soft2:#45454f;--fill:#f3f3f6;--fill2:#e8e8ed;--sheet:#fff;--raise:#fff;--on:#fff;--key:#15151a;--onkey:#fff;--good:#06713f;--care:#994a00;--bad:#c4163a;--brand:#e62c5b;--glass:#ffffff9e;--solid:#ffffffeb;--rim:#ffffffe6;--shade:#1a1a2e26;--stage:#eaedf3;--cab:#fff;--wall:#2a2a31;--b1:#efc48c;--b2:#dda562;--b3:#8a5a22;--dim:#0b0b1052;--glow1:#ffb68a8c;--glow2:#ee3d5c61;--glow3:#b70e4d2e;--move:cubic-bezier(.32,.72,0,1);--hit:#fcebdd;--low:0px}
+.dark{color-scheme:dark;--drop:#26262c;--bg:#0c0c0e;--ink:#f6f6f8;--soft:#aaaab4;--soft2:#cdcdd5;--fill:#1c1c20;--fill2:#2a2a30;--sheet:#1b1b1f;--raise:#2f2f36;--on:#3d3d46;--key:#f6f6f8;--onkey:#15151a;--good:#5fd79b;--care:#ffb45e;--bad:#ff8a9d;--glass:#2c2c33a6;--solid:#26262cf0;--rim:#ffffff30;--shade:#00000080;--stage:#1c1d23;--cab:#2b2a2e;--wall:#d9d9e0;--b1:#c9985c;--b2:#a67840;--b3:#f0cf9f;--dim:#00000085;--glow1:#ffb68a3d;--glow2:#ee3d5c47;--glow3:#b70e4d3d;--hit:#4a3a2e}
+.dark #sheet{--fill:#2a2a30;--fill2:#44444c}
 /* 휴대폰에서 고대비를 켜면 옅은 글씨와 유리를 진하게 한다. */
-@media(prefers-contrast:more){:root{--soft:#3a3a40;--soft2:#2a2a30;--fill2:#c9c9d0;--glass:#fff;--rim:#767680}}@media(prefers-contrast:more) and (prefers-color-scheme:dark){:root{--soft:#d2d2d8;--fill2:#55555e;--glass:#26262c;--rim:#a2a2ac}}
+@media(prefers-contrast:more){:root{--soft:#3a3a40;--soft2:#2a2a30;--fill2:#c9c9d0;--glass:#fff;--rim:#767680}}@media(prefers-contrast:more){.dark{--soft:#d2d2d8;--soft2:#e6e6ea;--fill2:#55555e;--glass:#26262c;--rim:#a2a2ac}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 ElvFit,system-ui,-apple-system,sans-serif;letter-spacing:-.018em;word-break:keep-all;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
@@ -93,7 +110,7 @@ body:not(.home) #bar::before{content:"";position:absolute;z-index:-1;left:0;righ
 .shy #midname,.shy #midpick,.shy #more,.shy #dockbox,.shy #docksearch,.shy #dockpaste{pointer-events:none}
 #mid.only{padding-left:2px}.only #midname{display:none}
 /* 잠깐 알리는 말. 위에서 내려왔다가 사라진다(ui.js의 hint). */
-#hint{position:fixed;z-index:9;top:calc(72px + env(safe-area-inset-top));left:20px;right:20px;width:fit-content;max-width:600px;margin:auto;padding:13px 22px;border-radius:26px;font-weight:650;text-align:center;pointer-events:none;background:var(--key);color:var(--onkey);box-shadow:0 8px 28px var(--shade);animation:fall .4s cubic-bezier(.3,1.3,.5,1)}@keyframes fall{from{transform:translateY(-16px);opacity:0}}
+#hint{position:fixed;z-index:9;top:calc(72px + env(safe-area-inset-top));left:20px;right:20px;width:fit-content;max-width:600px;margin:auto;padding:13px 22px;border-radius:26px;font-weight:650;text-align:center;text-wrap:balance;pointer-events:none;background:var(--key);color:var(--onkey);box-shadow:0 8px 28px var(--shade);animation:fall .4s cubic-bezier(.3,1.3,.5,1)}#hint .spin,#hint .tick{display:inline-block;vertical-align:-5px;width:22px;height:22px;margin-right:8px;color:inherit;--w:3px}#hint .tick .i{width:22px;height:22px}@keyframes fall{from{transform:translateY(-16px);opacity:0}}
 main{padding-top:16px;padding-bottom:48px}.home main{padding-top:0}.home.up main{padding-top:24px}
 .head{display:flex;justify-content:space-between;align-items:center;min-height:48px;margin-top:28px}.head+*{margin-top:0}
 .text{flex:none;min-width:48px;min-height:48px;color:var(--soft);font-size:16px;font-weight:650;white-space:nowrap}
@@ -130,7 +147,9 @@ body.busy main{padding-bottom:120px}
 .live.ok{color:var(--good)}.live.bad{color:var(--care)}#keybad{color:var(--bad)}
 /* 결과에 딸린 한 줄 알림. 상자를 쓰지 않는다. 덧붙일 말이 있으면 눌러서 펼친다(ui.js의 note). */
 .note{margin-top:10px;font-size:16px;color:var(--soft2)}.note.miss{color:var(--care)}.note.mixed{margin:12px 0 0;padding:0 16px;border-radius:22px;background:var(--fill)}.note.mixed summary{justify-content:space-between;color:var(--ink)}.note.mixed+.lift .stage{margin-top:12px}.note summary{display:flex;align-items:center;gap:4px;min-height:44px;font-weight:650;cursor:pointer;list-style:none;position:relative}.note summary::before{content:"";position:absolute;inset:-2px 0}.note summary .i{width:18px;height:18px}.note>p{padding-bottom:8px;color:var(--soft)}.note.mixed span{display:inline-block}
-.stage .note{margin-top:0}
+.stage .note{margin-top:0}.shared{line-height:1.45;margin:6px 0 12px!important;text-wrap:balance}.shared b{display:block;font-weight:700;color:var(--ink)}.shared.miss b{color:var(--bad)}.shared span{color:var(--soft)}
+/* 이용자가 잰 값으로 바뀐 숫자. 검색어 표시와 같은 색을 깐다. */
+.nums mark,.fold mark{background:var(--hit);color:inherit;border-radius:8px;padding:0 5px;margin:0 -1px}.nums b mark:first-child{margin-left:-5px}.lines span{display:block}.nums .fixed{margin-top:2px;font-weight:650;color:var(--soft2);white-space:nowrap}.plan .hit{fill:var(--hit)}
 /* 결과 아래쪽의 안내 상자 */
 .tell{margin-top:16px;padding:16px 20px;border-radius:28px;background:var(--fill);font-size:16px}.old{display:flex;align-items:center;gap:12px;padding-right:8px}.old span{flex:1}.old .text{padding:0 12px;color:var(--ink)}
 .warn{font-weight:650;font-size:16px;margin-top:4px}
@@ -142,11 +161,16 @@ body.busy main{padding-bottom:120px}
 .plan{display:block;width:100%;max-width:440px;margin:2px auto 0}.plan text{font-family:inherit;font-weight:700;font-size:19px;fill:var(--ink);letter-spacing:-.02em}.plan .gap{fill:var(--soft);font-size:16px;font-weight:650}
 .see,.put{position:absolute;right:14px;bottom:14px;height:48px;padding:0 22px;border-radius:24px;font-weight:700}
 .see.down{transform:scale(.9);background:var(--key);color:var(--onkey);transition-duration:.06s}.see:active{transform:none}.see.down:active{transform:scale(.9)}
-.nums,dl{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:24px 0 0}.nums{display:flex;flex-wrap:wrap}.nums>*{flex:1 0 calc((100% - 17px)/2);min-width:max-content}.nums b{display:block;font-size:25px;font-size:clamp(20px,6.6vw,25px);line-height:1.3;font-weight:700;letter-spacing:-.04em;white-space:nowrap;font-variant-numeric:proportional-nums}.nums i{font-style:normal;font-weight:500;font-size:16px;color:var(--soft);letter-spacing:0}
+.nums,dl{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;margin:24px 0 0}.nums{display:flex;flex-wrap:wrap;gap:14px 16px}.nums>*{flex:1 0 calc((100% - 17px)/2);min-width:max-content}.nums b{display:block;font-size:25px;font-size:clamp(20px,6.6vw,25px);line-height:1.3;font-weight:700;letter-spacing:-.04em;white-space:nowrap;font-variant-numeric:proportional-nums}.nums i{font-style:normal;font-weight:500;font-size:16px;color:var(--soft);letter-spacing:0}
 dl{gap:18px 16px}dl>div{display:block}dt{font-size:15px;color:var(--soft)}dd{margin:0;font-weight:650}dd span{white-space:nowrap}dl .wide{grid-column:1/-1}
 /* 화면 밖의 승강기는 배치를 미룬다. 큰 단지(53종)에서 자판이 오르내릴 때 모두 다시 계산하던 것을 막는다. 그림 판이 옆으로 8px 나가 있어 그만큼 넓힌다. */
 .lift{display:flow-root;margin:0 -8px;padding:0 8px;content-visibility:auto;contain-intrinsic-size:auto 612px}.lift+.lift{margin-top:28px}
-.after{margin-top:32px}.after>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.after button{min-height:52px;padding:0 8px;border-radius:18px;background:var(--raise);font-weight:650}.after button[aria-pressed=true]{background:var(--key);color:var(--onkey)}
+.after{margin-top:32px}.after>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.after small{text-wrap:balance}.lines span{text-wrap:balance}.after button{flex:1 0 auto;min-width:calc(50% - 4px);white-space:nowrap;min-height:52px;padding:0 8px;border-radius:18px;background:var(--raise);font-weight:650}.after button[aria-pressed=true]{background:var(--key);color:var(--onkey)}
+/* 누른 뒤의 반응(ui.js의 follow). 보내는 동안 고리가 돌고, 전달되면 체크가 왼쪽부터 그려진다. transform과 opacity만 움직인다. */
+.after button{position:relative}.after button>span:first-child{transition:opacity .16s}.after button>.spin,.after button>.tick{position:absolute;left:calc(50% - 13px);top:calc(50% - 13px);width:26px;height:26px;opacity:0}.after .spin{--w:3px;color:inherit;animation-play-state:paused}
+.after .busy>span:first-child,.after .done>span:first-child{opacity:0}.after .busy>.spin{opacity:1;animation-play-state:running}.after .done>.tick{opacity:1}
+.tick{display:block;overflow:hidden;width:26px;height:26px}.tick .i{width:26px;height:26px;stroke-width:2.6}
+@media(prefers-reduced-motion:no-preference){.done>.tick,#hint .tick{animation:tick1 .34s .04s cubic-bezier(.4,0,.2,1) both}.done>.tick .i,#hint .tick .i{animation:tick2 .34s .04s cubic-bezier(.4,0,.2,1) both}@keyframes tick1{from{transform:translateX(-100%)}}@keyframes tick2{from{transform:translateX(100%)}}}
 .chat{margin-top:16px}
 /* 결과 화면 아래의 유리 막대. 맨 위에서는 아이콘 아래에 이름이 있고, 아래로 내리면 이름이 사라지며 높이 48로 작아진다. 위로 올리면 돌아온다.
    크기를 바꾸면 매 프레임 배치를 다시 계산해 끊긴다. 그래서 막대 전체를 줄이고(--s) 아이콘은 그만큼 키워(--i) 제 크기로 둔다. 움직이는 것은 transform과 opacity뿐이다.
@@ -171,13 +195,17 @@ dl{gap:18px 16px}dl>div{display:block}dt{font-size:15px;color:var(--soft)}dd{mar
 .from{padding:0 8px 12px;font-size:16px}.say{padding:14px 8px 8px;font-size:16px}.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(5em + 8px),1fr));gap:8px;font-size:16px}.quick button{min-height:48px;padding:0 4px;border-radius:18px;background:var(--fill);font-weight:650;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}.quick button[aria-pressed=true]{background:var(--key);color:var(--onkey)}.cells.guess input{color:var(--soft)}.later{display:block;min-height:48px;margin:4px auto -8px;padding:0 24px}.near{padding:20px;border-radius:28px;background:var(--fill);margin:12px 0 20px}.near p{margin-top:4px;color:var(--soft)}
 .cells{display:grid;grid-template-columns:repeat(3,1fr);padding:6px;border-radius:26px;background:var(--fill)}.cells label{position:relative;border-radius:20px;padding:9px 0 6px;text-align:center;font-size:15px;color:var(--soft);transition:background-color .2s}.cells label:focus-within{background:var(--on);box-shadow:0 3px 12px var(--shade)}
 .cells input{display:block;width:100%;height:40px;border:0;background:none;padding:0;outline:none;color:var(--ink);font-size:28px;font-size:calc(28px*var(--f,1));font-weight:700;letter-spacing:-.04em;text-align:center;caret-color:var(--brand)}.cells input::placeholder{color:var(--soft);opacity:.45}.cells .miss{color:var(--bad)}.cells .miss input::placeholder{color:var(--bad);opacity:.7}
-.cells.four{display:flex;flex-wrap:wrap}.cells.four>div{flex:1 0 auto;display:grid;grid-template-columns:1fr 1fr}.cells.four label{padding-left:4px;padding-right:4px;white-space:nowrap}.cells.four input{width:0;min-width:100%;font-size:24px;font-size:calc(24px*var(--f,1))}#sizeform>.text{display:block;margin:4px auto 0}.checked{margin-top:14px;font-size:16px;color:var(--soft)}.checked b{color:var(--ink);font-weight:650}
+.cells.four{display:flex;flex-wrap:wrap}.cells.four>div{flex:1 0 auto;display:grid;grid-template-columns:1fr 1fr}.cells.four label{padding-left:4px;padding-right:4px;white-space:nowrap}.cells.four input{width:0;min-width:100%;font-size:24px;font-size:calc(24px*var(--f,1))}#sizeform>.text{display:block;margin:4px auto 0}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);margin-top:6px}.pad button{height:54px;border-radius:20px;font-size:25px;font-weight:650}.pad button:active{background:var(--fill)}
 #boxbad,#boxask p{padding:12px 8px 0;font-size:16px;font-weight:650}#boxbad{color:var(--bad)}#boxask{display:flex;flex-wrap:wrap;gap:8px}#boxask p{flex:1 0 100%}#boxask button{flex:1 0 auto;min-height:48px;padding:0 12px;border-radius:18px;background:var(--fill);font-weight:650;white-space:nowrap}
 #boxgo{margin-top:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}.grid button{min-height:52px;padding:0 4px;border-radius:18px;background:var(--fill);font-weight:650;overflow:hidden}.grid button[aria-pressed=true]{background:var(--key);color:var(--onkey);font-weight:700}
 #dong,.page input{display:block;width:100%;height:52px;border:0;border-radius:18px;background:var(--fill);padding:0 18px;margin-bottom:12px}.page input{background:var(--raise);margin-top:12px}#nodong{padding:12px 8px;color:var(--soft)}
 .menu .group+.group{margin-top:12px}.menu button,.menu a{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;width:100%;min-height:58px;padding:9px 20px;text-align:start;font-weight:650;color:inherit;text-decoration:none}.menu button.bad{color:var(--bad)}.menu .i{margin:0}.menu span{flex:1 0 auto;max-width:calc(100% - 40px)}.menu small{margin-left:auto;text-align:end}
+/* 화면 모드. 고른 자리로 검은 표시가 미끄러진다. */
+.menu .look{margin-top:12px}.group>.modes{border-radius:24px}@media(max-width:350px){.modes button{font-size:15px;letter-spacing:-.04em}}.look p{display:flex;align-items:center;gap:16px;min-height:52px;padding:6px 20px 0;font-weight:650}.modes{position:relative;display:flex;margin:4px 12px 12px;padding:4px;border-radius:24px;background:var(--fill2)}.modes button{position:relative;display:block;flex:1;width:auto;min-height:44px;padding:0 4px;text-align:center;border-radius:20px;white-space:nowrap;color:var(--soft2)}.modes button[aria-checked=true]{color:var(--onkey)}.modes i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:20px;background:var(--key);transition:transform .32s var(--move)}.modes[data-on="1"] i{transform:translateX(100%)}.modes[data-on="2"] i{transform:translateX(200%)}@media(prefers-reduced-motion:reduce){.modes i{transition:none}}
+/* 내가 남긴 기록 한 줄. 두 줄로 꺾이지 않게 길면 줄인다. */
+.rec{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:12px 20px;text-align:start}.rec>span:first-child{flex:1}.rec b,.rec small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rec small b{display:inline}.rec .who{display:flex}.who span{flex:none}.who span:first-child{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}.who span+span{margin-left:5px}.modes.tight span{display:none}.rec .end{flex:none;text-align:end}.rec .end b{font-size:16px;color:var(--soft2)}.rec b.good{color:var(--good)}.rec b.care{color:var(--care)}.rec b.bad{color:var(--bad)}
 /* 앱 정보와 사용 방법. 줄을 모은 묶음(.group)은 더보기 판과 함께 쓴다. */
 .group{border-radius:28px;background:var(--fill);overflow:hidden}.group>*{border-radius:0}.group :focus-visible{outline-offset:-3px;border-radius:28px}
 .part{margin-top:32px}.part>h3{margin-bottom:10px}.part .sub,.lead{margin-top:12px;font-size:16px;color:var(--soft)}.lead{margin:-4px 0 12px}
@@ -232,7 +260,7 @@ summary::-webkit-details-marker{display:none}summary .i{transition:transform .2s
 /* 반입 모습 화면(view.js). 색은 결과 화면의 그림 판과 같다. */
 #sim{--card:var(--cab);--hall:#e4ddd7;--back3:#fbfaf9;--wall3:#efebe8;--pane3:#ffffff66;--floor:#ddd5ce;--edge:#c4bab1;--hot:#2a2a31;--leaf:#cfc9c4e6;--shade3:#0000001c;--b-top:#f7d7a8;--b-face:#e9b776;--b-front:#d39b55;--b-edge:#b07a38;--no3:#e62c5bd9;--rail:#d3cac3;
 position:fixed;inset:0;z-index:7;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;background:var(--stage)}
-@media(prefers-color-scheme:dark){#sim{--hall:#1a191b;--back3:#3a393e;--wall3:#323136;--pane3:#ffffff1c;--floor:#242327;--edge:#5a5860;--hot:#e8e8ee;--leaf:#55535ae6;--b-top:#dcb17a;--b-face:#b98a50;--b-front:#94683a;--b-edge:#6b4a24;--rail:#3c3a3f}}
+.dark #sim{--hall:#1a191b;--back3:#3a393e;--wall3:#323136;--pane3:#ffffff1c;--floor:#242327;--edge:#5a5860;--hot:#e8e8ee;--leaf:#55535ae6;--b-top:#dcb17a;--b-face:#b98a50;--b-front:#94683a;--b-edge:#6b4a24;--rail:#3c3a3f}
 #sim>div{display:flex;flex-direction:column;min-height:100%;max-width:640px;margin:auto;padding:calc(8px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom))}
 #sim .top{display:flex;align-items:center;justify-content:space-between}#sim .top h2{font-size:21px}
 #simsay{order:0;min-height:88px;padding-top:12px}#simsay small{font-size:16px;line-height:1.45;font-weight:500;letter-spacing:-.018em;margin-top:4px}
@@ -1406,7 +1434,7 @@ const LiftView = (() => {
     for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => { grab = null; });
     addEventListener('resize', draw);
     addEventListener('keydown', x => { if (x.key === 'Escape' && on()) history.back(); });
-    matchMedia('(prefers-color-scheme:dark)').addListener(() => { if (on()) { paint(); draw(); } });
+    addEventListener('liftmode', () => { if (on()) { paint(); draw(); } });
   }
   function plan() {
     const L = pose ? box.h : Math.max(box.w, box.t), H = pose ? box.w : box.h, T = Math.min(box.w, box.t), dh = row[7], lean = pose ? (side(box, row) || {}).lean : null, high = H > dh && !lean, wide = T > row[6], F = lean ? lean.wide : T;
@@ -1569,15 +1597,15 @@ const NEXT = icon('M9.500 6l6 6-6 6'), DOWN = icon('M7 10l5 5 5-5'), CROSS = ico
   HELP = icon('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.300-1 .8-1 1.700M12 16.800v.1'), TALK = icon('M12 4c5 0 9 3.100 9 7s-4 7-9 7c-.8 0-1.600-.1-2.300-.2L6 20.500V17c-1.900-1.300-3-3.500-3-6 0-3.900 4-7 9-7z'), BIN = icon('M5 7h14M10 7V4.500h4V7M7 7l.8 12.500h8.400L17 7M10.500 11v5M13.500 11v5'), INFO = icon('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5.500M12 7.700v.1'),
   WIPE = icon('M9 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-6-6zM12 10l4 4M16 10l-4 4');
 // 화면 제목. 이 화면들에는 검색칸이 없다.
-const TITLE = { help: '사용 방법', info: '앱 정보' };
+const TITLE = { help: '사용 방법', info: '앱 정보', mine: '내가 남긴 기록' };
 LiftSearch.setRegion(SET.places);
 const DATE = {}; for (const p of SET.places) if (p.open) DATE[p.name] = p.open;
 // 아이폰 앱(app-ios). 다른 앱의 선택 메뉴에 들어갈 수 없고, 새 버전은 TestFlight나 앱스토어가 알려 준다.
 const IOS = !!window.LiftNative?.ios;
 // Play 스토어판(app-android/store). 새 버전은 스토어가 설치하고, 인증키를 직접 넣는 칸이 없다.
 const STORE = !!window.LiftNative?.store?.(), SOURCE = 'https://www.data.go.kr/data/15151220/openapi.do';
-// 스토어판은 설치프로가 아닌 사람도 쓴다.
-const OTHERS = STORE ? '다른 이용자' : '다른 설치프로';
+// 다른 사람은 어느 판에서나 이렇게 부른다(사용자 지침). 직업을 가리키는 말은 쓰지 않는다. build.js가 막는다.
+const OTHERS = '다른 이용자';
 const LABEL = SET.missing.length ? `전국(${SET.missing.join(', ')} 제외)` : '전국';
 
 // 찾는 지역. 한 번 고르면 이 휴대폰에 남는다.
@@ -1700,18 +1728,20 @@ const realKey = (g, dong) => LiftSearch.flat(g.address.replace(/\(.*/, '')) + '|
 // size는 [문 폭, 문 높이, 내부 폭, 내부 깊이], j는 LiftView.judge의 답. small이면 목록에 넣는 작은 그림이다.
 let plans = 0;
 const PART = .53;
-function plan(size, j, small) {
+function plan(size, j, small, was) {
   const [dw, , W, D] = size;
   if (!W || !D) return small ? `<span class="thumb">${PIN}</span>` : '<p class="soft">치수 정보가 없습니다.</p>';
+  // 이용자가 잰 값으로 바뀐 숫자 뒤에 까는 색. 숫자의 폭은 글자 수로 어림한다
+  const wide = t => String(t).length * 10.6 - (/\./.test(t) ? 5 : 0), under = (i, cx, base, t) => was && was[i] !== size[i] ? `<rect class="hit" x="${(cx - wide(t) / 2 - 5).toFixed(1)}" y="${(base - 18).toFixed(1)}" width="${(wide(t) + 10).toFixed(1)}" height="24" rx="7"/>` : '';
   const k = small ? 1 : Math.min(350 * PART / 1600, 262 / W, 230 / D), w = W * k, d = D * k, vw = small ? Math.max(W, D) * 1.5 : 350, vh = small ? vw : d + 92, x = (vw - w) / 2, y = small ? (vh - d) / 2 : 34, m = vw / 2, o = Math.min(dw || 0, W) * k, by = y + d, c = small ? 70 : 14, id = 'bx' + plans++;
   const at = j && j.at, L = at && j.L * k, T = at && j.T * k, n = v => +v.toFixed(1);
   const box = at ? `<g transform="translate(${n(m + at.x * k)},${n(by - at.y * k)}) rotate(${n(-at.a)})"><rect x="${n(-L / 2)}" y="${n(-T / 2)}" width="${n(L)}" height="${n(T)}" rx="${small ? 30 : 4}" fill="url(#${id})"/>${small ? '' : `<path d="M${n(-L / 2 + 8)},0H${n(L / 2 - 8)}" stroke="var(--b3)" stroke-opacity=".35" stroke-width="1.500"/>`}</g>` : '';
   const free = small ? 0 : beside(size, j), gap = free > 350 ? [-1, 1].map(e => { const a = m + e * (T / 2 + 7), b = m + e * (w / 2 - 9), h = by - d * .36; return `<path d="M${n(a)},${n(h)}H${n(b)}" stroke="var(--soft)" stroke-width="1.300" stroke-linecap="round"/><text class="gap" x="${n((a + b) / 2)}" y="${n(h - 8)}" text-anchor="middle">${Math.floor(free / 10)}</text>`; }).join('') : '';
   const e = +Math.max(0, Math.min(c, (w - o) / 2)).toFixed(1); // 문이 내부만큼 넓으면(화물용 등) 아래 모서리를 둥글리지 않는다
   const wall = `M${n(m - o / 2)},${n(by)}H${n(x + e)}a${e},${e} 0 0 1 ${-e},${-e}V${n(y + c)}a${c},${c} 0 0 1 ${c},${-c}H${n(x + w - c)}a${c},${c} 0 0 1 ${c},${c}V${n(by - e)}a${e},${e} 0 0 1 ${-e},${e}H${n(m + o / 2)}`;
-  return `<svg class="${small ? 'thumb' : 'plan'}" viewBox="0 0 ${n(vw)} ${n(vh)}" ${small ? 'aria-hidden="true"' : `role="img" aria-label="위에서 본 승강기. 내부 폭 ${cm(W)}, 깊이 ${cm(D)}, 문 폭 ${dw ? cm(dw) : '정보 없음'}cm${gap ? `, 박스 양옆에 약 ${Math.floor(free / 10)}cm씩 남음` : ''}"`}>${at ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--b1)"/><stop offset="1" stop-color="var(--b2)"/></linearGradient></defs>` : ''}${small ? '' : `<ellipse cx="${m}" cy="${n(by + 10)}" rx="${n(w * .56)}" ry="15" fill="var(--shade)" opacity=".5"/>`}<path d="${wall}Z" fill="var(--cab)"/>${box}<path d="${wall}" fill="none" stroke="var(--wall)" stroke-width="${small ? n(W * .045) : 5}" stroke-linecap="round"/>${small ? '' : `${gap}<text x="${m}" y="${n(y - 13)}" text-anchor="middle">${cm(W)}</text><text x="${n(x - 14)}" y="${n(y + d / 2 + 7)}" text-anchor="end">${cm(D)}</text>${o ? `<text x="${m}" y="${n(by + 28)}" text-anchor="middle">문 ${cm(dw)}</text>` : ''}`}</svg>`;
+  return `<svg class="${small ? 'thumb' : 'plan'}" viewBox="0 0 ${n(vw)} ${n(vh)}" ${small ? 'aria-hidden="true"' : `role="img" aria-label="위에서 본 승강기. 내부 폭 ${cm(W)}, 깊이 ${cm(D)}, 문 폭 ${dw ? cm(dw) : '정보 없음'}cm${gap ? `, 박스 양옆에 약 ${Math.floor(free / 10)}cm씩 남음` : ''}"`}>${at ? `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="var(--b1)"/><stop offset="1" stop-color="var(--b2)"/></linearGradient></defs>` : ''}${small ? '' : `<ellipse cx="${m}" cy="${n(by + 10)}" rx="${n(w * .56)}" ry="15" fill="var(--shade)" opacity=".5"/>`}<path d="${wall}Z" fill="var(--cab)"/>${box}<path d="${wall}" fill="none" stroke="var(--wall)" stroke-width="${small ? n(W * .045) : 5}" stroke-linecap="round"/>${small ? '' : `${gap}${under(2, m, y - 13, cm(W))}<text x="${m}" y="${n(y - 13)}" text-anchor="middle">${cm(W)}</text>${under(3, x - 14 - wide(cm(D)) / 2, y + d / 2 + 7, cm(D))}<text x="${n(x - 14)}" y="${n(y + d / 2 + 7)}" text-anchor="end">${cm(D)}</text>${o ? `${under(0, m + 13, by + 28, cm(dw))}<text x="${m}" y="${n(by + 28)}" text-anchor="middle">문 <tspan dx="${was && was[0] !== dw ? 5 : 0}">${cm(dw)}</tspan></text>` : ''}`}</svg>`;
 }
-// 곧게 실었을 때 박스 양옆에 남는 폭(mm). 설치프로와 부기사가 함께 탈 자리를 어림할 수 있다. 비스듬히 실으면 0
+// 곧게 실었을 때 박스 양옆에 남는 폭(mm). 두 사람이 함께 탈 자리를 어림할 수 있다. 비스듬히 실으면 0
 const beside = (size, j) => j && j.at && j.at.a === 90 ? (size[2] - j.T) / 2 : 0;
 // 반입 결과 보내기. 모으는 곳(구글 시트)이 정해져 있을 때만 켜진다. 앱은 앱이, 웹은 화면이 직접 보낸다. 호수와 누가 눌렀는지는 보내지 않는다.
 // 인터넷이 없으면 여기에 두었다가 앱을 열 때, 인터넷이 돌아올 때 하나씩 보낸다. 같은 번호로 다시 보내면 시트의 그 줄이 바뀐다.
@@ -1725,27 +1755,27 @@ const outbox = (() => {
     fetch(url, { method: 'POST', body: going, signal: stop.signal, credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.text()).catch(() => '').then(t => { clearTimeout(late); t = t.trim(); liftSent(x.id, t === 'ok' || t === 'bad' ? t : 'wait'); });
   };
   window.liftSent = (id, said) => {
-    const sent = going; going = null;
-    if (said === 'wait') { if (++tries < 4) timer = setTimeout(flush, 15000 * tries); return; }
+    const sent = going, now_ = list.all().find(x => x.id === id); going = null;
+    if (said === 'wait') { if (++tries < 4) timer = setTimeout(flush, 15000 * tries); return follow.said(id, 'late'); }
     tries = 0;
     // 보내는 동안 고쳐 눌렀으면 새 내용이 남아 있으니 지우지 않고 다시 보낸다.
-    list.put(list.all().filter(x => x.id !== id || JSON.stringify(x) !== sent)); flush();
+    list.put(list.all().filter(x => x.id !== id || JSON.stringify(x) !== sent)); if (!now_ || JSON.stringify(now_) === sent) follow.said(id, said); if (st.v === 'mine' && !sheet.on()) redraw(); flush();
   };
   addEventListener('online', () => { tries = 0; flush(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { tries = 0; flush(); } });
-  return { on, flush, clear() { list.put([]); }, add(x) { if (!on) return; list.put([...list.all().filter(y => y.id !== x.id), x].slice(-300)); tries = 0; flush(); } };
+  return { on, flush, has: id => list.all().some(x => x.id === id), clear() { list.put([]); }, add(x) { if (!on) return; list.put([...list.all().filter(y => y.id !== x.id), x].slice(-300)); tries = 0; flush(); } };
 })();
-// 시트에서 함께 보는 것을 받아 온다: 운영자가 확인한 치수(fix)와 다른 설치프로가 남긴 반입 결과(real). 앱을 열 때와 30분마다 받고, 인터넷이 없으면 지난번 것을 쓴다.
+// 시트에서 함께 보는 것을 받아 온다: 운영자가 확인한 치수(fix)와 다른 이용자가 남긴 반입 결과(real). 앱을 열 때와 30분마다 받고, 인터넷이 없으면 지난번 것을 쓴다.
 // 시트 코드가 예전 것이면(v가 없으면) 꺼져 있고, 신고도 예전처럼 카카오톡으로 보낸다.
 const feed = (() => {
-  const url = 'https://script.google.com/macros/s/AKfycbykDVa8GnmxMvzvTJthjXVLqAjE9sjQlOJL5AO_OpVtQTA45-3BT24QEsQaBoVhaBd7/exec'; let got = null, fixes = new Map(), reals = new Map(), last = 0, waiting = false;
+  const url = 'https://script.google.com/macros/s/AKfycbykDVa8GnmxMvzvTJthjXVLqAjE9sjQlOJL5AO_OpVtQTA45-3BT24QEsQaBoVhaBd7/exec'; let got = null, ids = new Map(), fixes = new Map(), reals = new Map(), last = 0, waiting = false;
   const place = a => LiftSearch.flat(String(a).replace(/\(.*/, '')), group = l => { const m = new Map(); for (const x of l) { const k = place(x[1]); (m.get(k) || m.set(k, []).get(k)).push(x); } return m; };
   const four = (l, n) => Array.isArray(l) && l.length === n && l.every(v => typeof v === 'number' && v >= 0 && v < 1e4), head = x => Array.isArray(x) && x.slice(0, 3).every(v => typeof v === 'string');
   function read(text) {
     try {
       const x = JSON.parse(text); if (x.v !== 2) return false;
       const f = x.fix.filter(y => head(y) && four(y[3], 4) && four(y[4], 4)), r = x.real.filter(y => head(y) && four(y[3], 3) && four(y[4], 4));
-      got = x; fixes = group(f); reals = group(r); return true;
+      got = x; ids = new Map([...f, ...r].map(y => [y[0], y])); fixes = group(f); reals = group(r); return true;
     } catch { return false; }
   }
   try { read(localStorage.getItem('feed')); } catch {}
@@ -1758,11 +1788,12 @@ const feed = (() => {
   window.liftFeed = text => {
     waiting = false; if (!read(text)) return;
     last = Date.now(); try { localStorage.setItem('feed', text); } catch {}
+    if (st.v === 'mine' && !sheet.on()) redraw();
     // 보고 있는 건물에 해당하는 것이 있을 때만 다시 그린다. 판이나 반입 모습이 열려 있으면 다음에 그릴 때 보인다.
     if (now?.kind === 'building' && now.group.rows && !busy && !sheet.on() && !LiftView.on() && (fixes.has(place(now.group.address)) || reals.has(place(now.group.address)))) redraw();
   };
   addEventListener('online', ask); document.addEventListener('visibilitychange', () => { if (!document.hidden) ask(); });
-  return { ask, get on() { return outbox.on && !!got; }, fixes: g => outbox.on && fixes.get(place(g.address)) || [], reals: g => outbox.on && reals.get(place(g.address)) || [] };
+  return { ask, one: id => ids.get(String(id).slice(0, 6)), get on() { return outbox.on && !!got; }, fixes: g => outbox.on && fixes.get(place(g.address)) || [], reals: g => outbox.on && reals.get(place(g.address)) || [] };
 })();
 const tens = v => Math.round((v || 0)) / 10, said = kept('checked', 200), told = kept('told', 200); // 치수(mm)를 cm로, 시트에 알린 정정, 이 휴대폰에서 신고한 치수
 // 확인한 치수를 공공데이터 위에 덮는다. 신고할 때의 공공데이터 값과 지금 값이 같은 승강기에만 쓴다. 원래 값은 was에 남긴다.
@@ -1785,23 +1816,48 @@ function checkFixes(g) {
     said.put([mark, ...said.all()]); outbox.add({ type: 'check', id: newId(), fix: x[0], same });
   }
 }
-// 다른 설치프로의 결과 가운데 이 박스에 도움이 되는 것만 고른다. 같은 동이거나 같은 건물의 크기가 같은 승강기에서,
+// 다른 이용자의 결과 가운데 이 박스에 도움이 되는 것만 고른다. 같은 동이거나 같은 건물의 크기가 같은 승강기에서,
 // 이 박스와 같거나 더 큰 것이 들어갔으면 들어간 적, 같거나 더 작은 것이 안 들어갔으면 안 들어간 적이다.
 function others(g, ours, card, box) {
   if (!box || !card) return '';
   const mine = new Set(real.all().map(x => (x.id || '').slice(0, 6))), b = [box.w, box.h, box.t].map(tens), size = (card.was || card.slice(6, 10)).map(tens), fixed = card.slice(6, 10).map(tens);
   const near = feed.reals(g).filter(x => !mine.has(x[0]) && (x[2] === (ours || '') || (ours && size.every(Boolean) && (like(x[4], size) || like(x[4], fixed)))));
   const yes = near.filter(x => x[5] === 1 && x[3].every((v, i) => v >= b[i] - .06)), no = near.filter(x => x[5] === 0 && x[3].every((v, i) => v > 0 && v <= b[i] + .06)), all = [...yes, ...no]; if (!all.length) return '';
-  const alike = l => l.some(x => like(x[3], b)), else_ = [...new Set(all.filter(x => x[2] !== (ours || '')).map(x => x[2]).filter(Boolean))];
-  const text = yes.length && no.length ? '이 건물에서는 들어간 적도, 안 들어간 적도 있습니다.' : yes.length ? `이 건물에서 ${alike(yes) ? '같은 크기' : '더 큰'} 박스가 들어간 적이 있습니다.` : `이 건물에서 ${alike(no) ? '같은 크기' : '더 작은'} 박스가 안 들어간 적이 있습니다.`;
-  return note(text, `${OTHERS}가 남긴 결과 ${yes.length && no.length ? `가운데 들어간 것이 ${yes.length}건, 안 들어간 것이 ${no.length}건` : all.length + '건'}입니다.${else_.length ? ` ${else_.slice(0, 2).map(esc).join('동, ')}동${else_.length > 2 ? ' 등' : ''}의 크기가 같은 승강기 결과가 들어 있습니다.` : ''}`, 'shared' + (no.length ? ' miss' : ''));
+  const alike = l => l.some(x => like(x[3], b)), away = all.filter(x => x[2] !== (ours || '')), else_ = [...new Set(away.map(x => x[2]).filter(Boolean))], n = all.length;
+  // 계산과 실제가 어긋나면 그 말을 먼저 한다
+  const level = LiftView.judge(box, card).level, both = yes.length && no.length, odd = !both && level && (yes.length ? level === 'no' : level !== 'no');
+  const same_ = alike(yes.length ? yes : no), which = same_ ? '같은 크기' : yes.length ? '더 큰' : '더 작은', at = else_.length ? `${esc(else_[0])}동${else_.length > 1 ? ' 등' : ''}` : '';
+  const text = both ? '들어간 적도, 안 들어간 적도 있습니다' : odd ? `계산과 달리 ${no.length ? '안 ' : ''}들어간 적이 있습니다` : `${which} 박스가 ${no.length ? '안 ' : ''}들어간 적이 있습니다`;
+  const from = both ? `들어감 ${yes.length}건, 안 들어감 ${no.length}건` : (at && away.length === n ? `${odd && !same_ ? which + ' 박스, ' : '크기가 같은 '}${at} 결과 ${n}건` : odd ? `${which} 박스 결과 ${n}건` : `${OTHERS}의 결과 ${n}건`);
+  return `<p class="note shared${no.length ? ' miss' : ''}"><b>${text}</b><span>${from}</span></p>`;
 }
 // 결과에 딸린 알림은 상자 없이 한 줄로 적고, 덧붙일 말이 있으면 눌러서 펼친다(v0.53). 결과를 보는 동안 계속 맞는 말이라 잠깐 떴다 사라지는 hint로 띄우지 않는다. hint는 방금 누른 것의 답에만 쓴다.
 const note = (text, more, kind = '') => more ? `<details class="note ${kind}"><summary>${text}${DOWN}</summary><p>${more}</p></details>` : `<p class="note ${kind}">${text}</p>`;
+// 보낸 뒤의 반응. 누르면 바로 고리가 돌고, 정말 전달됐을 때만 체크가 그려진다. 못 보냈으면 체크 없이 나중에 보낸다고 알린다.
+// 체크는 transform으로만 그려서 120Hz로 움직인다(글자를 가린 칸이 왼쪽에서 오른쪽으로 열린다).
+const TICK = `<span class="tick"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.600 4.600L19 7.500"/></svg></span>`;
+const follow = (() => {
+  let cur = null, timer;
+  const button = () => cur?.kind === 'real' ? out.querySelector('.after [aria-pressed=true]') : null;
+  const face = c => { const b = button(); if (b) { b.classList.remove('busy', 'done'); if (c) b.classList.add(c); } };
+  function end(said) {
+    if (!cur) return; clearTimeout(timer); const kind = cur.kind, good = said === 'ok';
+    if (good || said === 'here') { face('done'); timer = setTimeout(() => { face(''); cur = null; }, 1100); } else { face(''); cur = null; }
+    const text = good ? (kind === 'real' ? '결과를 남겼습니다' : '신고를 남겼습니다') : said === 'here' ? '이 휴대폰에 저장했습니다' : said === 'late' ? (navigator.onLine === false ? '인터넷이 연결되면 보냅니다' : '잠시 후 다시 보냅니다') : '보내지 못했습니다';
+    hint(text, good && kind === 'size' ? TICK : ''); // 반입 결과는 버튼에 체크가 그려지므로 알림에는 되풀이하지 않는다
+  }
+  return {
+    start(id, kind) { clearTimeout(timer); face(''); cur = { id, kind, at: Date.now() }; if (!outbox.on) return end('here'); face('busy'); if (kind === 'size') hint('보내는 중', '<i class="spin"></i>'); timer = setTimeout(() => face(''), 6000); },
+    said(id, said) { if (cur?.id !== id) return; const me = cur; setTimeout(() => { if (cur === me) end(said); }, Math.max(0, 450 - (Date.now() - me.at))); },
+    drop() { clearTimeout(timer); face(''); cur = null; } };
+})();
 const newId = () => [...crypto.getRandomValues(new Uint8Array(10))].map(x => x.toString(16).padStart(2, '0')).join('');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
 let shown = []; // 화면의 승강기마다 치수 줄. LiftView가 쓴다
-const pair = (a, b) => a && b ? `${cm(a)}<i> × </i>${cm(b)}` : '<i>정보 없음</i>';
+// 이용자가 잰 값으로 바뀐 숫자. 숫자 자체에 색을 깔아, 아래 글과 대조하지 않아도 어느 것인지 보인다. 바로 아래에는 바뀌기 전 값만 적는다.
+const changed = (r, i) => !!r.was && r.was[i - 6] !== r[i];
+const sized = (r, i, title, unit = '') => { const one = k => changed(r, k) ? `<mark>${cm(r[k])}</mark>` : cm(r[k]), old = [i, i + 1].filter(k => changed(r, k)), was = old.map(k => r.was[k - 6]).filter(Boolean);
+  return `<div><small>${title}</small><b>${r[i] && r[i + 1] ? `${one(i)}<i> × </i>${one(i + 1)}` : '<i>정보 없음</i>'}${unit}</b>${old.length ? `<small class="fixed">이용자 실측${was.length ? `, 기존 ${old.length > was.length ? (r.was[i - 6] ? '폭 ' : i === 6 ? '높이 ' : '깊이 ') : ''}${was.map(cm).join('×')}` : ''}</small>` : ''}</div>`; };
 function card(rows, floor, name, box, extra = '', old = false) {
   const r = rows[0], stops = floor ? LiftSearch.stopsAt(r, floor) : true, warn = [];
   if (stops === false) warn.push(`${floor}층에는 서지 않는 승강기입니다.`);
@@ -1812,15 +1868,15 @@ function card(rows, floor, name, box, extra = '', old = false) {
   if (small || huge || (r[6] && r[8] && r[6] > r[8])) warn.push('치수가 잘못 등록된 것 같습니다. 현장에서 확인해 주세요.');
   // 건물명은 제목과 다를 때만 적는다.
   const names = [...new Set(rows.map(x => x[0]))].filter(x => x !== name).slice(0, 3);
-  const kind = /자동차/.test(r[5]) ? '자동차용 ' : /(^|\/)화물/.test(r[5]) ? '화물용 ' : ''; // 나머지 종류(승객용, 장애인용 등)는 설치프로에게 차이가 없어 아래에 적는다
+  const kind = /자동차/.test(r[5]) ? '자동차용 ' : /(^|\/)화물/.test(r[5]) ? '화물용 ' : ''; // 나머지 종류(승객용, 장애인용 등)는 이용자에게 차이가 없어 아래에 적는다
   const places = rows.map(x => String(x[3])).sort(LiftSearch.byNum), few = places.slice(0, 8).map(x => `<span>${esc(x)}</span>`).join(', ') + (places.length > 8 ? ` 외 ${places.length - 8}대` : '');
   const size = r.slice(6, 10), j = box && LiftView.judge(box, r), i = shown.push(r) - 1, title = `${kind}승강기 ${rows.length}대`, near = !!box?.p && !shown.near && flips(box, r);
   if (near) shown.near = true; // 승강기가 여러 가지여도 한 번만 적는다
   // 박스를 넣지 않았으면 승강기만 보인다. 판단이 있으면 그 문장이 제목이 된다.
   const head = j ? `<p class="count">${title}</p><h3 class="verdict ${j.level}">${j.text.replace(/\.$/, '')}</h3>` : `<h3 class="verdict">${title}</h3>`;
   const facts = [['적재하중', `${r[10] ? num(r[10]) + 'kg' : '정보 없음'}${r[11] ? ', ' + r[11] + '명' : ''}`], ['운행 층', esc(LiftSearch.floorText(r[12]) || r[12] || '정보 없음')], ['종류', esc(r[5] || '정보 없음').replace(/\//g, ', ')], ['설치 위치', few], ...(names.length ? [['건물명', esc(names.join(', '))]] : [])];
-  return `<article class="lift"><div class="stage">${head}${warn.map(w => `<p class="warn">${w}</p>`).join('')}${j ? `${old ? '<div class="prev"><div class="boxrow"><p class="count was">이전에 입력한 박스</p><button type="button" class="text" data-act="boxdel" aria-label="이전에 입력한 박스 삭제">삭제</button></div>' : ''}<button type="button" class="boxline" data-act="box">${called(box)} ${boxText(box).replace(/×/g, '×<wbr>')}${DOWN}</button>${old ? '</div>' : ''}` : ''}${extra}${plan(size, j)}${j ? j.level ? `<button type="button" class="see glass" data-sim="${i}" aria-label="${LiftView.NAME}, 반입 모습 보기">${LiftView.NAME}</button>` : '' : '<button type="button" class="put glass" data-act="box">박스 입력</button>'}</div>${near ? '<section class="near"><h3>3cm 차이로 답이 바뀝니다</h3><p>박스에 적힌 크기로 다시 확인해 주세요.</p><button type="button" class="big" data-act="box">박스 크기 입력</button></section>' : ''}
-<div class="nums"><div><small>문 폭과 높이</small><b>${pair(r[6], r[7])}</b></div><div><small>내부 폭과 깊이</small><b>${pair(r[8], r[9])}<i> cm</i></b></div></div>${r.was ? `<p class="checked"><b>현장에서 확인한 치수입니다.</b> 공공데이터에 등록된 값은 ${['문 폭', '문 높이', '내부 폭', '내부 깊이'].map((t, k) => r.was[k] === r[6 + k] ? '' : `${t} ${r.was[k] ? cm(r.was[k]) + 'cm' : '없음'}`).filter(Boolean).join(', ')}입니다.</p>` : ''}
+  return `<article class="lift"><div class="stage">${head}${warn.map(w => `<p class="warn">${w}</p>`).join('')}${j ? `${old ? '<div class="prev"><div class="boxrow"><p class="count was">이전에 입력한 박스</p><button type="button" class="text" data-act="boxdel" aria-label="이전에 입력한 박스 삭제">삭제</button></div>' : ''}<button type="button" class="boxline" data-act="box">${called(box)} ${boxText(box).replace(/×/g, '×<wbr>')}${DOWN}</button>${old ? '</div>' : ''}` : ''}${extra}${plan(size, j, false, r.was)}${j ? j.level ? `<button type="button" class="see glass" data-sim="${i}" aria-label="${LiftView.NAME}, 반입 모습 보기">${LiftView.NAME}</button>` : '' : '<button type="button" class="put glass" data-act="box">박스 입력</button>'}</div>${near ? '<section class="near"><h3>3cm 차이로 답이 바뀝니다</h3><p>박스에 적힌 크기로 다시 확인해 주세요.</p><button type="button" class="big" data-act="box">박스 크기 입력</button></section>' : ''}
+<div class="nums">${sized(r, 6, '문 폭과 높이')}${sized(r, 8, '내부 폭과 깊이', '<i> cm</i>')}</div>
 <dl>${facts.map(([a, b]) => `<div${a === '건물명' || places.length > 2 && /종류|위치/.test(a) ? ' class="wide"' : ''}><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></article>`;
 }
 // 고른 동의 승강기를 크기가 같은 것끼리 묶어, 먼저 볼 순서로 놓는다.
@@ -1858,20 +1914,20 @@ function building(g, dong, floor) {
   // 냉장고처럼 두꺼운 박스는 포장을 벗겨 옮기기도 하므로, 박스로 안 들어갈 때 벗긴 크기로도 볼 수 있게 알린다.
   const bare = box && Math.min(box.w, box.t) >= 550 && cards.some(c => LiftView.stuck(box, c[0])) ? '<div class="tell old"><span>박스째로는 들어가지 않습니다. 포장을 벗겨 옮긴다면 벗긴 크기에 보호매트 두께를 더해 입력해 주세요.</span><button type="button" class="text" data-act="box">입력</button></div>' : '';
   const rough = box?.p && !shown.near && !bare ? '<div class="tell old"><span>제품의 대표 크기로 확인했습니다. 박스에 적힌 크기를 입력하면 더 정확합니다.</span><button type="button" class="text" data-act="box">입력</button></div>' : '';
-  const after = box && cards.some(c => LiftView.judge(box, c[0]).level) ? `<section class="after"><h3>실제로는 어땠나요?</h3><small>${feed.on ? `누르면 앱 운영자에게 전달됩니다. 운영자가 확인한 결과는 이 건물을 찾는 ${OTHERS}에게도 이름 없이 보입니다.` : `다음에 이 건물을 찾으면 알려 드립니다.${outbox.on ? ' 누르면 결과가 앱 운영자에게 전달됩니다.' : ''}`}</small><div>${[[1, '들어갔습니다'], [0, '안 들어갔습니다']].map(([v, t]) => `<button type="button" data-real="${v}" aria-pressed="${!!mine && +mine.ok === v}">${t}</button>`).join('')}</div></section>` : '';
+  const after = box && cards.some(c => LiftView.judge(box, c[0]).level) ? `<section class="after"><h3>실제로는 어땠나요?</h3><small>${feed.on ? '이름 없이 전달되고 공유됩니다' : outbox.on ? '누른 결과는 앱 운영자에게 전달됩니다' : '다음에 이 건물을 찾으면 알려 드립니다'}</small><div>${[[1, '들어갔습니다'], [0, '안 들어갔습니다']].map(([v, t]) => `<button type="button" data-real="${v}" aria-pressed="${!!mine && +mine.ok === v}"><span>${t}</span><i class="spin"></i>${TICK}</button>`).join('')}</div></section>` : '';
   return head + `${tell}${mixed}${lifts}${rough}${bare}${after}
-<p class="foot">${box && cards.some(c => LiftView.stuck(box, c[0])) ? '박스가 들어가지 않으면 사다리차가 필요할 수 있습니다. ' : ''}${box ? '문이 가운데에 있다고 보고 계산했습니다. ' : ''}내부 높이는 정보에 없고, 표시된 크기도 실제와 다를 수 있습니다. 반입 전 현장에서 확인해 주세요.</p>${status && status.kind !== 'bad' ? line(' end') : ''}${tellBox()}`;
+<p class="foot lines">${[box && cards.some(c => LiftView.stuck(box, c[0])) && '안 들어가면 사다리차가 필요할 수 있습니다', box && '문이 가운데 있다고 보고 계산했습니다', '내부 높이는 정보에 없습니다', '실제와 다를 수 있으니 확인해 주세요'].filter(Boolean).map(t => `<span>${t}</span>`).join(' ')}</p>${status && status.kind !== 'bad' ? line(' end') : ''}${tellBox()}`;
 }
 function setReal(ok) {
   const g = now.group, dong = dongNow(), ours = LiftSearch.pick(g, dong).matched ? dong : null, key = realKey(g, ours), box = boxes.get(), b = pack(box), l = real.all(), i = l.findIndex(x => x.key === key && same(x.b, b)), old = i < 0 ? null : l.splice(i, 1)[0];
   const undo = old && old.ok === ok, id = old?.id || (undo ? '' : newId()); // 모으기 전에 남긴 것은 번호가 없다. 지워도 보내지 않는다
-  if (!undo) l.unshift({ key, b, ok, id, t: Date.now() });
+  if (!undo) l.unshift({ key, b, ok, id, t: Date.now(), name: g.name, addr: g.address, dong: ours || '' });
   real.put(l);
+  draw(true); undo ? follow.drop() : follow.start(id, 'real');
   if (id) sendReal(id, b, undo ? -1 : +ok, box.p ? `${box.p} 대표 크기` : '');
-  draw(true);
   // 대표 크기로 보았으면 박스를 앞에 둔 지금 진짜 크기를 묻는다. 결과는 이미 남겼으므로 답하지 않아도 된다.
   if (box.p && !undo) { asking = { id, ok, p: box.p }; return sheet.open('real'); }
-  hint(undo ? '표시를 지웠습니다.' : outbox.on ? '저장했습니다.' : '이 휴대폰에만 저장했습니다.');
+  if (undo) hint('표시를 지웠습니다');
 }
 // 반입 결과 하나를 시트로 보낸다. 같은 번호로 다시 보내면 그 줄이 바뀐다. note는 판단 문장 뒤에 괄호로 적혀, 대표 크기인지 시트에서 알 수 있다.
 function sendReal(id, b, answer, note) {
@@ -1882,8 +1938,8 @@ function sendReal(id, b, answer, note) {
 function realBox(x) {
   const { id, ok, p } = asking, was = pack(boxes.get()), b = pack(LiftFit.lay(x)), l = real.all(), one = l.find(y => y.id === id);
   if (one) real.put([{ ...one, b }, ...l.filter(y => y !== one && !(y.key === one.key && same(y.b, b)))]);
+  useBox(x); follow.start(id, 'real');
   sendReal(id, b, +ok, same(b, was) ? `${p} 대표 크기, 고치지 않음` : p);
-  useBox(x); hint('박스 크기까지 저장했습니다.');
 }
 // 잘못된 정보 신고. 누르면 신고 글을 복사하고 안내를 보인 뒤, 버튼으로 카카오톡 채팅방을 연다. 층과 호수는 넣지 않는다.
 // 받는 곳을 바꿀 때는 이 주소만 바꾼다. 앱은 open.kakao.com과 pf.kakao.com(채널) 주소만 연다(MainActivity.chat).
@@ -1930,9 +1986,9 @@ function sendFix() {
   if (!next.some(Boolean)) return bad('지금 표시된 치수와 같습니다.');
   // 이미 정정된 칸은 그대로 둔 채 새로 잰 칸만 바뀌게, 정정된 값도 함께 보낸다
   const now4 = next.map((n, i) => n || (Math.abs(x.show[i] - x.was[i]) >= .06 ? x.show[i] : 0)), dong = LiftSearch.pick(g, dongNow()).matched ? dongNow() : '', key = realKey(g, dong) + x.was.join(), old = told.all().find(y => y.key === key), id = old?.id || newId();
-  told.put([{ key, id }, ...told.all().filter(y => y !== old && y.key !== key)]);
+  told.put([{ key, id, t: Date.now(), name: g.name, addr: g.address, dong, was: x.was, now: now4 }, ...told.all().filter(y => y !== old && y.key !== key)]);
+  sheet.shut(); follow.start(id, 'size');
   outbox.add({ type: 'size', id, day: today(), name: g.name, addr: g.address, dong: dong || '', was: x.was, now: now4, app: window.LiftNative?.version?.() || '웹' });
-  sheet.shut(); hint('신고했습니다. 운영자가 확인하면 모두에게 반영됩니다.');
 }
 const dateOf = r => DATE[(r.group || r.groups?.[0])?.sido] || SET.places[0].open;
 const elsewhere = () => now.sure ? '' : `<div class="else"><p class="soft">${esc(AREA(now.sidos || myArea()))}에서 검색한 결과입니다.</p><button type="button" class="big calm" data-act="area">다른 지역에서 검색</button></div>`;
@@ -2060,10 +2116,33 @@ function help() {
     ['주소 여러 곳을 한 번에', '여러 주소를 줄을 바꿔 복사한 뒤 붙여넣으면 한 화면에서 함께 확인할 수 있습니다. 한 번에 12곳까지 됩니다.'],
     ['다른 지역 검색', '지역 이름을 함께 입력하면 고른 지역이 아니어도 찾을 수 있습니다. 자주 찾는 지역은 더보기의 <b>검색 지역</b>에서 바꿀 수 있습니다.'],
     ['최근 확인한 현장', '한 번 본 건물은 처음 화면에 하루 동안 남습니다. 누르면 바로 다시 열립니다.'],
-    ['실제 결과 남기기', '반입을 마친 뒤 <b>들어갔습니다</b>나 <b>안 들어갔습니다</b>를 눌러 두면, 다음에 같은 건물을 찾을 때 알려 드립니다. ' + (feed.on ? OTHERS + '가 남긴 결과도 운영자가 확인하면 이름 없이 함께 보입니다. 결과는 계산을 고치는 데도 쓰입니다.' : outbox.on ? '결과는 앱 운영자에게도 전달되어 계산을 고치는 데 쓰입니다.' : '이 휴대폰에만 저장됩니다.')],
-    ['치수가 실제와 다를 때', '건물 화면 맨 아래의 <b>잘못된 정보 신고</b>를 눌러 주세요. ' + (feed.on ? '직접 잰 치수를 입력하면 운영자가 확인한 뒤 모두의 화면에 반영됩니다.' : '신고 내용이 복사되면 카카오톡 채팅창에 붙여넣어 보내 주세요.')],
+    ['실제 결과 남기기', '반입을 마친 뒤 <b>들어갔습니다</b>나 <b>안 들어갔습니다</b>를 눌러 두면, 다음에 같은 건물을 찾을 때 알려 드립니다. 남긴 것은 더보기의 <b>내가 남긴 기록</b>에 모입니다. ' + (feed.on ? OTHERS + '가 남긴 결과도 운영자가 확인하면 이름 없이 함께 보입니다. 결과는 계산을 고치는 데도 쓰입니다.' : outbox.on ? '결과는 앱 운영자에게도 전달되어 계산을 고치는 데 쓰입니다.' : '이 휴대폰에만 저장됩니다.')],
+    ['치수가 실제와 다를 때', '건물 화면 맨 아래의 <b>잘못된 정보 신고</b>를 눌러 주세요. ' + (feed.on ? '직접 잰 치수를 입력하면 운영자가 확인한 뒤 모두의 화면에 반영됩니다. 이용자가 잰 값으로 바뀐 숫자에는 <mark>색</mark>을 칠해 보여 드립니다.' : '신고 내용이 복사되면 카카오톡 채팅창에 붙여넣어 보내 주세요.')],
     ...(LiftLive.app && !IOS ? [['다른 앱에서 바로 검색', '주소를 길게 눌러 선택한 뒤, 메뉴에서 <b>승강기 검색</b>을 눌러 주세요. 메뉴에 없으면 점 세 개(더보기)를 눌러 주세요.']] : [])];
   return `${first.map(([t, how, pic], i) => `<section class="step"><h3><span class="n">${i + 1}</span>${t}</h3><p>${how}</p><div class="pic" aria-hidden="true">${pic}</div></section>`).join('')}${part('더 알아보기', `<div class="group">${more.map(([t, how]) => fold(t, '', `<p>${how}</p>`)).join('')}</div>`)}<button type="button" class="big" data-act="start">검색하러 가기</button>`;
+}
+// 내가 남긴 기록. 로그인이 없으므로 이 휴대폰에서 남긴 것만 보인다. 반영됐는지는 시트에서 받은 것 가운데 내 번호가 있는지로 안다.
+// 반영하지 않기로 한 것은 따로 알 수 없어, 2주가 지나면 '확인 중' 대신 '전달됨'으로 적는다.
+const FORTNIGHT = 14 * 864e5, DIMS = ['문 폭', '문 높이', '내부 폭', '내부 깊이'];
+function stateOf(x, kind) {
+  if (!x.id || !outbox.on) return ['', '저장됨'];
+  if (outbox.has(x.id)) return ['care', '전송 대기'];
+  const f = feed.one(x.id);
+  if (f && (kind === 'real' ? f[5] === +x.ok : !x.now || like(f[4], x.now))) return ['good', '반영됨'];
+  return ['', feed.on && x.t && Date.now() - x.t < FORTNIGHT ? '확인 중' : '전달됨'];
+}
+const myAll = () => [...told.all().map(x => [x, 'size']), ...real.all().map(x => [x, 'real'])];
+// 더보기에 적는 말. 새로 반영된 것이 있으면 그것을 먼저 알리고, 페이지를 열면 본 것으로 친다.
+function myNews() { const l = myAll().map(([x, k]) => [x, stateOf(x, k)[1]]), a = l.filter(([x, s]) => s === '반영됨' && !x.saw).length, b = l.filter(([, s]) => s === '확인 중').length; return a ? `새로 반영 ${a}건` : b ? `확인 중 ${b}건` : ''; }
+function records() {
+  const day = t => { const d = new Date(t); return t ? `${d.getFullYear() === new Date().getFullYear() ? '' : d.getFullYear() + '년 '}${d.getMonth() + 1}월 ${d.getDate()}일` : ''; };
+  const row = (x, kind, i) => { const [c, s] = stateOf(x, kind), [flat, d] = x.key.split('|'), dong = x.dong ?? (kind === 'real' ? d : ''), name = esc(x.name || flat);
+    const what = kind === 'real' ? `<b class="${x.ok ? 'good' : 'bad'}">${x.ok ? '들어감' : '안 들어감'}</b> ${boxText(x.b).slice(0, -2)}` : x.now ? x.now.map((v, k) => v && Math.abs(v - x.was[k]) >= .06 ? `${DIMS[k]} ${v}` : '').filter(Boolean).join(', ') + 'cm' : '실제 치수 신고';
+    return `<button type="button" class="rec" data-rec="${kind},${i}"><span><b class="who"><span>${name}</span>${dong ? `<span>${esc(dong)}동</span>` : ''}</b><small>${what}</small></span><span class="end"><b class="${c}">${s}</b><small>${day(x.t)}</small></span></button>`; };
+  const sizes = told.all(), reals = real.all(), box = (t, l, k) => l.length ? part(t, `<div class="group">${l.map((x, i) => row(x, k, i)).join('')}</div>`) : '';
+  const html = sizes.length + reals.length ? box('치수 신고', sizes, 'size') + box('반입 결과', reals, 'real') + (feed.on ? `<p class="foot">반영된 기록은 ${OTHERS}에게도 보입니다</p>` : '') : '<div class="empty"><h2>남긴 기록이 없습니다</h2><p>반입 결과와 치수 신고가 여기에 모입니다</p></div>';
+  for (const [l, k] of [[told, 'size'], [real, 'real']]) if (l.all().some(x => !x.saw && stateOf(x, k)[1] === '반영됨')) l.put(l.all().map(x => stateOf(x, k)[1] === '반영됨' ? { ...x, saw: 1 } : x));
+  return html;
 }
 // '2026.12.22~12.23'. 지역마다 받은 날이 달라 처음과 끝만 적는다.
 function gotDates() {
@@ -2074,12 +2153,12 @@ const part = (title, body) => `<section class="part"><h3>${title}</h3>${body}</s
 const facts = list => `<dl class="facts">${list.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
 const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-link><span>${text}</span>${NEXT}</a>`;
 // 앱 정보. 맨 위에 이름과 버전, 그 아래에 승강기 정보와 개인정보. 앱 문의처와 기록 모두 삭제는 더보기 판에 있어 여기에 되풀이하지 않는다.
-const about = () => { const v = window.LiftNative?.version?.() || '0.58', app = !!window.LiftNative?.version;
+const about = () => { const v = window.LiftNative?.version?.() || '0.62', app = !!window.LiftNative?.version;
   return `<section class="about"><img src="${document.querySelector('#brand img').src}" width="76" height="76" alt=""><h2>엘베핏</h2><p class="soft">${STORE ? '버전' : app ? '시험용 앱' : '시험용 웹'} ${esc(v)}</p>${app ? `<button type="button" class="chip" data-act="check"${checking === 'wait' ? ' disabled' : ''}>업데이트 확인</button><p class="soft" role="status">${checking === 'wait' ? '확인 중입니다.' : checking || '승강기 정보는 자동으로 업데이트됩니다.'}</p>` : ''}</section>`; };
 const info = () => about() +
   part('승강기 정보', `<div class="group">${facts([['제공', '한국승강기안전공단'], ['기준일', gotDates()], ['지역', esc(LABEL)]])}${STORE ? link(SOURCE, '승강기 정보 출처 보기') : ''}</div><p class="sub">공공데이터로 만든 앱이며 공공기관의 공식 앱이 아닙니다. 승강기 내부 높이는 정보에 없고, 표시된 크기도 실제와 다를 수 있으니 반입 전 현장에서 확인해 주세요.</p>`) +
   part('개인정보', `<p class="lead">${outbox.on ? '이름과 전화번호, 호수는 보내지 않습니다. ' : ''}${LiftLive.app && (!STORE || LiftLive.builtIn) ? '' : outbox.on ? '검색하려고 입력한 주소도 외부로 보내지 않습니다.' : '입력한 주소는 외부로 보내지 않습니다.'}</p><div class="group">` +
-    fold('이 휴대폰에 남는 것', '최근 검색, 박스 크기, 반입 결과', `<p>최근 검색은 하루 뒤 삭제됩니다. ${STORE ? '최근 검색에 호수는 남기지 않습니다.' : '호수는 저장하지 않습니다.'}</p><p>입력한 박스 크기와 실제로 들어갔는지 누른 결과는 직접 삭제할 때까지 남습니다. 더보기의 <b>기록 모두 삭제</b>로 한 번에 지울 수 있습니다.</p>`) +
+    fold('이 휴대폰에 남는 것', feed.on ? '최근 검색, 박스 크기, 남긴 기록' : '최근 검색, 박스 크기, 반입 결과', `<p>최근 검색은 하루 뒤 삭제됩니다. ${STORE ? '최근 검색에 호수는 남기지 않습니다.' : '호수는 저장하지 않습니다.'}</p><p>입력한 박스 크기와 실제로 들어갔는지 누른 결과는 직접 삭제할 때까지 남습니다. 더보기의 <b>기록 모두 삭제</b>로 한 번에 지울 수 있습니다.</p>${feed.on ? '<p>치수를 신고하면 건물 이름과 주소, 입력한 치수도 함께 남습니다.</p>' : ''}`) +
     (outbox.on ? fold('앱 운영자에게 전달되는 것', feed.on ? '반입 결과나 치수를 남길 때만' : '반입 결과를 남길 때만', `<p>결과를 누르면 건물 주소와 동, 승강기와 박스 크기, 선택한 제품(TV 인치 등), 앱의 판단, 결과, 날짜가 전달됩니다.</p>${feed.on ? `<p>치수를 신고하면 건물 주소와 동, 입력한 치수, 날짜가 전달됩니다.</p><p>운영자가 확인한 반입 결과와 치수는 ${OTHERS}에게도 누가 남겼는지 표시하지 않고 보입니다.</p>` : ''}<p>이미 전달된 결과는 앱에서 기록을 삭제해도 남습니다.</p>`) : '') +
     (LiftLive.app && (!STORE || LiftLive.builtIn) ? fold('최신 정보를 확인할 때', '건물 이름만 전송', `<p>최신 정보를 확인할 때는 건물 이름만 ${STORE ? '조회' : '공공데이터'} 서버로 보냅니다.</p>`) : '') +
     `${STORE && LiftNative.privacy() ? link(LiftNative.privacy(), '개인정보처리방침') : ''}</div>`) +
@@ -2217,6 +2296,7 @@ function paint(still) {
   if (st.v === 'home') { out.innerHTML = home(); $('where').innerHTML = where(); $('area').hidden = !chosen(); $('area').innerHTML = esc(AREA(myArea())) + DOWN; }
   else if (st.v === 'help') out.innerHTML = help();
   else if (st.v === 'info') out.innerHTML = info();
+  else if (st.v === 'mine') out.innerHTML = records();
   else if (r.kind === 'many') out.innerHTML = many();
   else if (r.kind === 'broken') out.innerHTML = blank('승강기 정보를 불러오지 못했습니다', unread(r.why), 'reload', '다시 시도');
   else if (r.kind === 'load') out.innerHTML = loading(`${esc(AREA(r.sidos))} 정보를 불러오는 중`, !(r.p.dong || r.p.road || r.p.lot), true);
@@ -2515,7 +2595,7 @@ q.addEventListener('paste', e => {
   submit(LiftSearch.several(t).length > 1 ? t : q.value.slice(0, a) + LiftSearch.clean(t) + q.value.slice(b));
 });
 let hintTimer;
-const hint = t => { clearTimeout(hintTimer); $('hint').hidden = true; $('hint').textContent = t; if (!t) return; $('hint').offsetWidth; $('hint').hidden = false; hintTimer = setTimeout(() => { $('hint').hidden = true; }, t.length < 12 ? 2400 : 4200); };
+const hint = (t, mark = '') => { clearTimeout(hintTimer); $('hint').hidden = true; $('hint').innerHTML = mark; $('hint').append(t); if (!t) return; $('hint').offsetWidth; $('hint').hidden = false; hintTimer = setTimeout(() => { $('hint').hidden = true; }, mark.includes('spin') ? 9000 : t.length < 12 || mark ? 2400 : 4200); };
 async function paste() {
   let t = '';
   try { t = window.LiftNative ? LiftNative.clipboard() : await navigator.clipboard.readText(); }
@@ -2567,6 +2647,7 @@ out.addEventListener('click', e => {
     else { q.value = x.text; go({ v: 'q', q: x.text, done: true }); render(true); }
   }
   else if (d.real) setReal(!!+d.real);
+  else if (d.rec) { const [k, i] = d.rec.split(','), x = (k === 'real' ? real : told).all()[i], at = x && (x.addr || x.key.split('|')[0]).replace(/\(.*/, '').trim(), dong = x && (x.dong ?? (k === 'real' ? x.key.split('|')[1] : '')); if (x) submit(at + (dong ? ` ${dong}동` : '')); }
   else if (d.recent) {
     const r = recent.all()[d.recent]; if (!r) return render();
     const text = r.name + (r.dong ? ` ${r.dong}동` : '');
@@ -2627,7 +2708,8 @@ const sheet = (() => {
   function open(kind) {
     if (busy && !$('pop').hidden) popup(false);
     if (!on()) from = document.activeElement;
-    clearTimeout(timer); e.classList.remove('cut'); $('dim').classList.remove('cut'); e.innerHTML = VIEWS[kind](); e.dataset.kind = kind; e.scrollTop = 0; e.style.removeProperty('--pull');
+    clearTimeout(timer); e.classList.remove('cut'); $('dim').classList.remove('cut'); e.innerHTML = VIEWS[kind](); e.dataset.kind = kind; e.scrollTop = 0; if (kind === 'more' && [...e.querySelectorAll('[data-mode]')].some(b => b.scrollWidth > b.clientWidth)) e.querySelector('.modes').classList.add('tight'); // 글씨가 커서 못 들어가면 '시스템'으로 줄인다
+    e.style.removeProperty('--pull');
     e.setAttribute('aria-label', e.querySelector('h3').textContent);
     if (!on()) { e.offsetWidth; body.add('sheeting'); behind(true); }
     if (kind === 'box' || kind === 'real' || kind === 'size') boxReady(kind === 'size' ? FIXES : BOXES); else if (kind === 'hello') { e.tabIndex = -1; e.focus({ preventScroll: true }); } else (e.querySelector('[aria-pressed=true]') || e.querySelector('button'))?.focus({ preventScroll: true });
@@ -2655,11 +2737,16 @@ const sheet = (() => {
   for (const n of ['pointerup', 'pointercancel']) e.addEventListener(n, x => { if (y0 == null) return; const d = x.clientY - y0; y0 = null; e.classList.remove('drag'); if (n === 'pointerup' && (d > 110 || speed > .6 && d > 20)) shut(); e.style.removeProperty('--pull'); });
   return { open, shut, on, el: e };
 })();
+// 화면 모드. 고른 것은 index.html 맨 위의 liftMode가 기억하고 바로 바꾼다.
+const MODES = [['system', '시스템<span> 설정</span>'], ['light', '라이트'], ['dark', '다크']];
+const modes = () => { const on = Math.max(0, MODES.findIndex(m => m[0] === liftMode())); return `<div class="group look"><p>${SUN}<span>화면 모드</span></p><div class="modes" role="radiogroup" aria-label="화면 모드" data-on="${on}"><i></i>${MODES.map(([k, t], i) => `<button type="button" role="radio" data-mode="${k}" aria-checked="${i === on}">${t}</button>`).join('')}</div></div>`; };
+const SUN = icon('M12 3.500a8.500 8.500 0 1 0 0 17zM12 3.500a8.500 8.500 0 0 1 0 17M12 8h4.500M12 12h6M12 16h4.500');
+const NOTE = icon('M7 3.500h10a2 2 0 0 1 2 2v15l-3.500-2.200-3.500 2.200-3.500-2.200L5 20.500v-15a2 2 0 0 1 2-2zM9 8.500h6M9 12.500h6');
 function moreSheet() {
   const item = (act, i, t, s = '') => `<button type="button" data-do="${act}">${i}<span>${t}</span>${s ? `<small>${s}</small>` : ''}</button>`;
   const group = (...l) => `<div class="group">${l.join('')}</div>`;
   // 자주 쓰는 것, 안내, 삭제로 나눈다. 되돌릴 수 없는 삭제는 다른 것을 누르다 잘못 누르지 않게 맨 아래에 따로 둔다.
-  return `<div class="grab"><h3>더보기</h3></div><div class="menu">${group(item('area', PIN, '검색 지역', esc(chosen() ? AREA(myArea()) : '선택 안 함')), LiftAdd.kind() ? item('add', PLUS, '홈 화면에 추가') : '')}${group(item('help', HELP, '사용 방법'), `<a href="${CHAT}" target="_blank" rel="noopener noreferrer" data-chat>${TALK}<span>앱 문의처</span><small>카카오톡</small></a>`, item('info', INFO, '앱 정보', esc(window.LiftNative?.version ? LiftNative.version() : '0.58')))}${group(item('wipe', BIN, '기록 모두 삭제'))}</div>`;
+  return `<div class="grab"><h3>더보기</h3></div><div class="menu">${group(item('area', PIN, '검색 지역', esc(chosen() ? AREA(myArea()) : '선택 안 함')), item('mine', NOTE, TITLE.mine, myNews()), LiftAdd.kind() ? item('add', PLUS, '홈 화면에 추가') : '')}${modes()}${group(item('help', HELP, '사용 방법'), `<a href="${CHAT}" target="_blank" rel="noopener noreferrer" data-chat>${TALK}<span>앱 문의처</span><small>카카오톡</small></a>`, item('info', INFO, '앱 정보', esc(window.LiftNative?.version ? LiftNative.version() : '0.62')))}${group(item('wipe', BIN, '기록 모두 삭제'))}</div>`;
 }
 function dongSheet() {
   const g = now.group, on = dongNow(), chip = (v, t) => `<button type="button" data-dong="${esc(v)}" aria-pressed="${v ? v === on : !g.dongList.includes(on)}">${esc(t)}</button>`;
@@ -2709,22 +2796,23 @@ sheet.el.addEventListener('click', e => {
     const [p, ...v] = GOODS[d.good], [w, h, t] = v.map(x => x * 10); good = { w, h, t, p };
     BOXES.forEach((k, i) => { $(k).value = v[i]; }); cell = 'boxw'; whole = true; $('boxw').focus({ preventScroll: true }); $('boxw').select(); spoil();
   }
-  else if (d.do === 'later') { sheet.shut(); hint(outbox.on ? '결과를 저장했습니다.' : '이 휴대폰에만 저장했습니다.'); }
+  else if (d.do === 'later') { sheet.shut(); }
   else if ('dong' in d) setDong(d.dong);
   else if (d.area) pickArea(d.area);
   else if (d.pick) { picked = +d.pick; sheet.open('size'); }
   else if (d.do === 'kakao') { sheet.shut(); sendReport(); }
   else if (d.do === 'boxdel') useBox(null);
   else if (d.do === 'area') sheet.open('area');
+  else if (d.mode) { const l = [...b.parentNode.querySelectorAll('button')]; liftMode(d.mode); b.parentNode.dataset.on = l.indexOf(b); for (const x of l) x.setAttribute('aria-checked', x === b); }
   else if (d.do === 'close') sheet.shut();
   else if (d.do === 'add' || d.do === 'addask') addNow();
   else if (d.do === 'addout') LiftAdd.outside();
   else if (d.do === 'adddone') { LiftAdd.hide('done'); sheet.shut(); if (st.v === 'home') redraw(); }
-  else if (d.do === 'help' || d.do === 'info') { if (st.v === d.do) return sheet.shut(); go({ v: d.do }, !(st.v in TITLE)); render(); }
+  else if (d.do === 'help' || d.do === 'info' || d.do === 'mine') { if (st.v === d.do) return sheet.shut(); go({ v: d.do }, !(st.v in TITLE)); render(); }
   else if (d.do === 'wipe') {
     // 되돌릴 수 없으니 한 번 더 누르게 한다
     if (!b.classList.contains('bad')) { b.classList.add('bad'); b.querySelector('span').innerHTML = '한 번 더 누르면 모두 삭제합니다'; return; }
-    recent.put([]); used.put([]); real.put([]); told.put([]); outbox.clear(); boxes.put(null); seen = null; undo = null; sheet.shut(); if (st.v === 'home' || now?.kind === 'building' || now?.kind === 'many') redraw(); hint('최근 검색, 박스 크기, 반입 결과를 모두 삭제했습니다.');
+    recent.put([]); used.put([]); real.put([]); told.put([]); outbox.clear(); boxes.put(null); seen = null; undo = null; sheet.shut(); if (st.v === 'home' || now?.kind === 'building' || now?.kind === 'many' || st.v === 'mine') redraw(); hint('기록을 모두 삭제했습니다');
   }
 });
 sheet.el.addEventListener('submit', e => {
