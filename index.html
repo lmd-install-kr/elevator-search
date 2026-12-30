@@ -106,6 +106,7 @@ main{padding-top:16px;padding-bottom:48px}.home main{padding-top:0}.home.up main
 .undo{display:flex;align-items:center;gap:12px;margin-top:16px;padding:4px 8px 4px 20px;border-radius:28px;background:var(--fill);font-size:16px}.undo span{flex:1}.undo .text{padding:0 12px;color:var(--ink)}
 /* 홈 화면에 추가(add.js) */
 .add{padding:4px 18px 4px 16px;gap:8px}.add .go{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:650}.add img{flex:none;border-radius:8px}.add .del{min-height:48px}
+#sheet:focus{outline:none}.hello{position:relative;padding:26px 0 0;text-align:center}.hello::before{content:"";position:absolute;top:-2px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--fill2)}.hello .round{position:absolute;right:-6px;top:0;color:var(--soft)}.hello img{display:block;margin:0 auto 18px;border-radius:19px;box-shadow:0 8px 28px var(--shade)}.hello h3{font-size:28px;font-size:min(28px,7.8vw);line-height:1.3;letter-spacing:-.035em;white-space:nowrap}.hello p{margin-top:6px}.hello .big{margin-top:24px}
 .adds{list-style:none;margin:0;padding:0}.adds li{display:flex;align-items:center;gap:16px;padding:8px;font-size:17px}.adds li>span:last-child{flex:1}.adds b{font-weight:700}.pics{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:56px;min-height:56px;padding:12px 0;border-radius:18px;background:var(--fill)}
 /* 큰 단추와 안내 */
 .big{display:block;width:100%;min-height:56px;border-radius:24px;background:var(--key);color:var(--onkey);font-weight:700;padding:0 16px;margin-top:16px}.big+.big{margin-top:8px}a.big{line-height:56px;text-align:center;text-decoration:none}.big.calm{background:var(--fill);color:var(--ink)}
@@ -1515,6 +1516,9 @@ const LiftAdd = (() => {
   return { kind, ask, hide, apple,
     // 처음 화면에 줄을 보일지. 안드로이드 크롬은 이미 추가했으면 창을 주지 않으므로, 창이 없으면 줄도 보이지 않는다.
     get show() { const k = kind(); return !!k && k !== 'android' && !off(); },
+    // 하단 시트로 권할지. 모두 두 번까지이고, 두 번째는 일주일 뒤다. 한 줄을 닫았거나 이미 추가한 분에게는 권하지 않는다.
+    get again() { if (!this.show) return false; try { const [n, t] = (localStorage.getItem('addseen') || '0 0').split(' ').map(Number); return !n || (n < 2 && Date.now() - t > 7 * 864e5); } catch { return false; } },
+    seen() { try { localStorage.setItem('addseen', +(localStorage.getItem('addseen') || '0').split(' ')[0] + 1 + ' ' + Date.now()); } catch {} },
     on(a, b) { changed = a; added = b; },
     // 브라우저로 열면 안내가 바로 이어지게 #add를 붙인다. 카카오가 공식으로 약속한 주소는 아니라 손으로 여는 방법도 함께 적는다.
     outside: () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.origin + location.pathname + '#add'); } };
@@ -1628,9 +1632,10 @@ function go(next, push = true) {
 }
 const back = () => seek(false) || (st.d > 0 ? history.back() : (go({ v: 'home' }, false), q.value = '', render()));
 let skip = null; // 되돌린 칸에서 다시 그리지 않고 할 일
+let extra = false; // 저절로 올라온 시트를 위해 넣은 한 칸. 뒤로 가기가 웹을 닫지 않고 시트만 닫게 한다(invite)
 let viewOut = false; // 반입 모습 화면이 닫히는 중
 // 웹에서 판을 연 채 뒤로 가면 앱처럼 판만 닫는다. 앱의 뒤로 버튼은 appBack이 먼저 받는다.
-addEventListener('popstate', e => { const f = skip; skip = null; if (f) { LiftView.hide(); return f(); } if (LiftView.on() && !viewOut) { viewOut = true; return motion.sim(() => { viewOut = false; LiftView.hide(); }); } LiftView.hide(); if (sheet.on()) { history.pushState(st, ''); return void sheet.shut(); } motion.swiped(e.hasUAVisualTransition); save(); st = e.state || { v: 'home', d: 0 }; if (q.value !== (st.q || '')) { q.value = st.q || ''; q.blur(); } render(); });
+addEventListener('popstate', e => { const f = skip; skip = null; if (f) { LiftView.hide(); return f(); } if (LiftView.on() && !viewOut) { viewOut = true; return motion.sim(() => { viewOut = false; LiftView.hide(); }); } LiftView.hide(); if (sheet.on()) { if (extra) extra = false; else history.pushState(st, ''); return void sheet.shut(); } motion.swiped(e.hasUAVisualTransition); save(); st = e.state || { v: 'home', d: 0 }; if (q.value !== (st.q || '')) { q.value = st.q || ''; q.blur(); } render(); });
 window.appBack = () => { if (LiftView.on()) { history.back(); return true; } if (sheet.shut() || seek(false)) return true; if (st.v === 'home' && aim) { q.blur(); return true; } if (st.d > 0) { history.back(); return true; } if (st.v !== 'home') { back(); return true; } return false; };
 
 // 최근 검색. 이 휴대폰에만 두고 하루가 지나면 지운다. 호수는 남기지 않는다.
@@ -2001,6 +2006,23 @@ async function addNow() {
   if (LiftAdd.kind() !== 'ask') return sheet.open('add');
   const yes = await LiftAdd.ask(); if (sheet.on()) sheet.shut(); if (!yes && st.v === 'home') redraw();
 }
+const HELLO = ['엘베핏, 앱처럼 더 편하게', '홈 화면에 추가하면 아이콘 한 번으로 열려요.']; // 하단 시트의 제목과 설명. 여기만 고치면 된다
+// 첫 결과를 보고 처음 화면으로 돌아왔을 때 한 번 권한다. 그냥 닫으면 일주일 뒤 한 번만 더 보인다(LiftAdd.again).
+const addHello = () => `<div class="hello"><button type="button" class="round" data-do="close" aria-label="닫기">${CROSS}</button><img src="${document.querySelector('#brand img').src}" width="76" height="76" alt=""><h3>${HELLO[0]}</h3><p class="soft">${HELLO[1]}</p><button type="button" class="big" data-do="addask">홈 화면에 추가</button></div>`;
+let saw = false, inviting;
+function invite() {
+  clearTimeout(inviting);
+  if (st.v === 'many' || st.v === 'b' || st.v === 'q') { if (now?.kind === 'many' || (now?.kind === 'building' && now.group.rows)) saw = true; }
+  if (st.v !== 'home' || !saw || !chosen() || !LiftAdd.again) return;
+  // 화면이 넘어오는 움직임이 끝난 뒤에 올린다. 그사이 다른 것을 누르거나 검색칸에 넣기 시작했으면 다음에 돌아왔을 때 보인다.
+  inviting = setTimeout(() => {
+    if (st.v !== 'home' || aim || q.value || document.activeElement === q || sheet.on() || document.hidden || !LiftAdd.again) return;
+    LiftAdd.seen(); history.pushState(st, ''); extra = true; sheet.open('hello');
+    // 글씨를 크게 쓰는 휴대폰에서도 제목이 한 줄에 들어가게 줄인다.
+    const h = sheet.el.querySelector('h3'); for (let n = parseFloat(getComputedStyle(h).fontSize); n > 17 && h.scrollWidth > h.clientWidth; n--) h.style.fontSize = n - 1 + 'px';
+    if (h.scrollWidth > h.clientWidth) h.style.whiteSpace = 'normal';
+  }, 700);
+}
 let touched = false; // 화면을 만지기 시작한 뒤에는 줄을 끼워 넣지 않는다. 누르려던 것이 밀리지 않게.
 addEventListener('pointerdown', () => { touched = true; }, { capture: true, once: true });
 LiftAdd.on(() => { if (sheet.on()) { if (sheet.el.dataset.kind === 'add') sheet.open('add'); } else if (window.liftReady && st.v === 'home' && !touched && !aim) draw(true); },
@@ -2167,7 +2189,7 @@ function stick() {
   // 자리를 직접 재면 화면을 넘길 때 배치를 한 번 더 계산해 느려지므로 휴대폰이 알려 주는 값을 쓴다
   stuck = new IntersectionObserver(l => put(l[l.length - 1].boundingClientRect.top < 14), { rootMargin: '-14px 0px 0px 0px', threshold: 1 }); stuck.observe(b);
 }
-function draw(still) { paint(still); stick(); }
+function draw(still) { paint(still); stick(); invite(); }
 // 그리기만 한다. still이면 움직임 없이 바꾼다.
 function paint(still) {
   frame();
@@ -2583,20 +2605,21 @@ const sheet = (() => {
   const e = $('sheet'), body = document.body.classList, on = () => body.contains('sheeting');
   let from = null, timer;
   const behind = off => { for (const x of document.body.children) if (x !== e && x.id !== 'dim' && x.id !== 'hint' && !/SCRIPT|STYLE/.test(x.tagName)) x.inert = off; };
-  const VIEWS = { box: boxSheet, real: boxSheet, dongs: dongSheet, size: sizeSheet, area: () => `<div class="grab"><h3>검색 지역</h3></div><p class="soft" style="padding:0 8px">자주 찾는 지역을 선택해 주세요. 다른 지역은 지역 이름을 함께 입력하면 찾을 수 있습니다.</p>${areaList()}`, more: moreSheet, add: addSheet };
+  const VIEWS = { box: boxSheet, real: boxSheet, dongs: dongSheet, size: sizeSheet, area: () => `<div class="grab"><h3>검색 지역</h3></div><p class="soft" style="padding:0 8px">자주 찾는 지역을 선택해 주세요. 다른 지역은 지역 이름을 함께 입력하면 찾을 수 있습니다.</p>${areaList()}`, more: moreSheet, add: addSheet, hello: addHello };
   function open(kind) {
     if (busy && !$('pop').hidden) popup(false);
     if (!on()) from = document.activeElement;
     clearTimeout(timer); e.classList.remove('cut'); $('dim').classList.remove('cut'); e.innerHTML = VIEWS[kind](); e.dataset.kind = kind; e.scrollTop = 0; e.style.removeProperty('--pull');
     e.setAttribute('aria-label', e.querySelector('h3').textContent);
     if (!on()) { e.offsetWidth; body.add('sheeting'); behind(true); }
-    if (kind === 'box' || kind === 'real' || kind === 'size') boxReady(kind === 'size' ? FIXES : BOXES); else (e.querySelector('[aria-pressed=true]') || e.querySelector('button'))?.focus({ preventScroll: true });
+    if (kind === 'box' || kind === 'real' || kind === 'size') boxReady(kind === 'size' ? FIXES : BOXES); else if (kind === 'hello') { e.tabIndex = -1; e.focus({ preventScroll: true }); } else (e.querySelector('[aria-pressed=true]') || e.querySelector('button'))?.focus({ preventScroll: true });
     if (kind === 'dongs') { const c = e.querySelector('[aria-pressed=true]'); if (c && c.dataset.dong !== '' && c.offsetTop > e.clientHeight * .6) e.scrollTop = c.offsetTop - e.clientHeight / 2; }
   }
   // 닫았으면 true
   // moving이면 화면이 바뀌는 움직임과 함께 닫는다. 그때는 내려가는 모습을 그 움직임(index.html의 sheet)이 맡는다.
   function shut(moving) {
     if (!on()) return false;
+    if (extra) { extra = false; skip = () => {}; history.back(); }
     e.classList.toggle('cut', !!moving && motion.moving); $('dim').classList.toggle('cut', !!moving && motion.moving);
     body.remove('sheeting'); behind(false); good = asking = null; e.contains(document.activeElement) && document.activeElement.blur();
     if (from && from.isConnected && from !== q) from.focus({ preventScroll: true });
@@ -2673,6 +2696,7 @@ sheet.el.addEventListener('click', e => {
   else if (d.do === 'kakao') { sheet.shut(); sendReport(); }
   else if (d.do === 'boxdel') useBox(null);
   else if (d.do === 'area') sheet.open('area');
+  else if (d.do === 'close') sheet.shut();
   else if (d.do === 'add' || d.do === 'addask') addNow();
   else if (d.do === 'addout') LiftAdd.outside();
   else if (d.do === 'adddone') { LiftAdd.hide('done'); sheet.shut(); if (st.v === 'home') redraw(); }
