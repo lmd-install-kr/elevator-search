@@ -77,9 +77,9 @@ body:not(.home) #bar::before{content:"";position:absolute;z-index:-1;left:0;righ
 #midname{flex:0 1 auto;min-width:0;height:48px;padding:0 10px 0 18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:650}#mid .chip{flex:none;min-height:44px;padding:0 12px 0 16px;font-size:15px}
 /* 물방울. 막대가 검색칸으로 늘고 줄 때만 두 칸의 바탕과 옛 글자를 대신한다(.pour).
    사파리는 오려 내기(clip-path), 흐림(filter), 유리(backdrop-filter)를 함께 움직이면 네모난 잔상을 남긴다. 여기서는 바탕색과 그림자뿐인 둥근 판의 자리와 크기, 글자의 투명도만 움직인다. */
-#drop{display:none;position:absolute;margin:0;border-radius:26px;background:var(--drop);box-shadow:0 8px 28px var(--shade);pointer-events:none;contain:layout}.pour #drop{display:block}
-#drop span{position:absolute;left:18px;right:64px;top:50%;margin-top:-14px;line-height:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:650}#drop.out span{font-size:17px;font-weight:500}
-#drop b{position:absolute;right:2px;top:2px;bottom:2px;display:flex;align-items:center;gap:4px;padding:0 12px 0 16px;border-radius:24px;font-size:15px;font-weight:650;white-space:nowrap;background:var(--fill)}#drop b.need{background:var(--key);color:var(--onkey)}#drop.out b{padding:0 14px;font-size:16px}#drop b .i{width:18px;height:18px}
+#drop{display:none;position:absolute;left:0;top:0;width:100%;height:0;margin:0;pointer-events:none}.pour #drop{display:block}#drop>*{position:absolute;left:0;top:0;transform-origin:0 0}#drop u{border-radius:26px;box-shadow:0 8px 28px var(--shade)}#drop i{width:52px;height:52px;border-radius:26px;background:var(--drop)}#drop i.m{border-radius:0}
+#drop span{line-height:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:650}#drop.out span{font-size:17px;font-weight:500}
+#drop b{display:flex;align-items:center;gap:4px;padding:0 12px 0 16px;border-radius:24px;font-size:15px;font-weight:650;white-space:nowrap;background:var(--fill)}#drop b.need{background:var(--key);color:var(--onkey)}#drop.out b{padding:0 14px;font-size:16px}#drop b .i{width:18px;height:18px}
 .pour .field,.pour #mid,.pour #more{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:1}.pour .field,.pour #mid{background:none;box-shadow:none}.pour #more{background:var(--drop)}
 /* 검색칸(.seek)은 이 막대가 늘어난 것처럼 같은 높이, 같은 글자 자리에서 이어진다. 사라지는 것들은 자리만 비우고 옅어진다(ui.js의 seek). */
 .res .field{height:48px;padding:0 2px 0 18px;border-radius:24px}.seek #more{position:absolute;right:0;top:0;visibility:hidden;pointer-events:none}
@@ -138,23 +138,19 @@ dl{gap:18px 16px}dl>div{display:block}dt{font-size:15px;color:var(--soft)}dd{mar
 .lift{display:flow-root;margin:0 -8px;padding:0 8px;content-visibility:auto;contain-intrinsic-size:auto 612px}.lift+.lift{margin-top:28px}
 .after{margin-top:32px}.after>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.after button{min-height:52px;padding:0 8px;border-radius:18px;background:var(--raise);font-weight:650}.after button[aria-pressed=true]{background:var(--key);color:var(--onkey)}
 .chat{margin-top:16px}
-/* 결과 화면 아래의 유리 막대. 아래로 내리면 단추들이 합쳐져 오른쪽의 동그란 단추(검색) 하나가 되고, 위로 올리면 다시 펼쳐진다.
-   폭을 바꾸면 매 프레임 배치를 다시 계산해 끊기고, 폭과 위치가 따로 움직여 옆으로 튄다. 그래서 크기는 그대로 두고 둥근 틀 두 개(.hold는 오른쪽 끝, .skin은 왼쪽 끝)를 밀어 겹친 곳만 보인다.
-   움직이는 것은 transform과 opacity뿐이고 시간과 곡선(--go)이 모두 같아야 한다. */
-#dock{--go:.36s cubic-bezier(.32,.72,0,1);position:fixed;z-index:2;left:50%;width:212px;margin-left:-106px;bottom:calc(16px + env(safe-area-inset-bottom));height:48px;pointer-events:none}
-#dock .hold,#dock .skin{height:48px;overflow:hidden;border-radius:24px;transition:transform var(--go)}
-#dock .skin{position:relative;display:flex;padding:0 4px;pointer-events:auto;box-shadow:none}
-#dock .skin::after,#dock .cap{content:"";position:absolute;top:0;bottom:0;pointer-events:none;border:1px solid var(--rim)}
-#dock .skin::after{left:0;right:24px;border-right:0;border-radius:24px 0 0 24px}#dock .cap{right:0;width:24px;border-left:0;border-radius:0 24px 24px 0;transition:transform var(--go)}
-#dock .shade{position:absolute;top:0;left:0;width:212px;height:48px;border-radius:24px;box-shadow:0 3px 14px var(--shade),0 1px 3px #0000001f;transition:opacity .18s .2s}
-/* 그림자는 틀 밖에 그려야 해서 따로 둔다. 펼친 그림자는 제자리에서 사라지고, 동그란 그림자는 오른쪽 끝을 따라간다. */
-#dock .one{left:auto;right:0;width:48px;opacity:0;transition:transform var(--go),opacity .12s}
-#dock button{flex:none;width:68px;height:48px;transition:transform var(--go),opacity .2s,visibility .36s}#dock button:active .i{transform:scale(.86)}#dock .i{transition:transform .2s}
-.mini #dock .hold,.mini #dock .one{transform:translateX(calc(50vw - 122px))}.mini #dock .skin{transform:translateX(164px)}.mini #dock .cap{transform:translateX(-164px)}
-.mini #dock .shade{opacity:0;transition:opacity .06s}.mini #dock .one{opacity:1;transition:transform var(--go),opacity .2s .08s}.mini #dock button{opacity:0;visibility:hidden}.mini #dock #docksearch{opacity:1;visibility:inherit;transform:translateX(-82px)}
-@media(prefers-reduced-motion:reduce){#dock *,#mid{transition:none!important}button:active{transform:none}#hint{animation:none}}
+/* 결과 화면 아래의 유리 막대. 맨 위에서는 아이콘 아래에 이름이 있고, 아래로 내리면 이름이 사라지며 높이 48로 작아진다. 위로 올리면 돌아온다.
+   크기를 바꾸면 매 프레임 배치를 다시 계산해 끊긴다. 그래서 막대 전체를 줄이고(--s) 아이콘은 그만큼 키워(--i) 제 크기로 둔다. 움직이는 것은 transform과 opacity뿐이다.
+   값은 높이 60 기준이고, 휴대폰 글씨가 커서 막대가 높아지면 ui.js의 dock()이 다시 정한다. */
+#dock{--go:.32s cubic-bezier(.32,.72,0,1);--s:.8;--i:1.25;--y:9px;position:fixed;z-index:2;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none;transform-origin:50% 100%;transition:transform var(--go)}
+#dock[hidden]{display:none}
+#dock .skin{display:flex;padding:0 6px;border-radius:30px;pointer-events:auto;box-shadow:0 3px 14px var(--shade),0 1px 3px #0000001f,inset 0 0 0 1px var(--rim)}
+#dock button{flex:none;min-width:86px;min-height:60px;padding:9px 6px 8px;display:flex;flex-direction:column;align-items:center;font-size:13px;line-height:17px;font-weight:650;white-space:nowrap}
+#dock .i{flex:none;transition:transform var(--go)}#dock b{margin-top:2px;font-weight:inherit;transition:opacity .2s .08s}#dock button:active{opacity:.55}
+#dock.bare b{display:none}#dock.bare button{min-width:68px;min-height:48px;padding:12px 6px}
+.mini #dock{transform:scale(var(--s))}.mini #dock .i{transform:translateY(var(--y)) scale(var(--i))}.mini #dock b{opacity:0;transition:opacity .1s}
+@media(prefers-reduced-motion:reduce){#dock,#dock *,#mid{transition:none!important}button:active{transform:none}#hint{animation:none}}
 .busy #dock,.sheeting #dock,.seek #dock{visibility:hidden;opacity:0}
-.docked main{padding-bottom:100px}
+.docked main{padding-bottom:112px}
 /* 아래에서 올라오는 판: 박스 크기, 동, 지역, 더보기 */
 #dim{position:fixed;inset:0;z-index:5;background:var(--dim);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}.sheeting #dim{opacity:1;visibility:visible;transition:opacity .3s}
 #sheet{position:fixed;z-index:6;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom) + var(--kb,0px));max-width:560px;max-height:calc(100% - 48px - var(--kb,0px));margin:auto;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:10px 16px 16px;border-radius:38px;background:var(--sheet);transform:translateY(calc(100% + 60px));visibility:hidden;transition:transform .44s var(--move),visibility 0s .44s}#sheet::-webkit-scrollbar{display:none}
@@ -206,8 +202,8 @@ details:not(.note){margin-top:12px}summary::-webkit-details-marker{display:none}
 [data-way] .sheeting #sheet{view-transition-name:sheet}[data-way] .sheeting #dim{view-transition-name:dim}#sheet.cut,#dim.cut{transition:none}
 ::view-transition-group(dim){z-index:8}::view-transition-group(sheet){z-index:9}::view-transition-old(dim):only-child{animation:vf0 .24s ease-out both}::view-transition-old(sheet):only-child{animation:down .36s cubic-bezier(.32,.72,0,1) both}@keyframes down{to{transform:translateY(calc(100% + 60px))}}
 /* 반입 모습 화면: 뒤 화면은 그대로 두고 그림 판만 커진다 */
-[data-way=sim]::view-transition-old(root),[data-way=sim]::view-transition-new(root){animation:none}[data-way=sim]::view-transition-group(shot){z-index:10}
-[data-way=sim]::view-transition-image-pair(shot){background:var(--stage)}
+[data-way=sim]::view-transition-old(root),[data-way=sim]::view-transition-new(root){animation:none}[data-way=sim]::view-transition-group(shot){z-index:10;overflow:visible;transform-origin:0 0}
+[data-way=sim]::view-transition-image-pair(shot){background:var(--stage);border-radius:36px}
 /* 작은 그림이 큰 그림 판으로 커진다 */
 ::view-transition-group(shot){z-index:3;overflow:clip;border-radius:36px}::view-transition-old(shot),::view-transition-new(shot){width:100%;height:100%;object-fit:cover}
 ::view-transition-new(shot):only-child{animation:vf .2s .07s ease-out both}[data-way=sim]::view-transition-old(shot),[data-way=sim]::view-transition-new(shot){height:auto}[data-way=sim]::view-transition-old(shot){animation:vf0 .1s ease-out both}[data-way=sim]::view-transition-new(shot){animation:vf .22s .07s ease-out both}
@@ -226,7 +222,7 @@ position:fixed;inset:0;z-index:7;overflow-x:hidden;overflow-y:auto;overscroll-be
 #sim .tabs{order:3;position:relative;display:flex;margin-top:4px;padding:5px;border-radius:30px}#sim .tabs button{position:relative;flex:1;min-height:50px;padding:0 4px;font-weight:650}#sim .tabs button[aria-pressed=true]{color:var(--onkey)}
 /* 고른 자리로 미끄러지는 표시. .flow가 없으면(움직임 줄이기, 느린 휴대폰) 바로 옮겨 간다. */
 #sim .tabs i{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:25px;background:var(--key)}#sim .tabs[data-on="1"] i{transform:translateX(100%)}.flow #sim .tabs i{transition:transform .32s cubic-bezier(.32,.72,0,1)}
-#simwarn{order:4;flex:none;overflow:hidden;max-height:0;text-align:center}.flow #simwarn{transition:max-height .32s cubic-bezier(.32,.72,0,1)}#simwarn p{padding-top:12px;font-size:15px;color:var(--soft2)}
+#simwarn{order:4;flex:none;overflow:hidden;text-align:center}#simwarn[aria-hidden=true]{display:none}#simwarn p{padding-top:12px;font-size:15px;color:var(--soft2)}
 #simplay{order:5;flex:none;min-height:52px;font-weight:650}#sim .foot{order:6;margin-top:0;text-align:center}
 .ruler{position:absolute;visibility:hidden;font-size:100px;line-height:1;width:0;overflow:hidden}
 body.sim{overflow:hidden}
@@ -246,12 +242,12 @@ if (navigator.standalone === true && !matchMedia('(prefers-reduced-motion:reduce
 <div id="top" class="in"><b id="brand"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOmE0NmE4MDkyLWY5OTktNDZiNC1iMTc0LTQ3YzI2NTAzNzRlMgAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNoqCQoKzppSQmsLXNhobohvwAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6OTA2MDQxZmItNzY0Ni00MGM2LTg0OWMtODNiODNkMjMxOTVlbHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaNZy2J2rrHwhir8U5TcpaFUAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIHS+qQdIhkkzvzr3Z5hCKFEKhlmitGQREG49iQApLGGYpGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2gczcjFYa6jMcO8dlpxnvGqAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFggIOEO01uRJLAf1kYwVYHVsQJMx4+LHCmaY1T1RIfUzKpkbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTphNDZhODA5Mi1mOTk5LTQ2YjQtYjE3NC00N2MyNjUwMzc0ZTIvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDo5ODM4MzNlNS01N2U1LTRjMjEtOTY5Zi1lZGY2OWQ5Y2QyNGVyY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggdL6pB0iGSTO/OvdnmEIoUQqGWaK0ZBEQbj2JACksYZiiY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYIAUwFp+8+sz1TYK7h/ySqFEeZcE00Q61eWDWQVgT4OZaomN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYIFzBfy6iMEMzdNGkPX1h9Um0hMKE7btt3fT5zUQ/ZvswdGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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" alt="" width="32" height="32">엘베핏</b><button type="button" class="chip glass" id="area" data-act="area" hidden></button><button type="button" class="round glass" data-act="more" aria-label="더보기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 16h14"/></svg></button></div>
 <div id="hero" class="in"><h1>어느 현장으로 가세요?</h1><p>승강기 문과 내부 크기를 알려 드립니다.</p></div>
 <div id="where" class="in" hidden></div>
-<header id="bar"><div class="tools"><div id="drop" aria-hidden="true"><span></span><b></b></div>
+<header id="bar"><div class="tools"><div id="drop" aria-hidden="true"><u></u><u></u><i></i><i class="m"></i><i></i><span></span><b></b></div>
 <button id="back" type="button" class="round glass" aria-label="뒤로"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button><h2 id="title" aria-level="1"></h2><div id="mid" class="glass"><button type="button" id="midname"></button><button type="button" class="chip" id="midpick" aria-haspopup="dialog"></button></div>
 <div class="field glass"><button type="button" id="look" aria-label="검색칸으로 이동" tabindex="-1"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.200 16.200L20.500 20.500M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"/></svg></button><input id="q" type="search" aria-label="아파트 이름이나 주소" placeholder="아파트 이름이나 주소" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="clear" type="button" aria-label="입력 내용 삭제" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="paste" type="button">붙여넣기</button><button id="search" type="button">검색</button></div>
 <button type="button" id="more" class="round glass" data-act="more" aria-label="더보기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 16h14"/></svg></button></div></header>
 <main class="in" id="out"></main>
-<nav id="dock" aria-label="도구" hidden><i class="shade"></i><i class="shade one"></i><div class="hold"><div class="skin glass"><button type="button" id="dockbox" aria-label="박스 크기 입력"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.300v9.400L12 21l-8-4.300V7.300zM4.300 7.500L12 11.700l7.700-4.200M12 11.700V21M8 5.200l8 4.400"/></svg></button><button type="button" id="docksearch" aria-label="검색칸 열기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.200 16.200L20.500 20.500M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"/></svg></button><button type="button" id="dockpaste" aria-label="복사한 주소로 검색"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 4.500A1.500 1.500 0 0 1 10.500 3h3A1.500 1.500 0 0 1 15 4.500V6H9zM9 12h6M9 16h4"/></svg></button><i class="cap"></i></div></div></nav>
+<nav id="dock" aria-label="도구" hidden><div class="skin glass"><button type="button" id="dockbox"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.300v9.400L12 21l-8-4.300V7.300zM4.300 7.500L12 11.700l7.700-4.200M12 11.700V21M8 5.200l8 4.400"/></svg><b>박스 입력</b></button><button type="button" id="docksearch"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.200 16.200L20.500 20.500M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"/></svg><b>검색</b></button><button type="button" id="dockpaste" aria-label="붙여넣기, 복사한 주소로 검색"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 4.500A1.500 1.500 0 0 1 10.500 3h3A1.500 1.500 0 0 1 15 4.500V6H9zM9 12h6M9 16h4"/></svg><b>붙여넣기</b></button></div></nav>
 <div id="pop" class="glass" role="status" hidden><div class="plate"><i class="spin"></i><div><b>검색 중 <span id="popsec" aria-hidden="true"></span></b><span id="poptext"></span></div><button type="button" id="popstop">취소</button></div></div>
 <div id="dim"></div><section id="sheet" role="dialog" aria-modal="true" aria-label="선택"></section>
 <p id="hint" role="status" hidden></p>
@@ -1403,11 +1399,14 @@ const LiftView = (() => {
     now = { p, go, lean, inside: w.inside && !high, left: w.left, high, wide, v, scene: { box: { L, T, H }, side: !!pose, door: row[6], dh, W: row[8], D: row[9], off: 0 } };
     $('simpose').hidden = !flat(box); press('simpose', pose);
   }
-  // 고른 표시(i)는 옆으로 미끄러지고, 설명서 안내는 펼쳐진다. 움직임은 view.css가 정한다.
+  // 고른 표시(i)는 옆으로 미끄러지고, 설명서 안내는 아래에서 나타난다.
   function press(id, k) {
     $(id).dataset.on = k;
     for (const e of $(id).querySelectorAll('button')) e.setAttribute('aria-pressed', +e.dataset.v === k);
-    if (id === 'simpose') { const w = $('simwarn'); w.style.maxHeight = k ? w.scrollHeight + 'px' : 0; w.setAttribute('aria-hidden', !k); }
+    if (id === 'simpose') { const w = $('simwarn'), was = w.getAttribute('aria-hidden') !== 'false', old = $(id).getBoundingClientRect().top; w.setAttribute('aria-hidden', !k);
+      // 자리는 바로 바꾸고, 밀려난 만큼을 transform으로 옮겨 온다. 높이를 움직이면 장면마다 그림까지 다시 그려 끊긴다.
+      const d = old - $(id).getBoundingClientRect().top;
+      if (d && was === !!k && document.documentElement.classList.contains('flow')) { const o = { duration: 320, easing: 'cubic-bezier(.32,.72,0,1)' }; for (const e of [$('simslide'), $(id)]) e.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], o); if (k) w.animate([{ opacity: 0, transform: `translateY(${d}px)` }, { opacity: 1, transform: 'none' }], o); } }
   }
   // 어느 자세로도 들어가지 않을 때만 붙인다
   const ladder = () => stuck(box, row) ? '<br>사다리차가 필요할 수 있습니다.' : '';
@@ -1957,7 +1956,7 @@ function help() {
   const more = [
     ['주소 여러 개', '여러 현장의 주소를 한꺼번에 복사해 붙여넣으면 한 화면에서 함께 확인할 수 있습니다. 주소마다 줄을 바꿔 주세요. 한 번에 12곳까지 됩니다.'],
     ['승강기 그림', '승강기를 위에서 내려다본 그림입니다. 위쪽 숫자가 폭, 옆쪽 숫자가 깊이이고 아래쪽 열린 곳이 문입니다. 박스 양옆의 숫자는 남는 자리입니다.'],
-    ['아래쪽 버튼', '검색 결과 화면 아래에 있습니다. 화면을 내리면 검색 버튼만 남고, 올리면 다시 나옵니다.', [['dockbox', '박스 크기 입력'], ['docksearch', '새로 검색'], ['dockpaste', '복사한 주소로 검색']].map(([id, t]) => `<span class="key">${$(id).innerHTML}${t}</span>`).join('')],
+    ['아래쪽 버튼', '검색 결과 화면 아래에 있습니다. 화면을 내리면 이름이 사라지고 작아집니다. 올리면 다시 커집니다.', [['dockbox', '박스 크기 입력'], ['docksearch', '새로 검색'], ['dockpaste', '복사한 주소로 검색']].map(([id, t]) => `<span class="key">${$(id).firstElementChild.outerHTML}${t}</span>`).join('')],
     ['실제 결과 남기기', '반입을 마친 뒤 <b>들어갔습니다</b>나 <b>안 들어갔습니다</b>를 눌러 두면, 다음에 같은 건물을 찾을 때 알려 드립니다. ' + (feed.on ? OTHERS + '가 남긴 결과도 운영자가 확인하면 이름 없이 함께 보입니다. 결과는 계산을 고치는 데도 쓰입니다.' : outbox.on ? '결과는 앱 운영자에게도 전달되어 계산을 고치는 데 쓰입니다.' : '이 휴대폰에만 저장됩니다.')],
     ...(feed.on ? [['치수가 다를 때', '건물 화면 맨 아래의 <b>잘못된 정보 신고</b>를 누르고 직접 잰 치수를 입력해 주세요. 운영자가 확인하면 모두의 화면에 반영됩니다.']] : []),
     ...(LiftLive.app && !IOS ? [['다른 앱에서 바로 검색', '주소를 길게 눌러 선택한 뒤, 메뉴에서 <b>승강기 검색</b>을 눌러 주세요. 메뉴에 없으면 점 세 개(더보기)를 눌러 주세요.', '<span class="menu2"><span>복사</span><span>모두 선택</span><b>승강기 검색</b></span>']] : [])];
@@ -2021,6 +2020,20 @@ const motion = (() => {
   // View를 누른 그림 판. 여는 동안 화면이 새로 그려졌으면 같은 차례의 것을 찾는다
   let nth = 0;
   const stage = () => { const e = out.querySelectorAll('.stage')[nth]; return e && seen(e) ? e : null; };
+  // 휴대폰은 이름 붙인 것의 폭과 높이까지 움직이는데, 크기는 화면 계산을 거쳐야 해서 60Hz에 묶이고 밀린다.
+  // 자리만(View는 자리와 배율만) 움직이게 바꾸면 화면 계산 없이 120Hz로 움직인다.
+  function light() {
+    for (const a of document.getAnimations()) {
+      const p = a.effect?.pseudoElement; if (!/^::view-transition-group\(/.test(p)) continue;
+      try {
+        const from = a.effect.getKeyframes()[0]; if (!from?.width) continue;
+        const w = parseFloat(from.width), now = a.currentTime; a.currentTime = a.effect.getComputedTiming().endTime;
+        const s = getComputedStyle(root, p), to = s.transform, W = parseFloat(s.width); a.currentTime = now;
+        const big = /\(shot\)$/.test(p) && root.dataset.way === 'sim'; if (!W || !to || to === 'none' || !big && Math.abs(w - W) > 1) continue;
+        a.effect.setKeyframes([{ transform: from.transform + (big ? ` scale(${w / W})` : ''), easing: from.easing }, { transform: to + (big ? ' scale(1)' : '') }]);
+      } catch { /* 바꾸지 못하면 휴대폰이 하던 대로 둔다 */ }
+    }
+  }
   // way: next와 back은 화면 전체를 옆으로 밀고, near는 같은 화면의 일부만, sim은 그림 판이 커진다
   function start(way, fn) {
     const mark = () => { if (way === 'sim') name(LiftView.on() ? $('sim') : stage(), 'shot'); else if (way === 'near') parts(); };
@@ -2037,13 +2050,13 @@ const motion = (() => {
       if (way === 'sim') mine();
     }));
     // 움직임은 0.32초다. 휴대폰이 끝났다고 알려 주지 않아도 덮인 그림이 화면에 남지 않게 늦어도 1초 뒤에는 걷어 낸다.
-    t.ready.then(() => { pace(t); setTimeout(() => { if (active === t) { t.cut = true; t.skipTransition(); } }, 1000); }, () => {}); t.updateCallbackDone.catch(e => setTimeout(() => { throw e; }));
+    t.ready.then(() => { light(); pace(t); setTimeout(() => { if (active === t) { t.cut = true; t.skipTransition(); } }, 1000); }, () => {}); t.updateCallbackDone.catch(e => setTimeout(() => { throw e; }));
     t.finished.catch(() => {}).then(() => { if (active !== t) return; active = null; clear(); delete root.dataset.way; });
   }
   // 움직이는 동안 한 장면이 평균 45ms를 넘으면(초당 22장 미만) 버벅인 것으로 센다.
   function pace(t) {
-    // 자료를 기다리는 동안 시계가 앞서 가 있으므로, 첫 장면에서 처음으로 되돌린다. 그대로 두면 움직임의 앞부분이 잘린다.
-    requestAnimationFrame(() => { for (const a of document.getAnimations()) if (/^::view-transition/.test(a.effect?.pseudoElement)) a.currentTime = 0; });
+    // 자료를 기다리는 동안 시계가 앞서 가 있으면 첫 장면에서 처음으로 되돌린다. 그대로 두면 움직임의 앞부분이 잘린다. 제때 시작했으면 건드리지 않는다. 되감으면 한 번 멈칫한다.
+    requestAnimationFrame(() => { for (const a of document.getAnimations()) if (/^::view-transition/.test(a.effect?.pseudoElement) && a.currentTime > 50) a.currentTime = 0; });
     let from = 0, to = 0, n = -1, over = false;
     const tick = at => { from = from || at; to = at; n++; if (!over) requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
@@ -2146,6 +2159,16 @@ function lift(on) {
 }
 // 검색칸 밖을 눌렀을 때 얼마나 기다렸다 닫을지. 단추를 눌렀으면 그 단추가 먼저 눌리게 기다리고, 빈 곳이나 글이면 바로 닫는다.
 const touch = { at: -1e4, x: 0, y: 0, key: false, wait: () => touch.key && performance.now() - touch.at < 500 ? 250 : 0 };
+// 아이폰은 칸에 커서가 들어가는 순간의 자리를 보고 화면을 밀어 올린다. 처음 화면의 검색칸은 그때 위로 옮겨 가는 중이라 화면 밖으로 밀려났다.
+// 커서를 직접 넣으면서 밀지 말라고 하면(preventScroll) 밀지 않는다. 그래도 밀렸으면 되돌린다.
+const APPLE = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function grab() { q.focus({ preventScroll: true }); }
+if (APPLE) {
+  q.addEventListener('mousedown', e => { if (document.activeElement === q) return; e.preventDefault(); grab(); q.setSelectionRange(q.value.length, q.value.length); });
+  let since = -1e4; q.addEventListener('focus', () => { since = performance.now(); });
+  const back = () => { if (visualViewport.offsetTop > 1 && visualViewport.scale < 1.01 && performance.now() - since < 1200 && document.body.classList.contains('up')) { scrollTo(0, 1); scrollTo(0, 0); } };
+  if (window.visualViewport) { visualViewport.addEventListener('resize', back); visualViewport.addEventListener('scroll', back); }
+}
 addEventListener('pointerdown', e => { touch.at = performance.now(); touch.x = e.clientX; touch.y = e.clientY; touch.key = !!e.target.closest?.('button,a,input,summary,#bar'); }, true);
 q.addEventListener('focus', () => lift(true));
 // 버튼을 누르느라 나온 것이면 누르기가 끝난 뒤에 내린다. 먼저 내리면 버튼이 손가락 밑에서 달아난다.
@@ -2162,7 +2185,7 @@ function frame() {
 // 건물 화면에서 검색칸을 꺼내고 넣는다. 바뀌었으면 true
 // 위쪽 줄의 막대(없으면 더보기 단추)가 물방울처럼 검색칸으로 늘어나고, 닫으면 그 자리로 줄어든다. cut이면 움직임 없이 바꾼다.
 // 다이나믹 아일랜드처럼 조금 넘쳤다가 제 크기로 돌아온다. 모양은 앞 절반에 거의 끝나 느리게 느껴지지 않는다.
-// 움직이는 것은 둥근 판(#drop)의 자리와 크기, 글자의 투명도뿐이다. 다른 효과를 더하면 사파리에서 잔상이 남으니 WebKit에서 꼭 볼 것(webkit-film.js).
+// 둥근 판(#drop)은 양 끝의 동그라미 둘과 가운데 조각으로 나눠, 자리와 배율(transform), 투명도만 움직인다. 폭을 바꾸면 60Hz에 묶인다. 다른 효과를 더하면 사파리에서 잔상이 남으니 WebKit에서 꼭 볼 것(webkit-film.js).
 let seeking = [];
 function seek(on, cut) {
   const c = document.body.classList, f = document.querySelector('.field'), mid = $('mid'), more = $('more'), pill = $('drop'), same = c.contains('seek') === on;
@@ -2172,19 +2195,26 @@ function seek(on, cut) {
   const flow = !cut && motion.on() && !!f.animate, box = e => e.getBoundingClientRect(), held = c.contains('stuck') && mid.offsetWidth > 0, small = () => box(held ? mid : more), at = flow && box(f.parentNode);
   let a = flow && (on ? small() : box(f)), b;
   if (flow) { // 옛 글자는 물방울 안에서 옅어진다. 단추는 물방울의 오른쪽 끝을 따라간다
-    const [t, k] = pill.children; pill.className = on ? '' : 'out';
+    const [,,,,, t, k] = pill.children; pill.className = on ? '' : 'out';
     t.textContent = on ? held && !mid.classList.contains('only') ? now.group.name : '' : q.value;
-    const m = $('midname'), g = on && held && m.scrollWidth > m.clientWidth ? getComputedStyle(m) : 0; t.style.right = 'auto'; t.style.width = g ? m.clientWidth - parseFloat(g.paddingLeft) - parseFloat(g.paddingRight) + 'px' : on ? 'auto' : box(q).width + 'px'; // 실제 막대와 같은 자리에서 줄인다
+    const m = $('midname'), g = on && held && m.scrollWidth > m.clientWidth ? getComputedStyle(m) : 0; t.style.width = g ? m.clientWidth - parseFloat(g.paddingLeft) - parseFloat(g.paddingRight) + 'px' : on ? 'auto' : box(q).width + 'px'; // 실제 막대와 같은 자리에서 줄인다
     k.innerHTML = on ? held ? $('midpick').innerHTML : '' : '검색'; k.className = !on || $('midpick').classList.contains('need') ? 'need' : ''; k.hidden = on && !held;
   }
   c.toggle('seek', on); if (!on) { q.blur(); q.value = st.q || q.value; }
   if (!flow) return true;
   b = on ? box(f) : small(); c.add('pour');
   const run = (e, k, o) => { const x = e.animate(k, o); seeking.push(x); return x; };
-  const size = (r, x, y, offset, easing = 'ease-in-out') => ({ left: r.left - x - at.left + 'px', top: r.top - y - at.top + 'px', width: r.width + 2 * x + 'px', height: r.height + 2 * y + 'px', offset, easing });
-  const drop = run(pill, [size(a, 0, 0, 0, 'cubic-bezier(.3,.1,.2,1)'), ...(on ? [size(b, 5, 2, .48), size(b, -2, -1, .75)] : [size(b, -5, -2, .48), size(b, 2, 1, .75)]), size(b, 0, 0, 1)], { duration: on ? 440 : 380, fill: 'forwards' });
+  const size = (r, x, y, offset, easing = 'ease-in-out') => ({ x: r.left - x - at.left, y: r.top - y - at.top, w: r.width + 2 * x, h: r.height + 2 * y, offset, easing });
+  const steps = [size(a, 0, 0, 0, 'cubic-bezier(.3,.1,.2,1)'), ...(on ? [size(b, 5, 2, .48), size(b, -2, -1, .75)] : [size(b, -5, -2, .48), size(b, 2, 1, .75)]), size(b, 0, 0, 1)];
+  const move = (e, f) => run(e, steps.map(s => ({ transform: f(s), offset: s.offset, easing: s.easing })), { duration: on ? 440 : 380, fill: 'both' });
+  const [s1, s2, left, mids, right, word, key] = pill.children, D = 52, at2 = (x, y) => `translate(${x}px,${y}px)`; // D는 index.html의 조각 크기
+  for (const [e, r] of [[s1, a], [s2, b]]) Object.assign(e.style, { left: r.left - at.left + 'px', top: r.top - at.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  key.style.height = a.height - 4 + 'px'; const kw = key.offsetWidth;
+  move(left, s => `${at2(s.x, s.y)} scale(${s.h / D})`); move(right, s => `${at2(s.x + s.w - s.h, s.y)} scale(${s.h / D})`);
+  move(word, s => at2(s.x + 18, s.y + s.h / 2 - 14)); move(key, s => at2(s.x + s.w - 2 - kw, s.y + 2));
+  const drop = move(mids, s => `${at2(s.x + s.h / 2, s.y)} scale(${(s.w - s.h) / D},${s.h / D})`);
   const fade = (e, o, duration, delay = 0) => run(e, { opacity: o }, { duration, delay, fill: 'both', easing: 'ease-out' });
-  for (const e of pill.children) fade(e, [1, 0], 120);
+  for (const e of [word, key]) fade(e, [1, 0], 120); fade(s1, [1, 0], 160); fade(s2, [0, 1], 220, 60);
   for (const e of (on ? f : mid).children) fade(e, [0, 1], 170, on ? held ? 80 : 110 : 70);
   // 더보기는 물방울에 합쳐지고, 닫을 때는 떨어져 나오듯 돌아온다
   if (on) { run(more, { opacity: [1, 0], visibility: ['visible', 'visible'] }, { duration: 120, easing: 'ease-out' }); run($('dock'), { opacity: [1, 0], visibility: ['visible', 'visible'] }, { duration: 160, easing: 'ease-out' }); }
@@ -2363,7 +2393,7 @@ function submit(text) {
   const list = text != null && /[\r\n]/.test(text) ? LiftSearch.several(text) : [];
   if (list.length > 1) { q.blur(); q.value = ''; go({ v: 'many', list }, true); return render(); }
   if (text != null) q.value = LiftSearch.clean(list[0] || text);
-  if (!q.value.trim()) { q.focus(); return hint('아파트 이름이나 주소를 입력해 주세요.'); }
+  if (!q.value.trim()) { grab(); return hint('아파트 이름이나 주소를 입력해 주세요.'); }
   q.blur();
   go({ v: 'q', q: q.value, done: true, ...fromHome() }, st.v !== 'q'); render(true);
 }
@@ -2382,7 +2412,7 @@ const hint = t => { clearTimeout(hintTimer); $('hint').hidden = true; $('hint').
 async function paste() {
   let t = '';
   try { t = window.LiftNative ? LiftNative.clipboard() : await navigator.clipboard.readText(); }
-  catch { q.focus(); q.select(); return hint('입력칸을 길게 눌러 붙여넣기를 선택해 주세요.'); }
+  catch { grab(); q.select(); return hint('입력칸을 길게 눌러 붙여넣기를 선택해 주세요.'); }
   if (t.startsWith(REPORT)) t = ''; // 방금 복사한 신고 글은 주소가 아니다
   if (!LiftSearch.clean(t)) return hint('복사한 주소가 없습니다. 주소를 먼저 복사해 주세요.');
   submit(t);
@@ -2390,8 +2420,8 @@ async function paste() {
 $('paste').addEventListener('click', paste);
 $('popstop').addEventListener('click', () => busy?.stop('stopped'));
 $('search').addEventListener('click', () => submit(q.value));
-$('clear').addEventListener('click', () => { clearTimeout(timer); q.value = ''; q.focus(); hint(''); if (st.v !== 'home' && !document.body.classList.contains('seek')) { go({ v: 'home' }, true); render(); } $('clear').hidden = true; document.querySelector('.field').classList.remove('has'); q.focus(); });
-$('look').addEventListener('click', () => q.value.trim() ? submit(q.value) : q.focus());
+$('clear').addEventListener('click', () => { clearTimeout(timer); q.value = ''; grab(); hint(''); if (st.v !== 'home' && !document.body.classList.contains('seek')) { go({ v: 'home' }, true); render(); } $('clear').hidden = true; document.querySelector('.field').classList.remove('has'); grab(); });
+$('look').addEventListener('click', () => q.value.trim() ? submit(q.value) : grab());
 $('back').addEventListener('click', back);
 
 function pickArea(name) {
@@ -2462,8 +2492,15 @@ function dock() {
   const on = now?.kind === 'many' || (now?.kind === 'building' && !!now.group.rows && !now.failed);
   $('dock').hidden = !on;
   document.body.classList.toggle('docked', on);
+  if (!on) return;
+  // 휴대폰 글씨를 크게 쓰면 막대도 높아진다. 작아졌을 때의 높이가 늘 48이 되게 맞추고, 이름이 화면보다 넓으면 아이콘만 둔다.
+  const e = $('dock'), skin = e.firstElementChild, i = skin.querySelector('.i'); e.classList.remove('bare');
+  if (skin.offsetWidth > innerWidth - 16) e.classList.add('bare');
+  const h = skin.offsetHeight; if (!h) return;
+  const b = i.parentNode, top = parseFloat(getComputedStyle(b).paddingTop);
+  e.style.setProperty('--s', 48 / h); e.style.setProperty('--i', h / 48); e.style.setProperty('--y', h / 2 - top - 12 + 'px');
 }
-// 아래로 내리면 하나로 합치고, 위로 올리거나 맨 위에 오면 펼친다. 손가락이 조금 흔들리는 것은 넘긴다.
+// 아래로 내리면 이름을 감추고 작아지고, 위로 올리거나 맨 위에 오면 커진다. 손가락이 조금 흔들리는 것은 넘긴다.
 let lastY = 0;
 addEventListener('scroll', () => {
   const y = Math.max(0, Math.min(scrollY, document.documentElement.scrollHeight - innerHeight));
@@ -2611,7 +2648,7 @@ $('dockbox').addEventListener('click', () => sheet.open('box'));
 $('dockpaste').addEventListener('click', paste);
 // 검색칸을 꺼낸다. 적힌 글을 골라 두어 바로 새로 입력할 수 있다.
 // 위쪽 줄의 아파트 이름도 검색칸처럼 보이므로 누르면 검색칸을 연다
-for (const id of ['docksearch', 'midname']) $(id).addEventListener('click', () => { seek(true); $('clear').hidden = !q.value; frame(); q.focus(); q.select(); });
+for (const id of ['docksearch', 'midname']) $(id).addEventListener('click', () => { seek(true); $('clear').hidden = !q.value; frame(); grab(); q.select(); });
 q.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== q && !busy) seek(false); }, touch.wait()));
 // 커서가 나가기를 기다리면 휴대폰마다 늦어지므로, 다른 곳에서 손을 떼는 순간 닫는다. 밀어서 스크롤한 것은 넘긴다.
 // 닫히며 나타난 단추가 같은 손짓에 눌리지 않게 잠깐 막는다(.shy).
