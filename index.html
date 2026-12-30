@@ -104,6 +104,9 @@ main{padding-top:16px;padding-bottom:48px}.home main{padding-top:0}.home.up main
 .del{width:48px;min-height:56px;margin-right:-18px;color:var(--soft);flex:none}.del .i{width:20px;height:20px}
 .good,.ok{color:var(--good)}.care,.tight,.warn{color:var(--care)}.bad,.no{color:var(--bad)}
 .undo{display:flex;align-items:center;gap:12px;margin-top:16px;padding:4px 8px 4px 20px;border-radius:28px;background:var(--fill);font-size:16px}.undo span{flex:1}.undo .text{padding:0 12px;color:var(--ink)}
+/* 홈 화면에 추가(add.js) */
+.add{padding:4px 18px 4px 16px;gap:8px}.add .go{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:650}.add img{flex:none;border-radius:8px}.add .del{min-height:48px}
+.adds{list-style:none;margin:0;padding:0}.adds li{display:flex;align-items:center;gap:16px;padding:8px;font-size:17px}.adds li>span:last-child{flex:1}.adds b{font-weight:700}.pics{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:56px;min-height:56px;padding:12px 0;border-radius:18px;background:var(--fill)}
 /* 큰 단추와 안내 */
 .big{display:block;width:100%;min-height:56px;border-radius:24px;background:var(--key);color:var(--onkey);font-weight:700;padding:0 16px;margin-top:16px}.big+.big{margin-top:8px}a.big{line-height:56px;text-align:center;text-decoration:none}.big.calm{background:var(--fill);color:var(--ink)}
 .page,.step,.empty,.after{padding:20px;border-radius:28px;background:var(--fill)}.page+.page,.step+.step{margin-top:12px}.page p,.empty p{margin-top:8px}.page p:first-child{margin-top:0}.page p+p>b:first-child{display:inline-block;margin-top:8px}.page .big.calm,.empty .big.calm{background:var(--raise)}
@@ -1485,6 +1488,37 @@ const LiftView = (() => {
   const stuck = (b, r) => tell(b.w, b.h, b.t, r).level === 'no' && !side(b, r);
   return { NAME, judge, stuck, open, hide, on, flat, side };
 })();
+
+// 웹을 휴대폰 홈 화면에 추가하기 쉽게 돕는다. 앱(LiftNative)과 이미 홈 화면에서 연 웹, 컴퓨터에서는 쓰지 않는다.
+// 안드로이드 크롬과 삼성 인터넷은 beforeinstallprompt를 주므로 버튼 하나로 추가한다(app.webmanifest와 sw.js가 웹에 있어야 한다).
+// 아이폰은 이런 버튼을 만들 수 없어 누를 곳을 알려 준다. 카카오톡 안에서는 추가할 수 없어 먼저 브라우저로 연다.
+const LiftAdd = (() => {
+  const ua = navigator.userAgent, apple = /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /Android/.test(ua), KEY = 'add';
+  const inside = window.LiftNative || navigator.standalone === true || matchMedia('(display-mode:standalone)').matches;
+  let event = null, changed = () => {}, added = () => {};
+  const off = () => { try { return !!localStorage.getItem(KEY); } catch { return false; } };
+  const hide = why => { try { localStorage.setItem(KEY, why); } catch {} };
+  // 'ask' 버튼으로 바로 추가, 'talk' 카카오톡 안, 'inapp' 다른 앱 안, 'safari26' | 'safari' | 'iother' 아이폰, 'samsung' | 'android' 손으로 추가
+  function kind() {
+    if (inside || !(apple || android)) return '';
+    if (/KAKAOTALK/i.test(ua)) return 'talk';
+    if (/NAVER\(inapp|Instagram|FBA[NV]|\bLine\/|DaumApps/i.test(ua)) return 'inapp';
+    if (apple) return /CriOS|FxiOS|EdgiOS|Whale|OPT\//.test(ua) ? 'iother' : +(/Version\/(\d+)/.exec(ua)?.[1] || 0) >= 26 ? 'safari26' : 'safari';
+    return event ? 'ask' : /SamsungBrowser/.test(ua) ? 'samsung' : 'android';
+  }
+  if (!inside) {
+    addEventListener('beforeinstallprompt', e => { e.preventDefault(); event = e; changed(); });
+    addEventListener('appinstalled', () => { event = null; hide('done'); added(); });
+  }
+  // 휴대폰의 추가 창을 띄운다. 한 번 쓴 창은 다시 띄울 수 없다.
+  async function ask() { const e = event; event = null; if (!e) return false; try { await e.prompt(); return (await e.userChoice).outcome === 'accepted'; } catch { return false; } }
+  return { kind, ask, hide, apple,
+    // 처음 화면에 줄을 보일지. 안드로이드 크롬은 이미 추가했으면 창을 주지 않으므로, 창이 없으면 줄도 보이지 않는다.
+    get show() { const k = kind(); return !!k && k !== 'android' && !off(); },
+    on(a, b) { changed = a; added = b; },
+    // 브라우저로 열면 안내가 바로 이어지게 #add를 붙인다. 카카오가 공식으로 약속한 주소는 아니라 손으로 여는 방법도 함께 적는다.
+    outside: () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.origin + location.pathname + '#add'); } };
+})();
 </script>
 <script>
 // 화면. 지금 보는 화면은 모두 history.state에 두어서 휴대폰의 뒤로 버튼이 한 단계씩 돌아간다.
@@ -1944,9 +1978,36 @@ const renew = () => { if (fresh && st.v === 'home' && !q.value && document.activ
 window.liftData = () => { fresh = true; renew(); };
 let checking = null; // 안내 화면의 '새 버전 확인'
 window.liftChecked = ok => { if (checking !== 'wait') return; checking = !ok ? '확인하지 못했습니다. 인터넷 연결을 확인해 주세요.' : fresh ? '새 승강기 정보를 받았습니다. 처음 화면으로 돌아가면 적용됩니다.' : IOS || STORE ? '최신 승강기 정보를 사용 중입니다.' : news().state === 'none' ? '최신 버전을 사용 중입니다.' : '새 버전이 있습니다. 처음 화면에서 업데이트해 주세요.'; if (st.v === 'info') draw(true); };
+const dots = d => icon(d).replace('<svg', '<svg style="stroke-width:3.4"'), SHARE = icon('M12 15V3.500M8 7l4-3.800L16 7M8 10.500H6.500a1.500 1.500 0 0 0-1.500 1.500v7a1.500 1.500 0 0 0 1.500 1.500h11a1.500 1.500 0 0 0 1.500-1.500v-7a1.500 1.500 0 0 0-1.500-1.500H16'), DOTS = dots('M5.500 12h.01M12 12h.01M18.500 12h.01'), DOTS3 = dots('M12 5.500v.01M12 12v.01M12 18.500v.01'), PLUS = icon('M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3zM12 8.500v7M8.500 12h7'), LINES = icon('M5 7h14M5 12h14M5 17h14'), WEB = icon('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3.500 12h17M12 3c5 5.500 5 12.500 0 18M12 3c-5 5.500-5 12.500 0 18'), DONE = icon('M5 12.500l4.500 4.500L19 7.500');
+// 처음 화면의 '홈 화면에 추가' 한 줄(add.js). 지역을 고른 뒤에만 보이고, 닫으면 다시 나오지 않는다. 더보기에는 늘 있다.
+const addLine = () => LiftAdd.show && chosen() ? `<div class="undo add"><button type="button" class="go" data-act="add"><img src="${document.querySelector('#brand img').src}" width="28" height="28" alt=""><span>홈 화면에 추가해 앱처럼 쓰기</span></button><button type="button" class="del" data-act="addoff" aria-label="홈 화면에 추가 안내 닫기">${CROSS}</button></div>` : '';
+function addSheet() {
+  const k = LiftAdd.kind(), i = LiftAdd.apple, big = (act, t, calm = '') => `<button type="button" class="big${calm}" data-do="${act}">${t}</button>`, first = [SHARE, '<b>공유</b> 버튼을 눌러 주세요.'];
+  const put = [PLUS, '아래로 내려 <b>홈 화면에 추가</b>를 눌러 주세요. 보이지 않으면 <b>더 보기</b>를 먼저 눌러 주세요.'], end = [DONE, '오른쪽 위의 <b>추가</b>를 누르면 끝납니다.'];
+  const [title, say, list, foot] = {
+    ask: ['홈 화면에 추가', '홈 화면에서 앱처럼 바로 열 수 있습니다.', [], big('addask', '홈 화면에 추가')],
+    talk: ['먼저 브라우저로 열어 주세요', '카카오톡 안에서는 홈 화면에 추가할 수 없습니다. 브라우저로 열면 추가하는 방법이 이어서 나옵니다.', [], big('addout', '브라우저로 열기') + `<p class="soft say">열리지 않으면 이렇게 해 주세요.</p>` + steps(i ? [[SHARE, '화면 아래의 <b>공유</b> 버튼을 눌러 주세요.'], [WEB, '<b>Safari</b>를 선택해 주세요.']] : [[DOTS3, '화면 아래의 <b>점 세 개</b>를 눌러 주세요.'], [WEB, '<b>다른 브라우저로 열기</b>를 눌러 주세요.']])],
+    inapp: ['먼저 브라우저로 열어 주세요', '지금 화면에서는 홈 화면에 추가할 수 없습니다.', [[i ? SHARE : DOTS3, i ? '화면의 <b>공유</b>나 <b>메뉴</b> 버튼을 눌러 주세요.' : '화면의 <b>메뉴</b> 버튼을 눌러 주세요.'], [WEB, i ? '<b>Safari로 열기</b>를 눌러 주세요.' : '<b>다른 브라우저로 열기</b>를 눌러 주세요.']], ''],
+    safari26: ['홈 화면에 추가', '순서대로 누르면 앱처럼 바로 열 수 있습니다.', [[DOTS, '화면 아래의 <b>점 세 개</b>를 누르고 <b>공유</b>를 눌러 주세요. 공유 버튼이 바로 보이면 그것을 누르면 됩니다.', SHARE], put, end], ''],
+    safari: ['홈 화면에 추가', '순서대로 누르면 앱처럼 바로 열 수 있습니다.', [first, put, end], ''],
+    iother: ['홈 화면에 추가', '순서대로 누르면 앱처럼 바로 열 수 있습니다.', [[SHARE, '주소 옆의 <b>공유</b> 버튼을 눌러 주세요.'], put, end], ''],
+    samsung: ['홈 화면에 추가', '순서대로 누르면 앱처럼 바로 열 수 있습니다.', [[LINES, '화면 아래의 <b>메뉴</b>를 눌러 주세요.'], [PLUS, '<b>현재 페이지 추가</b>를 누르고 <b>홈 화면</b>을 선택해 주세요.'], [DONE, '<b>추가</b>를 누르면 끝납니다.']], ''],
+    android: ['홈 화면에 추가', '순서대로 누르면 앱처럼 바로 열 수 있습니다.', [[DOTS3, '화면 위의 <b>점 세 개</b>를 눌러 주세요.'], [PLUS, '<b>홈 화면에 추가</b>를 눌러 주세요.'], [DONE, '<b>설치</b>나 <b>추가</b>를 누르면 끝납니다. 홈 화면에 없으면 앱 목록에 있습니다.']], '']
+  }[k] || ['홈 화면에 추가', '이미 홈 화면에서 열었습니다.', [], ''];
+  return `<div class="grab"><h3>${title}</h3></div><p class="soft from">${say}</p>${steps(list)}${foot}${list.length && k !== 'inapp' ? big('adddone', '이미 추가했습니다', ' calm') : ''}`;
+}
+const steps = l => l.length ? `<ol class="adds">${l.map(([a, t, b]) => `<li><span class="pics">${a}${b || ''}</span><span>${t}</span></li>`).join('')}</ol>` : '';
+async function addNow() {
+  if (LiftAdd.kind() !== 'ask') return sheet.open('add');
+  const yes = await LiftAdd.ask(); if (sheet.on()) sheet.shut(); if (!yes && st.v === 'home') redraw();
+}
+let touched = false; // 화면을 만지기 시작한 뒤에는 줄을 끼워 넣지 않는다. 누르려던 것이 밀리지 않게.
+addEventListener('pointerdown', () => { touched = true; }, { capture: true, once: true });
+LiftAdd.on(() => { if (sheet.on()) { if (sheet.el.dataset.kind === 'add') sheet.open('add'); } else if (window.liftReady && st.v === 'home' && !touched && !aim) draw(true); },
+  () => { hint('추가했습니다. 홈 화면이나 앱 목록에서 열 수 있습니다.'); if (st.v === 'home' && !aim) redraw(); });
 function home() {
   const rs = recent.all(), undone = undo ? `<div class="undo" role="status"><span>최근 검색 ${undo.n}건을 삭제했습니다.</span><button type="button" class="text" data-act="undo">되돌리기</button></div>` : '';
-  return newApp() + undone + (rs.length ? `<div class="head"><h3>최근 확인한 현장</h3><button type="button" class="text" data-act="wipe">전체 삭제</button></div><div class="recent">${rs.map((r, i) => { const v = verdict(r.r, r.b, r.k); return site(`data-recent="${i}"`, r.r ? plan(r.r, v.j, true) : `<span class="thumb">${PIN}</span>`, named(r.name) + (r.dong ? ` ${esc(r.dong)}동` : ''), short(r.address) + (r.floor ? ` · ${r.floor}층` : ''), v.note, '', `<button type="button" class="del" data-del="${i}" aria-label="${esc(r.name)} 삭제">${CROSS}</button>`); }).join('')}</div>`
+  return newApp() + undone + addLine() + (rs.length ? `<div class="head"><h3>최근 확인한 현장</h3><button type="button" class="text" data-act="wipe">전체 삭제</button></div><div class="recent">${rs.map((r, i) => { const v = verdict(r.r, r.b, r.k); return site(`data-recent="${i}"`, r.r ? plan(r.r, v.j, true) : `<span class="thumb">${PIN}</span>`, named(r.name) + (r.dong ? ` ${esc(r.dong)}동` : ''), short(r.address) + (r.floor ? ` · ${r.floor}층` : ''), v.note, '', `<button type="button" class="del" data-del="${i}" aria-label="${esc(r.name)} 삭제">${CROSS}</button>`); }).join('')}</div>`
     : `<div class="head"><h3>이렇게 검색해 보세요</h3></div><div class="tries">${examples.map(e => `<div class="row"><button type="button" class="go" data-q="${esc(e)}"><span class="cell">${FIND}<span>${esc(e)}</span></span></button></div>`).join('')}</div>`);
 }
 const areaList = () => `<div class="areas">${SET.choices.map(c => `<button type="button" data-area="${esc(AREA(c))}" aria-pressed="${chosen() && c === myArea()}">${esc(AREA(c))}</button>`).join('')}</div>`;
@@ -2489,6 +2550,8 @@ out.addEventListener('click', e => {
   else if (d.act === 'allow') LiftNative.updateAllow();
   else if (d.act === 'check') { checking = 'wait'; redraw(); LiftNative.updateCheck(); }
   else if (d.act === 'start') back();
+  else if (d.act === 'add') addNow();
+  else if (d.act === 'addoff') { LiftAdd.hide('off'); redraw(); hint('더보기에서 언제든 추가할 수 있습니다.'); }
   else if (d.act === 'info') { go({ v: 'info' }); render(); }
   else if (d.act === 'keydel') { LiftLive.clearKey(); redraw(); }
   else if (d.act === 'keysave') { if (LiftLive.saveKey($('key').value)) redraw(); else $('keybad').hidden = false; }
@@ -2520,14 +2583,14 @@ const sheet = (() => {
   const e = $('sheet'), body = document.body.classList, on = () => body.contains('sheeting');
   let from = null, timer;
   const behind = off => { for (const x of document.body.children) if (x !== e && x.id !== 'dim' && x.id !== 'hint' && !/SCRIPT|STYLE/.test(x.tagName)) x.inert = off; };
-  const VIEWS = { box: boxSheet, real: boxSheet, dongs: dongSheet, size: sizeSheet, area: () => `<div class="grab"><h3>검색 지역</h3></div><p class="soft" style="padding:0 8px">자주 찾는 지역을 선택해 주세요. 다른 지역은 지역 이름을 함께 입력하면 찾을 수 있습니다.</p>${areaList()}`, more: moreSheet };
+  const VIEWS = { box: boxSheet, real: boxSheet, dongs: dongSheet, size: sizeSheet, area: () => `<div class="grab"><h3>검색 지역</h3></div><p class="soft" style="padding:0 8px">자주 찾는 지역을 선택해 주세요. 다른 지역은 지역 이름을 함께 입력하면 찾을 수 있습니다.</p>${areaList()}`, more: moreSheet, add: addSheet };
   function open(kind) {
     if (busy && !$('pop').hidden) popup(false);
     if (!on()) from = document.activeElement;
     clearTimeout(timer); e.classList.remove('cut'); $('dim').classList.remove('cut'); e.innerHTML = VIEWS[kind](); e.dataset.kind = kind; e.scrollTop = 0; e.style.removeProperty('--pull');
     e.setAttribute('aria-label', e.querySelector('h3').textContent);
     if (!on()) { e.offsetWidth; body.add('sheeting'); behind(true); }
-    if (kind === 'box' || kind === 'real' || kind === 'size') boxReady(kind === 'size' ? FIXES : BOXES); else (e.querySelector('[aria-pressed=true]') || e.querySelector('button')).focus({ preventScroll: true });
+    if (kind === 'box' || kind === 'real' || kind === 'size') boxReady(kind === 'size' ? FIXES : BOXES); else (e.querySelector('[aria-pressed=true]') || e.querySelector('button'))?.focus({ preventScroll: true });
     if (kind === 'dongs') { const c = e.querySelector('[aria-pressed=true]'); if (c && c.dataset.dong !== '' && c.offsetTop > e.clientHeight * .6) e.scrollTop = c.offsetTop - e.clientHeight / 2; }
   }
   // 닫았으면 true
@@ -2553,7 +2616,7 @@ const sheet = (() => {
 })();
 function moreSheet() {
   const item = (act, i, t, s = '') => `<button type="button" data-do="${act}">${i}<span>${t}</span>${s ? `<small>${s}</small>` : ''}</button>`;
-  return `<div class="grab"><h3>더보기</h3></div><div class="menu">${item('area', PIN, '검색 지역', esc(chosen() ? AREA(myArea()) : '선택 안 함'))}${item('help', HELP, '사용 방법')}<a href="${CHAT}" target="_blank" rel="noopener noreferrer" data-chat>${TALK}<span>앱 문의처</span><small>카카오톡</small></a>${item('wipe', BIN, '기록 모두 삭제')}${item('info', INFO, '앱 정보', window.LiftNative?.version ? esc(LiftNative.version()) : '')}</div>`;
+  return `<div class="grab"><h3>더보기</h3></div><div class="menu">${item('area', PIN, '검색 지역', esc(chosen() ? AREA(myArea()) : '선택 안 함'))}${LiftAdd.kind() ? item('add', PLUS, '홈 화면에 추가') : ''}${item('help', HELP, '사용 방법')}<a href="${CHAT}" target="_blank" rel="noopener noreferrer" data-chat>${TALK}<span>앱 문의처</span><small>카카오톡</small></a>${item('wipe', BIN, '기록 모두 삭제')}${item('info', INFO, '앱 정보', window.LiftNative?.version ? esc(LiftNative.version()) : '')}</div>`;
 }
 function dongSheet() {
   const g = now.group, on = dongNow(), chip = (v, t) => `<button type="button" data-dong="${esc(v)}" aria-pressed="${v ? v === on : !g.dongList.includes(on)}">${esc(t)}</button>`;
@@ -2610,6 +2673,9 @@ sheet.el.addEventListener('click', e => {
   else if (d.do === 'kakao') { sheet.shut(); sendReport(); }
   else if (d.do === 'boxdel') useBox(null);
   else if (d.do === 'area') sheet.open('area');
+  else if (d.do === 'add' || d.do === 'addask') addNow();
+  else if (d.do === 'addout') LiftAdd.outside();
+  else if (d.do === 'adddone') { LiftAdd.hide('done'); sheet.shut(); if (st.v === 'home') redraw(); }
   else if (d.do === 'help' || d.do === 'info') { if (st.v === d.do) return sheet.shut(); go({ v: d.do }, !(st.v in TITLE)); render(); }
   else if (d.do === 'wipe') {
     // 되돌릴 수 없으니 한 번 더 누르게 한다
@@ -2702,7 +2768,8 @@ const left = !!history.state?.sim;
 st = history.state?.v ? { ...history.state } : st; delete st.sim;
 // 안드로이드가 앱을 닫았다가 되살리면 실시간으로 받은 결과가 없다. '못 찾음'으로 보이지 않게 다시 찾는다.
 const again = LiftLive.hasKey() && ((st.v === 'q' && !!st.done) || (st.v === 'b' && String(st.id).startsWith('live ')));
-history.replaceState(st, '');
+const adding = location.hash === '#add'; // 카카오톡에서 브라우저로 넘어온 것(add.js)
+history.replaceState(st, '', adding ? location.pathname + location.search : undefined);
 q.value = st.q || '';
 window.liftReady = true;
 outbox.flush(); feed.ask();
@@ -2712,6 +2779,7 @@ render(again);
 window.appText = () => { const t = window.LiftNative?.shared?.(); if (!t) return; if (LiftView.on()) { skip = () => submit(t); history.back(); } else submit(t); };
 // 반입 모습을 연 채 앱이 닫혔다가 되살아났으면 그 칸을 걷어 낸다. 그대로 두면 뒤로 버튼이 한 번 헛돈다.
 if (left) { skip = appText; history.back(); } else appText();
+if (adding && LiftAdd.kind()) sheet.open('add');
 }
 </script>
 <script>
