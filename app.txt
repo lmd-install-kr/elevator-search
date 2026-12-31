@@ -1,5 +1,5 @@
-code=64
-name=0.64
+code=67
+name=0.67
 min=26
-note=결과와 같은 자세로 반입 모습을 보여 주고, 여러 주소를 더 정확히 나눕니다. 
-file=elevator-0.64.apk 14428954 b68e6b6ad34f3f4f6ba462b647d8cdbc4a072334542187a8d041a1158a5ea364
+note=하단 막대와 위쪽 버튼의 유리 효과를 되살리고, 박스를 삭제하는 움직임을 새로 넣었습니다. 
+file=elevator-0.67.apk 14433050 1609f065738d9ac60155ba922331fdb0a37cdb08c692ec06b10a38122ccd25e2

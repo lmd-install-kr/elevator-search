@@ -38,8 +38,8 @@ matchMedia('(prefers-color-scheme:dark)').addListener(function () { liftMode(); 
    유리(.glass)는 내용 위에 떠 있는 것(위쪽 단추, 검색칸, 아래 막대, View)에만 쓴다. 크기 단위는 모두 cm.
    안내 문장에는 마침표를 찍고, 제목과 판단과 버튼과 잠깐 뜨는 알림에는 찍지 않는다. */
 @font-face{font-family:ElvFit;src:url(font.woff2) format('woff2');font-weight:500 700;font-display:swap}
-:root{color-scheme:light;--drop:#fff;--bg:#fff;--ink:#15151a;--soft:#65656f;--soft2:#45454f;--fill:#f3f3f6;--fill2:#e8e8ed;--sheet:#fff;--raise:#fff;--on:#fff;--key:#15151a;--onkey:#fff;--good:#06713f;--care:#994a00;--bad:#c4163a;--brand:#e62c5b;--glass:#ffffff9e;--solid:#ffffffeb;--rim:#ffffffe6;--shade:#1a1a2e26;--stage:#eaedf3;--cab:#fff;--wall:#2a2a31;--b1:#efc48c;--b2:#dda562;--b3:#8a5a22;--dim:#0b0b1052;--glow1:#ffb68a8c;--glow2:#ee3d5c61;--glow3:#b70e4d2e;--move:cubic-bezier(.32,.72,0,1);--hit:#fcebdd;--bar:#ffffffe0;--low:0px}
-.dark{color-scheme:dark;--drop:#26262c;--bg:#0c0c0e;--ink:#f6f6f8;--soft:#aaaab4;--soft2:#cdcdd5;--fill:#1c1c20;--fill2:#2a2a30;--sheet:#1b1b1f;--raise:#2f2f36;--on:#3d3d46;--key:#f6f6f8;--onkey:#15151a;--good:#5fd79b;--care:#ffb45e;--bad:#ff8a9d;--glass:#2c2c33a6;--solid:#26262cf0;--rim:#ffffff30;--shade:#00000080;--stage:#1c1d23;--cab:#2b2a2e;--wall:#d9d9e0;--b1:#c9985c;--b2:#a67840;--b3:#f0cf9f;--dim:#00000085;--glow1:#ffb68a3d;--glow2:#ee3d5c47;--glow3:#b70e4d3d;--hit:#4a3a2e;--bar:#26262ce6}
+:root{color-scheme:light;--drop:#fff;--bg:#fff;--ink:#15151a;--soft:#65656f;--soft2:#45454f;--fill:#f3f3f6;--fill2:#e8e8ed;--sheet:#fff;--raise:#fff;--on:#fff;--key:#15151a;--onkey:#fff;--good:#06713f;--care:#994a00;--bad:#c4163a;--brand:#e62c5b;--glass:#ffffff9e;--solid:#ffffffeb;--rim:#ffffffe6;--shade:#1a1a2e26;--stage:#eaedf3;--cab:#fff;--wall:#2a2a31;--b1:#efc48c;--b2:#dda562;--b3:#8a5a22;--dim:#0b0b1052;--glow1:#ffb68a8c;--glow2:#ee3d5c61;--glow3:#b70e4d2e;--move:cubic-bezier(.32,.72,0,1);--hit:#fcebdd;--bar:#ffffff80;--name:#ffffff9c;--shine:inset 0 1px 1px #fff,inset 0 -1px 1px #ffffff99;--low:0px}
+.dark{color-scheme:dark;--drop:#26262c;--bg:#0c0c0e;--ink:#f6f6f8;--soft:#aaaab4;--soft2:#cdcdd5;--fill:#1c1c20;--fill2:#2a2a30;--sheet:#1b1b1f;--raise:#2f2f36;--on:#3d3d46;--key:#f6f6f8;--onkey:#15151a;--good:#5fd79b;--care:#ffb45e;--bad:#ff8a9d;--glass:#2c2c33a6;--solid:#26262cf0;--rim:#ffffff30;--shade:#00000080;--stage:#1c1d23;--cab:#2b2a2e;--wall:#d9d9e0;--b1:#c9985c;--b2:#a67840;--b3:#f0cf9f;--dim:#00000085;--glow1:#ffb68a3d;--glow2:#ee3d5c47;--glow3:#b70e4d3d;--hit:#4a3a2e;--bar:#26262cb0;--name:#26262ca8;--shine:inset 0 1px 1px #ffffff4d,inset 0 -1px 1px #ffffff1a}
 .dark #sheet{--fill:#2a2a30;--fill2:#44444c}
 /* 휴대폰에서 고대비를 켜면 옅은 글씨와 유리를 진하게 한다. */
 @media(prefers-contrast:more){:root{--soft:#3a3a40;--soft2:#2a2a30;--fill2:#c9c9d0;--glass:#fff;--rim:#767680}}@media(prefers-contrast:more){.dark{--soft:#d2d2d8;--soft2:#e6e6ea;--fill2:#55555e;--glass:#26262c;--rim:#a2a2ac}}
@@ -60,7 +60,7 @@ small{font-size:15px;color:var(--soft);display:block}
 .i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
 button>.i{margin:auto}
 /* 유리. 뒤가 비치고 가장자리에서 휘어 보인다(glass.js의 .lens). 비침을 모르는 휴대폰은 거의 불투명한 판이 된다. */
-.glass{background:var(--solid);box-shadow:0 8px 28px var(--shade),inset 0 0 0 1px var(--rim)}
+.glass{background:var(--solid);box-shadow:0 8px 28px var(--shade),inset 0 0 0 1px var(--rim),var(--shine)}
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){.glass{background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8)}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.glass{background:var(--sheet)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 .round{width:48px;height:48px;border-radius:24px;flex:none}
@@ -82,7 +82,9 @@ body.home{--low:clamp(0px,26vh - 104px,120px)}@supports(height:1svh){body.home{-
 #bar{position:sticky;top:0;z-index:2;padding:8px 16px 0;pointer-events:none}.tools{display:flex;align-items:center;gap:8px;max-width:608px;margin:auto;position:relative}.tools>*{pointer-events:auto}
 body:not(.home) #bar::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:72px;background:linear-gradient(var(--bg) 30%,transparent);opacity:.9}
 /* 이름이 위쪽 줄에 붙은 뒤에는 단추 사이로 글이 비치지 않게 더 진하게 가린다. */
-body.stuck.res #bar::before{height:66px;background:linear-gradient(var(--bg) 82%,transparent);opacity:1}
+/* 결과 화면은 유리 뒤로 내용이 지나가는 것이 보이게, 맨 위 가장자리만 옅게 흐린다(v0.67). 읽을 글자가 있는 이름 칸은 바탕과 흐림(--mist)을 더 짙게 해서 지킨다 */
+body.res #bar::before{height:56px;background:linear-gradient(var(--bg),transparent);opacity:.55}
+.glass{--mist:1.8}.res .round.glass{background:var(--bar)}#mid,.field{--mist:7}#dock .skin{--mist:2.2}
 #title{flex:1;display:none;padding-left:4px;font-size:21px}.plain #title{display:block}
 .field{flex:1;display:flex;align-items:center;height:48px;padding:0 2px 0 18px;border-radius:24px}
 #look{flex:none;width:32px;height:48px;margin-left:-6px;color:var(--soft)}#look .i{margin:0}
@@ -98,7 +100,7 @@ body.stuck.res #bar::before{height:66px;background:linear-gradient(var(--bg) 82%
 .up #where,.up #top,.up #hero{display:none}.home.up #bar{padding-top:12px}
 @media(max-height:345px){#bar{position:relative}#mid{display:none!important}}
 /* 아래로 내리면 이름과 동 단추가 함께 위쪽 줄에 붙는다. 원래 단추가 위쪽 줄에 닿을 때 나타난다(ui.js의 stick). */
-#mid{display:none;min-width:0;margin-left:auto;margin-right:auto;align-items:center;height:48px;padding:0 2px 0 0;border-radius:24px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .16s,transform .16s,visibility 0s .16s}
+#mid.glass{background:var(--name)}#mid{display:none;min-width:0;margin-left:auto;margin-right:auto;align-items:center;height:48px;padding:0 2px 0 0;border-radius:24px;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .16s,transform .16s,visibility 0s .16s}
 .res #mid{display:flex}.stuck #mid{opacity:1;visibility:visible;transform:none;transition:opacity .22s,transform .3s cubic-bezier(.32,.72,0,1)}
 #midname{flex:0 1 auto;min-width:0;height:48px;padding:0 10px 0 18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:650}#mid .chip{flex:none;min-height:44px;padding:0 12px 0 16px;font-size:15px}
 /* 물방울. 막대가 검색칸으로 늘고 줄 때만 두 칸의 바탕과 옛 글자를 대신한다(.pour).
@@ -185,10 +187,10 @@ dl{gap:18px 16px}dl>div{display:block}dt{font-size:15px;color:var(--soft)}dd{mar
 #dock{--go:.32s cubic-bezier(.32,.72,0,1);--s:.8;--i:1.25;--y:9px;position:fixed;z-index:2;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none;transform-origin:50% 100%;transition:transform var(--go)}
 #dock[hidden]{display:none}#dock .skin{background:var(--bar)}
 /* 막대 뒤의 글은 아래로 갈수록 옅어져 막대의 이름과 겹쳐 보이지 않는다. */
-.docked::after{content:"";position:fixed;z-index:1;left:0;right:0;bottom:0;height:calc(104px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 60%);pointer-events:none}
+.docked::after{content:"";position:fixed;z-index:1;left:0;right:0;bottom:0;height:calc(104px + env(safe-area-inset-bottom));background:linear-gradient(transparent 40%,var(--bg));opacity:.5;pointer-events:none}
 /* 가로 화면에서는 오른쪽에 세워 그림을 가리지 않는다(ui.js의 dock). */
 #dock.side{left:auto;right:calc(12px + env(safe-area-inset-right));bottom:12px;transform:none}#dock.side .skin{flex-direction:column;padding:6px 0}#dock.side button{min-width:48px}#dock.side .i{transform:none}
-#dock .skin{display:flex;padding:0 6px;border-radius:30px;pointer-events:auto;box-shadow:0 3px 14px var(--shade),0 1px 3px #0000001f,inset 0 0 0 1px var(--rim)}
+#dock .skin{display:flex;padding:0 6px;border-radius:30px;pointer-events:auto;box-shadow:0 3px 14px var(--shade),0 1px 3px #0000001f,inset 0 0 0 1px var(--rim),var(--shine)}
 #dock button{flex:none;min-width:86px;min-height:60px;padding:9px 6px 8px;display:flex;flex-direction:column;align-items:center;font-size:13px;line-height:17px;font-weight:650;white-space:nowrap}
 #dock .i{flex:none;transition:transform var(--go)}#dock b{margin-top:2px;font-weight:inherit;transition:opacity .2s .08s}#dock button:active{opacity:.55}
 #dock.bare b{display:none}#dock.bare button{min-width:68px;min-height:48px;padding:12px 6px}
@@ -197,6 +199,7 @@ dl{gap:18px 16px}dl>div{display:block}dt{font-size:15px;color:var(--soft)}dd{mar
 .busy #dock,.sheeting #dock,.seek #dock{visibility:hidden;opacity:0}
 .docked main{padding-bottom:112px}@media(max-height:480px) and (min-width:560px){.docked main{padding-bottom:32px}.docked::after{display:none}}@media(max-height:480px) and (min-width:560px) and (max-width:760px){.docked main{padding-right:76px}}
 /* 아래에서 올라오는 판: 박스 크기, 동, 지역, 더보기 */
+#dust{position:absolute;left:0;right:0;z-index:1;overflow:hidden;pointer-events:none}#dust canvas{position:absolute}
 #dim{position:fixed;inset:0;z-index:5;background:var(--dim);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}.sheeting #dim{opacity:1;visibility:visible;transition:opacity .3s}
 #sheet{position:fixed;z-index:6;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom) + var(--kb,0px));max-width:560px;max-height:calc(100% - 48px - var(--kb,0px));margin:auto;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:10px 16px 16px;border-radius:36px;background:var(--sheet);transform:translateY(calc(100% + 60px));visibility:hidden;transition:transform .44s var(--move),visibility 0s .44s}#sheet::-webkit-scrollbar{display:none}
 .sheeting #sheet{transform:translateY(var(--pull,0px));visibility:visible;transition:transform .44s var(--move)}#sheet.drag{transition:none!important}
@@ -1871,20 +1874,29 @@ const note = (text, more, kind = '') => more ? `<details class="note ${kind}"><s
 // 체크는 transform으로만 그려서 120Hz로 움직인다(글자를 가린 칸이 왼쪽에서 오른쪽으로 열린다).
 const TICK = `<span class="tick"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.600 4.600L19 7.500"/></svg></span>`;
 const follow = (() => {
-  let cur = null, timer;
+  let cur = null, timer, mode = '';
   const button = () => cur?.kind === 'real' ? out.querySelector('.after [aria-pressed=true]') : null;
-  const face = c => { const b = button(); if (b) { b.classList.remove('busy', 'done'); if (c) b.classList.add(c); } };
+  const face = c => { mode = c; const b = button(); if (b) { b.classList.remove('busy', 'done'); if (c) b.classList.add(c); } };
   function end(said) {
     if (!cur) return; clearTimeout(timer); const kind = cur.kind, good = said === 'ok';
-    if (good || said === 'here') { face('done'); timer = setTimeout(() => { face(''); cur = null; }, 1100); } else { face(''); cur = null; }
-    if (good && kind === 'real' && asking) return; // 대표 크기로 남기면 바로 올라온 판이 저장했다고 말한다
+    if (good || said === 'here') { face('done'); timer = setTimeout(() => { face(''); cur = null; }, 1300); } else { face(''); cur = null; }
+    if (kind === 'real' && soon.on()) { soon.after(good || said === 'here' ? 900 : 1300); if (good) return; } // 체크를 다 본 뒤에 판이 올라오고, 저장했다는 말은 그 판이 한다
     const text = good ? (kind === 'real' ? '결과를 남겼습니다' : '신고를 남겼습니다') : said === 'here' ? '이 휴대폰에 저장했습니다' : said === 'late' ? (navigator.onLine === false ? '인터넷이 연결되면 보냅니다' : '잠시 후 다시 보냅니다') : '보내지 못했습니다';
     hint(text, good && kind === 'size' ? TICK : ''); // 반입 결과는 버튼에 체크가 그려지므로 알림에는 되풀이하지 않는다
   }
   return {
-    start(id, kind) { clearTimeout(timer); face(''); cur = { id, kind, at: Date.now() }; if (!outbox.on) return end('here'); face('busy'); if (kind === 'size') hint('보내는 중', '<i class="spin"></i>'); timer = setTimeout(() => face(''), 6000); },
+    // wait는 판이 내려가는 동안이다. 그만큼 늦게 체크를 그려야 가려지지 않는다
+    start(id, kind, wait = 0) { clearTimeout(timer); face(''); cur = { id, kind, at: Date.now() + wait }; if (!outbox.on) { if (!wait) return end('here'); timer = setTimeout(() => end('here'), wait); return; } face('busy'); if (kind === 'size') hint('보내는 중', '<i class="spin"></i>'); timer = setTimeout(() => face(''), 6000); },
     said(id, said) { if (cur?.id !== id) return; const me = cur; setTimeout(() => { if (cur === me) end(said); }, Math.max(0, 450 - (Date.now() - me.at))); },
+    again() { if (cur && mode) face(mode); }, // 화면을 다시 그리면 단추가 새것이 되므로 돌던 고리와 체크를 이어 준다
     drop() { clearTimeout(timer); face(''); cur = null; } };
+})();
+// 대표 크기로 결과를 남기면 진짜 크기를 묻는다. 판이 바로 올라오면 고리와 체크가 가려져서, 체크를 본 뒤에 올린다(v0.65). 전달이 늦으면 3초만 기다린다.
+const soon = (() => {
+  let x = null, timer;
+  const run = () => { const y = x; x = null; clearTimeout(timer); if (!y || now !== y.now || dongNow() !== y.dong || boxes.get()?.p !== y.ask.p || st.v !== 'b' && st.v !== 'q' || sheet.on() || LiftView.on() || document.body.classList.contains('seek')) return; asking = y.ask; sheet.open('real'); };
+  const after = ms => { clearTimeout(timer); timer = setTimeout(run, ms); };
+  return { on: () => !!x, after, set(ask) { x = { ask, now, dong: dongNow() }; after(3000); }, drop() { x = null; clearTimeout(timer); } };
 })();
 const newId = () => [...crypto.getRandomValues(new Uint8Array(10))].map(x => x.toString(16).padStart(2, '0')).join('');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
@@ -1966,10 +1978,13 @@ function setReal(ok) {
   const undo = old && old.ok === ok, id = old?.id || (undo ? '' : newId()); // 모으기 전에 남긴 것은 번호가 없다. 지워도 보내지 않는다
   if (!undo) l.unshift({ key, b, ok, id, t: Date.now(), name: g.name, addr: g.address, dong: ours || '' });
   real.put(l);
-  draw(true); undo ? follow.drop() : follow.start(id, 'real');
-  if (id) sendReal(id, b, undo ? -1 : +ok, box.p ? `${box.p} 대표 크기` : '');
+  // 화면을 다시 그리지 않고 누른 단추만 바꾼다. 다시 그리면 위쪽 승강기의 높이가 달라져 보던 자리가 밀렸다(v0.65).
+  for (const e of out.querySelectorAll('.after [data-real]')) e.setAttribute('aria-pressed', !undo && +e.dataset.real === +ok);
+  const past = out.querySelector('.note.past'); if (past) past.textContent = past.textContent.replace(/^(지난번|다른 박스)/, undo ? '지난번' : '다른 박스');
   // 대표 크기로 보았으면 박스를 앞에 둔 지금 진짜 크기를 묻는다. 결과는 이미 남겼으므로 답하지 않아도 된다.
-  if (box.p && !undo) { asking = { id, ok, p: box.p }; return sheet.open('real'); }
+  box.p && !undo ? soon.set({ id, ok, p: box.p }) : soon.drop();
+  undo ? follow.drop() : follow.start(id, 'real');
+  if (id) sendReal(id, b, undo ? -1 : +ok, box.p ? `${box.p} 대표 크기` : '');
   if (undo) hint('표시를 지웠습니다');
 }
 // 반입 결과 하나를 시트로 보낸다. 같은 번호로 다시 보내면 그 줄이 바뀐다. note는 판단 문장 뒤에 괄호로 적혀, 대표 크기인지 시트에서 알 수 있다.
@@ -1981,7 +1996,7 @@ function sendReal(id, b, answer, note) {
 function realBox(x) {
   const { id, ok, p } = asking, was = pack(boxes.get()), b = pack(LiftFit.lay(x)), l = real.all(), one = l.find(y => y.id === id);
   if (one) real.put([{ ...one, b }, ...l.filter(y => y !== one && !(y.key === one.key && same(y.b, b)))]);
-  useBox(x, true); follow.start(id, 'real'); // 남긴 자리에 그대로 머문다
+  useBox(x, true); follow.start(id, 'real', 380); // 남긴 자리에 그대로 머문다
   sendReal(id, b, +ok, same(b, was) ? `${p} 대표 크기, 고치지 않음` : p);
 }
 // 잘못된 정보 신고. 누르면 신고 글을 복사하고 안내를 보인 뒤, 버튼으로 카카오톡 채팅방을 연다. 층과 호수는 넣지 않는다.
@@ -2200,7 +2215,7 @@ const part = (title, body) => `<section class="part"><h3>${title}</h3>${body}</s
 const facts = list => `<dl class="facts">${list.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
 const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-link><span>${text}</span>${NEXT}</a>`;
 // 앱 정보. 맨 위에 이름과 버전, 그 아래에 승강기 정보와 개인정보. 앱 문의처와 기록 모두 삭제는 더보기 판에 있어 여기에 되풀이하지 않는다.
-const about = () => { const v = window.LiftNative?.version?.() || '0.64', app = !!window.LiftNative?.version;
+const about = () => { const v = window.LiftNative?.version?.() || '0.67', app = !!window.LiftNative?.version;
   return `<section class="about"><img src="${document.querySelector('#brand img').src}" width="76" height="76" alt=""><h2>엘베핏</h2><p class="soft">${STORE ? '버전' : app ? '시험용 앱' : '시험용 웹'} ${esc(v)}</p>${app ? `<button type="button" class="chip" data-act="check"${checking === 'wait' ? ' disabled' : ''}>업데이트 확인</button><p class="soft" role="status">${checking === 'wait' ? '확인 중입니다.' : checking || '승강기 정보는 자동으로 업데이트됩니다.'}</p>` : ''}</section>`; };
 const info = () => about() +
   part('승강기 정보', `<div class="group">${facts([['제공', '한국승강기안전공단'], ['기준일', gotDates()], ['지역', esc(LABEL)]])}${STORE ? link(SOURCE, '승강기 정보 출처 보기') : ''}</div><p class="sub">공공데이터로 만든 앱이며 공공기관의 공식 앱이 아닙니다. 승강기 내부 높이는 정보에 없고, 표시된 크기도 실제와 다를 수 있으니 반입 전 현장에서 확인해 주세요.</p>`) +
@@ -2333,7 +2348,21 @@ function stick() {
   // 자리를 직접 재면 화면을 넘길 때 배치를 한 번 더 계산해 느려지므로 휴대폰이 알려 주는 값을 쓴다
   stuck = new IntersectionObserver(l => put(l[l.length - 1].boundingClientRect.top < 14), { rootMargin: '-14px 0px 0px 0px', threshold: 1 }); stuck.observe(b);
 }
-function draw(still) { paint(still); stick(); invite(); }
+function draw(still) { paint(still); stick(); invite(); follow.again(); }
+// 건물 화면을 그 자리에서 다시 그릴 때, 보던 것이 화면의 같은 높이에 남게 한다.
+// 화면 밖 승강기는 그리지 않고 높이를 612로 어림하므로(content-visibility) 다시 그리면 실제 높이와 달라 화면이 밀린다. 한 번 재어 적어 둔다.
+// 붙잡는 것은 '실제로는 어땠나요?'가 보이면 그것, 아니면 보이는 첫 승강기(또는 at번째)다.
+function hold(fn, at = -1) {
+  const lifts = () => [...out.querySelectorAll('.lift')], seen = e => { const b = e?.getBoundingClientRect(); return !!b && b.bottom > 80 && b.top < innerHeight; };
+  if (scrollY <= 8 || now?.kind !== 'building') return fn();
+  const after = at < 0 && seen(out.querySelector('.after')), n = at < 0 ? lifts().findIndex(seen) : at, find = () => after ? out.querySelector('.after') : lifts()[n], y = find()?.getBoundingClientRect().top;
+  fn();
+  const l = lifts(); for (const e of l) e.style.contentVisibility = 'visible';
+  const high = l.map(e => e.offsetHeight), e = find(), d = e && y !== undefined ? e.getBoundingClientRect().top - y : 0;
+  l.forEach((e, i) => { e.style.containIntrinsicSize = `auto ${high[i]}px`; e.style.contentVisibility = ''; });
+  if (Math.abs(d) >= 1) scrollBy(0, d);
+  lastY = scrollY; // 아래 막대가 스크롤한 것으로 알고 커지거나 작아지지 않게
+}
 // 그리기만 한다. still이면 움직임 없이 바꾼다.
 function paint(still) {
   frame();
@@ -2368,7 +2397,45 @@ function roomy() {
   const x = b.getBoundingClientRect(), y = t.getBoundingClientRect(); out.classList.toggle('roomy', x.left < y.right + 4 && x.top < y.bottom);
 }
 // 누른 자리에서 일부가 바뀔 때
-const redraw = () => motion.swap(() => draw(true));
+// 박스를 삭제하면 그 줄이 누른 쪽부터 고운 가루가 되어 날아간다(v0.66). 다 날아가면 fn이 빈자리를 메운다.
+// 줄을 그림으로 그린 뒤 1px 가루 수만 알로 나눠 투명한 판 48장에 흩어 담고, 판을 저마다 다른 쪽으로 움직인다.
+// 가루를 하나씩 그리며 움직이면(canvas) 아이폰에서 60Hz에 묶이므로, 그리기는 처음 한 번만 하고 움직이는 것은 판의 transform과 opacity뿐이다.
+// 원래 줄은 자리만 남기고 감춘다. 움직임 줄이기 설정이거나 그림을 만들지 못하면 바로 지운다.
+function scatter(e, fn) {
+  if (!e?.animate || calm.matches) return fn();
+  if (e.style.visibility) return; // 이미 날아가는 중
+  const BANDS = 16, KINDS = 3, LONG = 620, SWEEP = 340, up = 130;
+  const b = e.getBoundingClientRect(), k = Math.min(2, Math.max(1, Math.round(devicePixelRatio || 1))), w = Math.ceil(b.width), h = Math.ceil(b.height), W = w * k, H = h * k, layer = document.createElement('div'), rnd = (a, c) => a + Math.random() * (c - a);
+  let bits;
+  try {
+    // 1. 줄을 그대로 그린다: 바탕, 글자(보이는 자리에 한 자씩), 펼침 표시
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.scale(k, k);
+    g.fillStyle = getComputedStyle(e).backgroundColor; g.beginPath(); g.moveTo(20, 0); g.arcTo(w, 0, w, h, 20); g.arcTo(w, h, 0, h, 20); g.arcTo(0, h, 0, 0, 20); g.arcTo(0, 0, w, 0, 20); g.fill();
+    const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), range = document.createRange(); g.textBaseline = 'alphabetic';
+    while (walk.nextNode()) {
+      const n = walk.currentNode, s = getComputedStyle(n.parentNode); g.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; g.fillStyle = s.color; const m = g.measureText('가'), tall = m.fontBoundingBoxAscent || parseFloat(s.fontSize) * .95;
+      [...n.data].forEach((t, i) => { if (!t.trim()) return; range.setStart(n, i); range.setEnd(n, i + 1); const q = range.getBoundingClientRect(); if (q.width) g.fillText(t, q.left - b.left, q.top - b.top + tall); });
+    }
+    for (const v of e.querySelectorAll('svg')) { const q = v.getBoundingClientRect(), s = getComputedStyle(v), p = v.querySelector('path'); if (!p || !q.width) continue; g.save(); g.translate(q.left - b.left, q.top - b.top); g.scale(q.width / 24, q.height / 24); g.strokeStyle = s.color; g.lineWidth = parseFloat(s.strokeWidth) || 2; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(p.getAttribute('d'))); g.restore(); }
+    // 2. 가루마다 날아갈 차례(오른쪽부터)와 갈래를 정해 판에 나눠 담는다. 판은 가루가 있는 폭만큼만 만든다
+    const from = g.getImageData(0, 0, W, H), src = new Uint32Array(from.data.buffer), soft = w * .16, step = w / BANDS;
+    bits = Array.from({ length: BANDS * KINDS }, (_, i) => { const mid = (Math.floor(i / KINDS) + .5) * step, x0 = Math.max(0, Math.floor(mid - soft - step)), x1 = Math.min(w, Math.ceil(mid + soft + step)); const d = new ImageData((x1 - x0) * k, H); return { band: Math.floor(i / KINDS), kind: i % KINDS, x0, x1, d, to: new Uint32Array(d.data.buffer) }; });
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const n = Math.max(0, Math.min(BANDS - 1, Math.floor((x + .5 + (Math.random() + Math.random() - 1) * soft) / step))), o = bits[n * KINDS + Math.floor(Math.random() * KINDS)], wide = (o.x1 - o.x0) * k;
+      for (let j = 0; j < k; j++) { const r = (y * k + j) * W + x * k, t = (y * k + j) * wide + (x - o.x0) * k; for (let i = 0; i < k; i++) o.to[t + i] = src[r + i]; }
+    }
+  } catch { return fn(); }
+  layer.id = 'dust'; layer.setAttribute('aria-hidden', 'true'); layer.style.cssText = `top:${b.top + scrollY - up}px;height:${b.height + up + 40}px`;
+  for (const o of bits) { const c = document.createElement('canvas'); c.width = o.d.width; c.height = H; c.getContext('2d').putImageData(o.d, 0, 0); c.style.cssText = `left:${b.left + o.x0}px;top:${up}px;width:${o.x1 - o.x0}px;height:${h}px`; layer.append(o.e = c); }
+  document.body.append(layer); e.style.visibility = 'hidden';
+  // 3. 같은 바람을 타되 갈래마다 높이와 도는 쪽이 조금씩 다르다. 처음에는 천천히 풀리고 갈수록 빨라지며 옅어진다
+  for (const o of bits) {
+    const side = o.kind - 1, dx = 58 + 16 * o.kind + rnd(-10, 14), dy = -34 - 22 * Math.sin(o.band * .7) + side * 26 + rnd(-8, 8), turn = side * 9 + rnd(-4, 4), big = 1.12 + .1 * o.kind;
+    o.e.animate([{ transform: 'none', opacity: 1, easing: 'cubic-bezier(.4,0,.8,.7)' }, { transform: `translate(${dx * .24}px,${dy * .2}px) rotate(${turn * .25}deg) scale(${1 + (big - 1) * .3})`, opacity: .9, offset: .4, easing: 'cubic-bezier(.3,.4,.6,1)' }, { transform: `translate(${dx}px,${dy}px) rotate(${turn}deg) scale(${big})`, opacity: 0 }], { duration: LONG, delay: (BANDS - 1 - o.band) / (BANDS - 1) * SWEEP, fill: 'both' });
+  }
+  setTimeout(() => { layer.remove(); fn(); }, LONG + SWEEP - 80);
+}
+const redraw = () => motion.swap(() => hold(() => draw(true)));
 // 처음 화면에서 검색칸을 누르면 위로 올리고, 아무것도 넣지 않고 나오면 제자리로 내린다.
 let aim = false;
 function lift(on) {
@@ -2624,7 +2691,7 @@ async function askLive(mine) {
       : { kind: 'bad', text: fail, act: 'live', label: '다시 시도' };
   } else if (r.code === 'noname' || r.code === 'empty') now = before;
   else now = { kind: 'fail', code: r.code, p, before };
-  draw(true);
+  hold(() => draw(true));
   if (now?.kind === 'building') checkFixes(now.group);
 }
 
@@ -2720,8 +2787,8 @@ out.addEventListener('click', e => {
   else if (d.del) { const rs = recent.all(); undo = { list: [...rs], n: 1 }; rs.splice(d.del, 1); recent.put(rs); redraw(); }
   else if (d.act === 'wipe') { const rs = recent.all(); undo = { list: rs, n: rs.length }; recent.put([]); redraw(); }
   else if (d.act === 'undo') { if (undo) recent.put(undo.list); undo = null; redraw(); }
-  else if (d.act === 'dongs' || d.act === 'box' || d.act === 'area') sheet.open(d.act);
-  else if (d.act === 'boxdel') { boxes.put(null); redraw(); }
+  else if (d.act === 'dongs' || d.act === 'box' || d.act === 'area') { boxAt = d.act === 'box' ? [...out.querySelectorAll('.lift')].indexOf(b.closest('.lift')) : -1; sheet.open(d.act); }
+  else if (d.act === 'boxdel') { boxes.put(null); const at = now; scatter(b.closest('.prev'), () => { if (now === at && !boxes.get()) redraw(); }); }
   else if (d.act === 'tell') tellFix();
   else if (d.act === 'more-list') { go({ ...st, more: (st.more || PAGE) + PAGE }, false); redraw(); }
   else if (d.act === 'reload') render();
@@ -2809,7 +2876,7 @@ function moreSheet() {
   const item = (act, i, t, s = '') => `<button type="button" data-do="${act}">${i}<span>${t}</span>${s ? `<small>${s}</small>` : ''}</button>`;
   const group = (...l) => `<div class="group">${l.join('')}</div>`;
   // 자주 쓰는 것, 안내, 삭제로 나눈다. 되돌릴 수 없는 삭제는 다른 것을 누르다 잘못 누르지 않게 맨 아래에 따로 둔다.
-  return `<div class="grab"><h3>더보기</h3></div><div class="menu">${group(item('area', PIN, '검색 지역', esc(chosen() ? AREA(myArea()) : '선택 안 함')), item('mine', NOTE, TITLE.mine, myNews()), LiftAdd.kind() ? item('add', PLUS, '홈 화면에 추가') : '')}${modes()}${group(item('help', HELP, '사용 방법'), `<a href="${CHAT}" target="_blank" rel="noopener noreferrer" data-chat>${TALK}<span>앱 문의처</span><small>카카오톡</small></a>`, item('info', INFO, '앱 정보', esc(window.LiftNative?.version ? LiftNative.version() : '0.64')))}${group(item('wipe', BIN, '기록 모두 삭제'))}</div>`;
+  return `<div class="grab"><h3>더보기</h3></div><div class="menu">${group(item('area', PIN, '검색 지역', esc(chosen() ? AREA(myArea()) : '선택 안 함')), item('mine', NOTE, TITLE.mine, myNews()), LiftAdd.kind() ? item('add', PLUS, '홈 화면에 추가') : '')}${modes()}${group(item('help', HELP, '사용 방법'), `<a href="${CHAT}" target="_blank" rel="noopener noreferrer" data-chat>${TALK}<span>앱 문의처</span><small>카카오톡</small></a>`, item('info', INFO, '앱 정보', esc(window.LiftNative?.version ? LiftNative.version() : '0.67')))}${group(item('wipe', BIN, '기록 모두 삭제'))}</div>`;
 }
 function dongSheet() {
   const g = now.group, on = dongNow(), chip = (v, t) => `<button type="button" data-dong="${esc(v)}" aria-pressed="${!!v && v === on}">${esc(t)}</button>`;
@@ -2899,6 +2966,7 @@ sheet.el.addEventListener('submit', e => {
   asking ? realBox(x) : useBox(x);
 });
 let tiny = ''; // 터무니없이 작은 크기를 넣었을 때 한 번 물어본 글자
+let boxAt = -1; // 박스 판을 연 승강기 카드의 차례. 아래 막대에서 열었으면 -1
 function useBox(x, stay) {
   const typed = x;
   if (x) x = LiftFit.lay(x);
@@ -2906,7 +2974,8 @@ function useBox(x, stay) {
   boxes.put(x && { ...x, at: now.group ? now.group.id : 'many' });
   // 지우면 이 건물의 최근 검색에 적어 둔 박스도 지운다
   if (now.group) { if (!x) recent.put(recent.all().map(r => r.id === now.group.id ? { ...r, b: null } : r)); remember(now.group, dongNow(), floorNow()); }
-  motion.swap(() => { sheet.shut(true); draw(true); if (!stay) showVerdict(); });
+  const at = stay ? -1 : boxAt; boxAt = -1;
+  motion.swap(() => { sheet.shut(true); if (stay || at > 0) hold(() => draw(true), at); else draw(true); if (!stay) showVerdict(Math.max(0, at)); });
   if (x && !same(x, typed)) hint(`가장 긴 쪽을 ${x.h > x.w ? '높이' : '가로'}로 맞췄습니다`);
 }
 // cm와 mm가 섞인 것 같으면 어느 크기가 맞는지 고르게 한다. 숫자를 고치면 사라진다.
@@ -2918,7 +2987,7 @@ function ask(sizes) {
   document.querySelector('.cells').after(e); sheet.el.classList.add('choose'); slim(); // 고르는 동안 확인 버튼과 제품을 감춰 숫자판이 가려지지 않는다
 }
 const unask = () => { const e = $('boxask'); if (e) e.remove(); sheet.el.classList.remove('choose'); };
-$('dockbox').addEventListener('click', () => sheet.open('box'));
+$('dockbox').addEventListener('click', () => { boxAt = -1; sheet.open('box'); });
 $('dockpaste').addEventListener('click', paste);
 // 검색칸을 꺼낸다. 적힌 글을 골라 두어 바로 새로 입력할 수 있다.
 // 위쪽 줄의 아파트 이름도 검색칸처럼 보이므로 누르면 검색칸을 연다
@@ -2945,8 +3014,9 @@ const press = {
 out.addEventListener('pointerdown', e => { const b = e.target.closest('.see'); press.off(); if (b) { press.e = b; press.at = performance.now(); b.classList.add('down'); } });
 for (const n of ['pointercancel', 'pointerup']) addEventListener(n, e => { const b = press.e; if (b && (n === 'pointercancel' || !b.contains(document.elementFromPoint(e.clientX, e.clientY)))) press.off(); });
 // 판단이 화면 밖이면 보이게 한다
-function showVerdict() {
-  const v = out.querySelector('.stage'), y = v ? v.getBoundingClientRect().top : 0, top = 60;
+// 둘째 승강기부터는 그 카드에서 눌렀으면 그 카드의 판단으로 간다. 첫 승강기로 튀어 올라가지 않게(v0.65)
+function showVerdict(n) {
+  const l = out.querySelectorAll('.lift .stage'), v = l[n] || l[0], y = v ? v.getBoundingClientRect().top : 0, top = 60;
   if (v && (y < top || y > innerHeight * .4)) scrollTo({ top: y + scrollY - top - 12, behavior: calm.matches || motion.on() ? 'auto' : 'smooth' });
 }
 // 블루투스 자판의 Enter도 '다음'과 '확인'으로 움직이고, 직접 친 글자도 숫자만 받는다.
@@ -3008,14 +3078,15 @@ if (adding && LiftAdd.kind()) sheet.open('add');
     g.putImageData(d, 0, 0);
     return c.toDataURL();
   }
-  function lens(w, h, r) {
-    const id = `lens-${w}-${h}-${r}`;
+  // mist는 흐리는 정도(index.html의 --mist). 글자가 적힌 유리는 뒤 글자가 읽히지 않게 더 흐린다
+  function lens(w, h, r, mist) {
+    const id = `lens-${w}-${h}-${r}-${String(mist).replace('.', '_')}`;
     if (!made.has(id)) {
       // 폭이 자꾸 바뀌는 화면(폴드, 화면 나누기)에서 쌓이지 않게 한다
       if (made.size > 12) { const [k, f] = made.entries().next().value; f.remove(); made.delete(k); }
       const f = document.createElementNS(NS, 'filter');
       for (const [k, v] of Object.entries({ id, x: 0, y: 0, width: w, height: h, filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' })) f.setAttribute(k, v);
-      f.innerHTML = `<feImage href="${map(w, h, r)}" x="0" y="0" width="${w}" height="${h}" result="m"/><feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="s"/><feDisplacementMap in="s" in2="m" scale="${BEND * 2}" xChannelSelector="R" yChannelSelector="G"/>`;
+      f.innerHTML = `<feImage href="${map(w, h, r)}" x="0" y="0" width="${w}" height="${h}" result="m"/><feGaussianBlur in="SourceGraphic" stdDeviation="${mist}" result="s"/><feDisplacementMap in="s" in2="m" scale="${BEND * 2}" xChannelSelector="R" yChannelSelector="G"/>`;
       box.appendChild(f); made.set(id, f);
     }
     return id;
@@ -3025,7 +3096,7 @@ if (adding && LiftAdd.kind()) sheet.open('add');
     if (!on) return;
     const w = e.offsetWidth, h = e.offsetHeight; if (!w || !h) return;
     const r = Math.min(parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0, w / 2, h / 2);
-    e.style.webkitBackdropFilter = e.style.backdropFilter = `url(#${lens(w, h, Math.floor(r))}) saturate(1.5)`;
+    e.style.webkitBackdropFilter = e.style.backdropFilter = `url(#${lens(w, h, Math.floor(r), parseFloat(getComputedStyle(e).getPropertyValue('--mist')) || 1.6)}) saturate(1.5)`;
   }
   const size = new ResizeObserver(l => { for (const x of l) if (x.target.isConnected) fit(x.target); else { size.unobserve(x.target); seen.delete(x.target); } });
   const look = () => { if (on) for (const e of document.querySelectorAll('.glass')) if (!seen.has(e)) { seen.add(e); size.observe(e); } };
