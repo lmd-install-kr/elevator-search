@@ -1,5 +1,5 @@
-code=70
-name=0.70
+code=71
+name=0.71
 min=26
-note=처음 켜면 사용 방법을 직접 눌러 보며 익힐 수 있습니다. 
-file=elevator-0.70.apk 14441242 1c439d76ab0e25623bfb390a722dbc21b95329f6755883b1683cf431dcabaf8c
+note=큰 글씨에서도 첫 안내가 잘 보이고, 병원 이름을 더 잘 찾습니다. 
+file=elevator-0.71.apk 14441242 86c9e52cd5b74f3c7e315290af5ef2b8cafb36a790b84f41c3685bdb757d08b3
