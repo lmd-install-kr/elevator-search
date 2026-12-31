@@ -1,5 +1,5 @@
-code=68
-name=0.68
+code=69
+name=0.69
 min=26
-note=여러 현장의 박스를 현장마다 따로 기억하고, 안내 화면을 읽기 쉽게 다듬었습니다. 
-file=elevator-0.68.apk 14433050 7c819504da6c18af40f4c753c1ab8e326d12fdc36b1d9edff5ad64f24107711b
+note=문구를 더 알기 쉽게 다듬고 승강기 종류 표시를 고쳤습니다. 
+file=elevator-0.69.apk 14433050 259a024a63f12967bfb2bd3956e7b181ecca7f444fba7530c1cc759debe6f710
