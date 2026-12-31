@@ -1,5 +1,5 @@
-code=67
-name=0.67
+code=68
+name=0.68
 min=26
-note=하단 막대와 위쪽 버튼의 유리 효과를 되살리고, 박스를 삭제하는 움직임을 새로 넣었습니다. 
-file=elevator-0.67.apk 14433050 1609f065738d9ac60155ba922331fdb0a37cdb08c692ec06b10a38122ccd25e2
+note=여러 현장의 박스를 현장마다 따로 기억하고, 안내 화면을 읽기 쉽게 다듬었습니다. 
+file=elevator-0.68.apk 14433050 7c819504da6c18af40f4c753c1ab8e326d12fdc36b1d9edff5ad64f24107711b

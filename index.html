@@ -84,8 +84,8 @@ body:not(.home) #bar::before{content:"";position:absolute;z-index:-1;left:0;righ
 /* 이름이 위쪽 줄에 붙은 뒤에는 단추 사이로 글이 비치지 않게 더 진하게 가린다. */
 /* 결과 화면은 유리 뒤로 내용이 지나가는 것이 보이게, 맨 위 가장자리만 옅게 흐린다(v0.67). 읽을 글자가 있는 이름 칸은 바탕과 흐림(--mist)을 더 짙게 해서 지킨다 */
 body.res #bar::before{height:56px;background:linear-gradient(var(--bg),transparent);opacity:.55}
-.glass{--mist:1.8}.res .round.glass{background:var(--bar)}#mid,.field{--mist:7}#dock .skin{--mist:2.2}
-#title{flex:1;display:none;padding-left:4px;font-size:21px}.plain #title{display:block}
+.glass{--mist:1.8}.res .round.glass{background:var(--bar)}#mid,#title,.field{--mist:7}#dock .skin{--mist:2.2}
+#title{flex:none;display:none;margin-right:auto;height:48px;padding:0 18px;border-radius:24px;font-size:17px;font-weight:650;line-height:48px;white-space:nowrap}#title.glass{background:var(--name)}.plain #title{display:block}
 .field{flex:1;display:flex;align-items:center;height:48px;padding:0 2px 0 18px;border-radius:24px}
 #look{flex:none;width:32px;height:48px;margin-left:-6px;color:var(--soft)}#look .i{margin:0}
 #q{flex:1;height:100%;border:0;background:none;padding:0;text-overflow:ellipsis;appearance:none;-webkit-appearance:none;outline:none;font-weight:500}
@@ -154,7 +154,7 @@ body.busy main{padding-bottom:120px}
 .live.ok{color:var(--good)}.live.bad{color:var(--care)}#keybad{color:var(--bad)}
 /* 결과에 딸린 한 줄 알림. 상자를 쓰지 않는다. 덧붙일 말이 있으면 눌러서 펼친다(ui.js의 note). */
 .note{margin-top:10px;font-size:16px;color:var(--soft2)}.note.miss{color:var(--care)}.note.mixed{margin:12px 0 0;padding:0 16px;border-radius:22px;background:var(--fill)}.note.mixed summary{justify-content:space-between;color:var(--ink)}.note.mixed+.lift .stage{margin-top:12px}.note summary{display:flex;align-items:center;gap:4px;min-height:44px;font-weight:650;cursor:pointer;list-style:none;position:relative}.note summary::before{content:"";position:absolute;inset:-2px 0}.note summary .i{width:20px;height:20px}.note>p{padding-bottom:8px;color:var(--soft)}.note.mixed span{display:inline-block}
-.stage .note{margin-top:0}.shared{line-height:1.45;margin:6px -8px 12px 0!important;text-wrap:balance}.shared b{display:block;font-weight:700;color:var(--ink)}.shared.miss b{color:var(--bad)}.shared span{color:var(--soft)}
+.stage .note{margin-top:0}.shared{line-height:1.45;margin:6px -8px 12px 0!important;text-wrap:balance}.shared b{display:block;font-weight:700;color:var(--ink)}.shared.miss b{color:var(--bad)}.shared.both b{color:var(--care)}.shared span{color:var(--soft)}
 /* 이용자가 잰 값으로 바뀐 숫자. 검색어 표시와 같은 색을 깐다. */
 .nums mark,.fold mark{background:var(--hit);color:inherit;border-radius:8px;padding:0 5px;margin:0 -1px}.nums b mark:first-child{margin-left:-5px}.lines span{display:block}.nums .fixed{margin-top:2px;font-weight:650;color:var(--soft2);white-space:nowrap}.plan .hit{fill:var(--hit)}
 /* 결과 아래쪽의 안내 상자 */
@@ -203,13 +203,13 @@ dl{gap:18px 16px}dl>div{display:block}dt{font-size:15px;color:var(--soft)}dd{mar
 #dim{position:fixed;inset:0;z-index:5;background:var(--dim);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}.sheeting #dim{opacity:1;visibility:visible;transition:opacity .3s}
 #sheet{position:fixed;z-index:6;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom) + var(--kb,0px));max-width:560px;max-height:calc(100% - 48px - var(--kb,0px));margin:auto;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:10px 16px 16px;border-radius:36px;background:var(--sheet);transform:translateY(calc(100% + 60px));visibility:hidden;transition:transform .44s var(--move),visibility 0s .44s}#sheet::-webkit-scrollbar{display:none}
 .sheeting #sheet{transform:translateY(var(--pull,0px));visibility:visible;transition:transform .44s var(--move)}#sheet.drag{transition:none!important}
-.grab{position:sticky;top:-10px;z-index:1;margin:0 -16px;background:var(--sheet);padding:2px 24px 8px;touch-action:none;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;min-height:66px;padding-top:18px}.grab::before{content:"";position:absolute;top:0;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--fill2)}.grab h3{font-size:21px}
+.grab{position:sticky;top:-10px;z-index:1;margin:0 -16px;background:var(--sheet);padding:2px 24px 8px;touch-action:none;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;min-height:66px;padding-top:18px}.grab::before{content:"";position:absolute;top:0;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--fill2)}.grab h3{font-size:21px}.grab h3.tight{font-size:17px}
 @media(prefers-reduced-motion:reduce){#sheet,.sheeting #sheet,#dim,.sheeting #dim{transition:none}}
 .used{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:0 16px}.used::-webkit-scrollbar{display:none}.used button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--fill);font-weight:650;font-size:16px;font-variant-numeric:tabular-nums}.used button[aria-pressed=true]{background:var(--key);color:var(--onkey)}
 .from{padding:0 8px 12px;font-size:16px}.say{padding:14px 8px 8px;font-size:16px}.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(5em + 8px,30%),1fr));gap:8px;font-size:16px}.quick button{min-height:48px;padding:0 4px;border-radius:20px;background:var(--fill);font-weight:650;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}.quick button[aria-pressed=true]{background:var(--key);color:var(--onkey)}.cells.guess input{color:var(--soft)}.later{display:block;min-height:48px;margin:4px auto -8px;padding:0 24px}.near{padding:20px;border-radius:28px;background:var(--fill);margin:12px 0 20px}.near p{margin-top:4px;color:var(--soft)}
 .cells{display:grid;grid-template-columns:repeat(3,1fr);padding:8px;border-radius:28px;background:var(--fill)}.cells label{position:relative;border-radius:20px;padding:9px 0 6px;text-align:center;font-size:15px;color:var(--soft);transition:background-color .2s}.cells label:focus-within{background:var(--on);box-shadow:0 3px 12px var(--shade)}
 .cells input{display:block;width:100%;height:40px;border:0;background:none;padding:0;outline:none;color:var(--ink);font-size:26px;font-size:calc(26px*var(--f,1));font-weight:700;letter-spacing:-.04em;text-align:center;caret-color:var(--brand)}.cells input::placeholder{color:var(--soft);opacity:.45}.cells.four input::placeholder{opacity:.72}.cells .miss{color:var(--bad)}.cells .miss input::placeholder{color:var(--bad);opacity:.7}
-.cells.four{display:flex;flex-wrap:wrap}.cells.four>div{flex:1 0 auto;display:grid;grid-template-columns:1fr 1fr}.cells.four label{padding-left:4px;padding-right:4px;white-space:nowrap}.cells.four input{width:0;min-width:100%;font-size:21px;font-size:calc(21px*var(--f,1))}#sizeform>.text{display:block;margin:4px auto 0}
+.cells.four{display:flex;flex-wrap:wrap}.cells.four>div{flex:1 0 auto;display:grid;grid-template-columns:1fr 1fr}.cells.four label{padding-left:4px;padding-right:4px;white-space:nowrap}.cells.four input{width:0;min-width:100%;font-size:21px;font-size:calc(21px*var(--f,1))}#sizeform>.text{display:block;max-width:100%;white-space:normal;margin:4px auto 0}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);margin-top:6px}.pad button{height:54px;border-radius:20px;font-size:26px;font-weight:650}.pad button:active{background:var(--fill)}
 #boxbad,#boxask p{padding:12px 8px 0;font-size:16px;font-weight:650}#boxbad{color:var(--bad)}#boxask{display:flex;flex-wrap:wrap;gap:8px}#boxask p{flex:1 0 100%}#boxask button{flex:1 0 auto;min-height:48px;padding:0 12px;border-radius:20px;background:var(--fill);font-weight:650;white-space:nowrap}
 #sheet.choose #boxgo,#sheet.choose .quick,#sheet.choose .say{display:none}
@@ -221,15 +221,15 @@ dl{gap:18px 16px}dl>div{display:block}dt{font-size:15px;color:var(--soft)}dd{mar
 /* 화면 모드. 고른 자리로 검은 표시가 미끄러진다. 첫 칸(시스템 설정)은 글이 길어 40%, 나머지는 30%다. 표시는 폭 30%인 판 두 장을 겹친 것이라, 첫 칸에서만 어긋나 40%로 보이고 transform만으로 움직인다. */
 .menu .look{margin-top:12px}.group>.modes{border-radius:28px}@media(max-width:350px){.modes button{font-size:15px;letter-spacing:-.04em}}.look p{display:flex;align-items:center;gap:16px;min-height:52px;padding:6px 20px 0;font-weight:650}.modes{position:relative;display:flex;margin:4px 12px 12px;padding:4px;border-radius:28px;background:var(--fill2)}.modes button{position:relative;display:block;flex:1;width:auto;min-height:48px;padding:0 4px;text-align:center;border-radius:24px;white-space:nowrap;color:var(--soft2)}.modes button[aria-checked=true]{color:var(--onkey)}.modes button:first-of-type{flex:0 0 40%}.modes i{position:absolute;top:4px;right:4px;bottom:4px;left:4px}.modes i::before,.modes i::after{content:"";position:absolute;top:0;bottom:0;left:0;width:30%;border-radius:24px;background:var(--key);transition:transform .32s var(--move)}.modes i::after{transform:translateX(33.333%)}.modes[data-on="1"] i::before,.modes[data-on="1"] i::after{transform:translateX(133.333%)}.modes[data-on="2"] i::before,.modes[data-on="2"] i::after{transform:translateX(233.333%)}@media(prefers-reduced-motion:reduce){.modes i::before,.modes i::after{transition:none}}
 /* 내가 남긴 기록 한 줄. 긴 이름만 줄이고, 숫자는 잘리면 다른 값으로 읽히므로 줄을 바꾼다. */
-.rec{display:flex;align-items:center;gap:12px;width:100%;min-height:72px;padding:12px 20px;text-align:start}.rec>span:first-child{flex:1}.rec b,.rec small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rec small{white-space:normal}.rec small span{white-space:nowrap}.rec small b{display:inline}.rec .who{display:flex}.who span{flex:none}.who span:first-child{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}.who span+span{margin-left:5px}.modes.tight span{display:none}.rec .end{flex:none;text-align:end}.rec .end b{font-size:16px;color:var(--soft2)}.rec b.good{color:var(--good)}.rec b.care{color:var(--care)}.rec b.bad{color:var(--bad)}
+.rec{display:flex;flex-wrap:wrap;align-items:center;gap:12px;width:100%;min-height:72px;padding:12px 20px;text-align:start}.rec>span:first-child{flex:1 1 7.5em}.rec b,.rec small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rec small{white-space:normal}.rec small span{white-space:nowrap}.rec small b{display:inline}.rec .who{display:flex}.who span{flex:none}.who span:first-child{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}.who span+span{margin-left:5px}.modes.tight span{display:none}.rec .end{flex:none;margin-left:auto;text-align:end}.rec .end b{font-size:16px;color:var(--soft2)}.rec b.good{color:var(--good)}.rec b.care{color:var(--care)}.rec b.bad{color:var(--bad)}
 /* 앱 정보와 사용 방법. 줄을 모은 묶음(.group)은 더보기 판과 함께 쓴다. */
 .group{border-radius:28px;background:var(--fill);overflow:hidden}.group>*{border-radius:0}.group :focus-visible{outline-offset:-3px;border-radius:28px}
-.part{margin-top:32px}.part>h3{margin-bottom:10px}.part .sub,.fold p{text-wrap:balance}.part .sub,.lead{margin-top:12px;font-size:16px;color:var(--soft)}.lead{margin:-4px 0 12px}
+.part{margin-top:32px}.part>h3{margin-bottom:10px}.part .sub,.fold p{text-wrap:pretty}.part .sub,.lead{margin-top:12px;font-size:16px;color:var(--soft)}.lead{margin:-4px 0 12px}
 .group .facts{display:block;margin:0;padding:6px 0}.facts>div{display:flex;gap:16px;justify-content:space-between;padding:11px 20px}.facts dt{flex:none;font-size:17px}.facts dd{text-align:end;overflow-wrap:break-word}
 .group>[data-link],.group summary{display:flex;align-items:center;gap:12px;min-height:58px;padding:9px 20px;font-weight:650;color:inherit;text-decoration:none;list-style:none;cursor:pointer}.group>[data-link] span,.group summary span{flex:1}.group summary small{font-weight:500}.group>[data-link] .i,.group summary .i{width:20px;height:20px;color:var(--soft)}
 summary::-webkit-details-marker{display:none}summary .i{transition:transform .2s}details[open] summary .i{transform:rotate(180deg)}.fold{padding:0 20px 18px;color:var(--soft2);font-size:16px}.fold p+p{margin-top:10px}.fold b{color:var(--ink)}.fold .good{color:var(--good)}.fold .care{color:var(--care)}.fold .bad{color:var(--bad)}.fold .cut{display:block;overflow:hidden;white-space:nowrap}.fold small{margin-top:12px;font-size:13px;white-space:pre-line;letter-spacing:0}
 .about{text-align:center}.about img{display:block;margin:0 auto 14px;border-radius:19px;box-shadow:0 8px 28px var(--shade)}.about .chip{margin-top:14px;padding:0 20px}.about [role=status]{margin-top:10px;font-size:15px}.rights{margin-top:32px}
-.step+.step{margin-top:36px}.step p{margin-top:4px;color:var(--soft2);text-wrap:balance}.step p b{color:var(--ink)}.step .n{color:var(--soft);margin-right:8px}
+.step+.step{margin-top:36px}.step p{margin-top:4px;color:var(--soft2);text-wrap:pretty}.step p b{color:var(--ink)}.step .n{color:var(--soft);margin-right:8px}
 .pic{display:flex;flex-direction:column;align-items:center;position:relative;margin-top:14px;padding:22px 20px;border-radius:28px;background:var(--stage)}.pic .plan{max-width:300px;margin-top:10px}
 .pic .fake{display:flex;align-items:center;gap:8px;width:calc(100% + 8px);min-height:52px;padding:6px 6px 6px 12px;border-radius:26px;font-size:16px;background:var(--raise);color:var(--soft)}.fake span{flex:1;white-space:nowrap}.pic .fake b{flex:none;padding:0 14px;border-radius:20px;background:var(--key);color:var(--onkey);font-size:15px;line-height:40px}
 .pic .pair{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px}.pair>b{font-size:21px;font-weight:700;letter-spacing:-.035em}.pic .chip{background:var(--raise)}
@@ -306,7 +306,7 @@ if (navigator.standalone === true && !matchMedia('(prefers-reduced-motion:reduce
 <div id="hero" class="in"><h1>어느 현장으로 가세요?</h1><p>승강기 문과 내부 크기를 알려 드립니다.</p></div>
 <div id="where" class="in" hidden></div>
 <header id="bar"><div class="tools"><div id="drop" aria-hidden="true"><u></u><u></u><i></i><i class="m"></i><i></i><span></span><b></b></div>
-<button id="back" type="button" class="round glass" aria-label="뒤로"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button><h2 id="title" aria-level="1"></h2><div id="mid" class="glass"><button type="button" id="midname"></button><button type="button" class="chip" id="midpick" aria-haspopup="dialog"></button></div>
+<button id="back" type="button" class="round glass" aria-label="뒤로"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button><h2 id="title" class="glass" aria-level="1"></h2><div id="mid" class="glass"><button type="button" id="midname"></button><button type="button" class="chip" id="midpick" aria-haspopup="dialog"></button></div>
 <div class="field glass"><button type="button" id="look" aria-label="검색칸으로 이동" tabindex="-1"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.200 16.200L20.500 20.500M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"/></svg></button><input id="q" type="search" aria-label="아파트 이름이나 주소" placeholder="아파트 이름이나 주소" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="clear" type="button" aria-label="입력 내용 삭제" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="paste" type="button">붙여넣기</button><button id="search" type="button">검색</button></div>
 <button type="button" id="more" class="round glass" data-act="more" aria-label="더보기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 16h14"/></svg></button></div></header>
 <main class="in" id="out"></main>
@@ -1601,7 +1601,7 @@ const LiftAdd = (() => {
 const $ = id => document.getElementById(id), out = $('out'), q = $('q');
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // 건물 이름. 긴 이름은 '아파트' 앞에서 줄이 바뀌게 한다(아파/트로 갈라지지 않게).
-const named = v => esc(v).replace(/^(.{6,})아파트/, '$1<wbr>아파트');
+const named = v => esc(v).replace(/^(.{6,})아파트/, '$1<wbr>아파트').replace(/(\d-)(?=\d)/g, '$1\u2060'); // 이름 속 번지(2778-4)도 두 줄로 갈라지지 않게 한다
 const num = v => v == null ? null : String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 const cm = v => String(Math.round(v) / 10); // 화면의 크기는 모두 cm로 적는다
 const size = (a, b) => a && b ? cm(a) + '×' + cm(b) + 'cm' : '정보 없음';
@@ -1737,7 +1737,17 @@ const pack = b => b && { w: b.w, h: b.h, t: b.t }, same = (a, b) => !!a && !!b &
 // 박스 크기. 집마다 물건이 달라 하루가 지나면 지운다. 화면에 늘 크기를 함께 보여 다른 물건의 크기로 잘못 보지 않게 한다.
 const boxes = {
   get() { try { const b = JSON.parse(localStorage.getItem('box')); return b && Date.now() - b.t0 < DAY ? b : null; } catch { return null; } },
-  put(b) { try { b ? localStorage.setItem('box', JSON.stringify({ ...b, t0: Date.now() })) : localStorage.removeItem('box'); } catch {} } };
+  put(b, t0 = Date.now()) { try { b ? localStorage.setItem('box', JSON.stringify({ ...b, t0 })) : localStorage.removeItem('box'); } catch {} } };
+// 여러 현장의 박스는 그 목록의 history.state에 따로 둔다(st.box). 한 현장에서 박스를 바꾸고 돌아와도 다른 현장의 답이 바뀌지 않는다(v0.68).
+// 목록을 보는 동안에는 지금 박스도 이것으로 맞춘다. 처음 열 때는 전에 넣은 박스로 시작한다.
+let wiped = 0; // 기록을 모두 삭제한 때. 그 전의 목록에 남은 박스는 쓰지 않는다
+function groupBox() {
+  if (st.box === undefined) keepBox(boxes.get());
+  else if (st.box && (Date.now() - st.box.t0 >= DAY || st.box.t0 <= wiped)) keepBox(null);
+  boxes.put(st.box, st.box?.t0);
+  return st.box;
+}
+const keepBox = b => { st.box = b; history.replaceState({ ...history.state, box: b }, ''); };
 if (!boxes.get()) boxes.put(null); // 하루가 지난 박스 크기는 앱을 열 때 지운다
 // 제품의 대표 박스 크기(cm: 가로, 높이, 두께). LG전자가 제품 페이지에 공개한 포장 크기 가운데 큰 값이다. 출처는 goods.md
 // 거의 모든 승강기에 들어가는 제품(65인치 이하, 세탁기, 스타일러 등)은 답이 늘 같아 넣지 않았다(사용자 결정).
@@ -1746,7 +1756,7 @@ if (!boxes.get()) boxes.put(null); // 하루가 지난 박스 크기는 앱을 �
 const GOODS = [['TV 75인치', 182, 121, 23], ['TV 77인치', 194, 113, 23], ['TV 83인치', 205, 121, 29], ['TV 86인치', 212, 122, 29], ['TV 98인치 이상', 240, 163, 29], ['냉장고', 96, 189, 98]];
 let good = null; // 방금 고른 제품. 박스 입력 판에 채워 보이고, 판이 닫히면 비운다
 let asking = null; // 대표 크기로 본 건물에 반입 결과를 남긴 직후, 박스에 적힌 크기를 묻는 중이면 그 결과의 번호와 답
-const called = b => b.p ? esc(b.p) + ' 대표 크기' : '박스';
+const called = b => b.p ? esc(b.p.replace(' 이상', '')) + ' 대표 크기' : '박스'; // '98인치 이상'은 박스 줄이 두 줄이 되어 '이상'을 뺀다
 // 대표 크기에서 3cm 작을 때와 클 때, 들어간다와 안 들어간다가 갈리는지. 갈릴 때만 박스에 적힌 크기를 입력해 달라고 한다.
 const flips = (b, r) => { const no = d => LiftView.judge(LiftFit.lay({ w: b.w + d, h: b.h + d, t: b.t + d }), r).level === 'no'; return no(-30) !== no(30); };
 // 박스 줄. 펼침 표시는 크기에 붙어 다녀, 글씨가 커서 두 줄이 되어도 멀어지지 않는다.
@@ -1866,7 +1876,7 @@ function others(g, ours, card, box) {
   const same_ = alike(yes.length ? yes : no), which = same_ ? '같은 크기' : yes.length ? '더 큰' : '더 작은', at = else_.length ? `${esc(else_[0])}동${else_.length > 1 ? ' 등' : ''}` : '';
   const text = both ? '들어간 적도, 안 들어간 적도 있습니다' : odd ? `계산과 달리 ${no.length ? '안 ' : ''}들어간 적이 있습니다` : `${which} 박스가 ${no.length ? '안 ' : ''}들어간 적이 있습니다`;
   const from = both ? `들어감 ${yes.length}건, 안 들어감 ${no.length}건` : (at && away.length === n ? `${odd && !same_ ? which + ' 박스, ' : '크기가 같은 '}${at} 결과 ${n}건` : odd ? `${which} 박스 결과 ${n}건` : `${OTHERS}의 결과 ${n}건`);
-  return `<p class="note shared${no.length ? ' miss' : ''}"><b>${text}</b><span>${from}</span></p>`;
+  return `<p class="note shared${both ? ' both' : no.length ? ' miss' : ''}"><b>${text}</b><span>${from}</span></p>`;
 }
 // 결과에 딸린 알림은 상자 없이 한 줄로 적고, 덧붙일 말이 있으면 눌러서 펼친다(v0.53). 결과를 보는 동안 계속 맞는 말이라 잠깐 떴다 사라지는 hint로 띄우지 않는다. hint는 방금 누른 것의 답에만 쓴다.
 const note = (text, more, kind = '') => more ? `<details class="note ${kind}"><summary>${text}${DOWN}</summary><p>${more}</p></details>` : `<p class="note ${kind}">${text}</p>`;
@@ -1915,11 +1925,11 @@ const floors = rows => {
 function card(rows, floor, name, box, extra = '', old = '') {
   const r = rows[0], stops = floor ? LiftSearch.stopsAt(r, floor) : true, warn = [];
   if (stops === false) warn.push(`${floor}층에는 서지 않는 승강기입니다.`);
-  if (stops === null) warn.push(`${floor}층에 서는지 알 수 없습니다. 현장에서 확인해 주세요.`);
+  if (stops === null) warn.push(`${floor}층에 서는지 알 수 없습니다.<br>현장에서 확인해 주세요.`);
   if (r[13] !== '운행중') warn.push(r[13] ? `현재 ${esc(r[13])} 상태로 등록되어 있습니다.` : '운행 여부를 알 수 없습니다.');
-  if (r[15]) warn.push('최신 정보에 없는 승강기입니다. 철거됐을 수 있습니다.');
+  if (r[15]) warn.push('최신 정보에 없는 승강기입니다.<br>철거됐을 수 있습니다.');
   const small = (r[6] && (r[6] < 500 || r[7] < 1500)) || (r[8] && r[8] < 600) || (r[9] && r[9] < 600), huge = !/자동차|화물/.test(r[5]) && Math.max(r[8], r[9]) > 5000;
-  if (small || huge || (r[6] && r[8] && r[6] > r[8])) warn.push('치수가 잘못 등록된 것 같습니다. 현장에서 확인해 주세요.');
+  if (small || huge || (r[6] && r[8] && r[6] > r[8])) warn.push('치수가 잘못 등록된 것 같습니다.<br>현장에서 확인해 주세요.');
   // 건물명은 제목과 다를 때만 적는다.
   const names = [...new Set(rows.map(x => x[0]))].filter(x => x !== name).slice(0, 3);
   const kind = /자동차/.test(r[5]) ? '자동차용 ' : /(^|\/)화물/.test(r[5]) ? '화물용 ' : ''; // 나머지 종류(승객용, 장애인용 등)는 이용자에게 차이가 없어 아래에 적는다
@@ -1973,9 +1983,11 @@ function building(g, dong, floor) {
   return head + `${tell}${mixed}${lifts}${rough}${bare}${after}
 <p class="foot lines">${[box && cards.some(c => LiftView.stuck(box, c[0])) && '안 들어가면 사다리차가 필요할 수 있습니다.', box && '문이 가운데 있다고 보고 계산했습니다.', '내부 높이는 정보에 없습니다.', '실제와 다를 수 있으니 확인해 주세요.'].filter(Boolean).map(t => `<span>${t}</span>`).join(' ')}</p>${status && status.kind !== 'bad' ? line(' end') : ''}${tellBox()}`;
 }
+let tapped = 0; // 결과를 남긴 때. 빠르게 두 번 닿으면 남기자마자 취소되던 것을 막는다(v0.68)
 function setReal(ok) {
   const g = now.group, dong = dongNow(), ours = LiftSearch.pick(g, dong).matched ? dong : null, key = realKey(g, ours), box = boxes.get(), b = pack(box), l = real.all(), i = l.findIndex(x => x.key === key && same(x.b, b)), old = i < 0 ? null : l.splice(i, 1)[0];
-  const undo = old && old.ok === ok, id = old?.id || (undo ? '' : newId()); // 모으기 전에 남긴 것은 번호가 없다. 지워도 보내지 않는다
+  const undo = old && old.ok === ok; if (undo && performance.now() - tapped < 700) return; tapped = performance.now();
+  const id = old?.id || (undo ? '' : newId()); // 모으기 전에 남긴 것은 번호가 없다. 지워도 보내지 않는다
   if (!undo) l.unshift({ key, b, ok, id, t: Date.now(), name: g.name, addr: g.address, dong: ours || '' });
   real.put(l);
   // 화면을 다시 그리지 않고 누른 단추만 바꾼다. 다시 그리면 위쪽 승강기의 높이가 달라져 보던 자리가 밀렸다(v0.65).
@@ -1985,7 +1997,7 @@ function setReal(ok) {
   box.p && !undo ? soon.set({ id, ok, p: box.p }) : soon.drop();
   undo ? follow.drop() : follow.start(id, 'real');
   if (id) sendReal(id, b, undo ? -1 : +ok, box.p ? `${box.p} 대표 크기` : '');
-  if (undo) hint('표시를 지웠습니다');
+  if (undo) hint('기록을 삭제했습니다');
 }
 // 반입 결과 하나를 시트로 보낸다. 같은 번호로 다시 보내면 그 줄이 바뀐다. note는 판단 문장 뒤에 괄호로 적혀, 대표 크기인지 시트에서 알 수 있다.
 function sendReal(id, b, answer, note) {
@@ -2020,6 +2032,7 @@ async function sendReport() {
 }
 // 직접 잰 치수 신고. 시트로 보내고, 운영자가 확인한 것만 모두에게 보인다. 사진이나 다른 내용은 카카오톡으로 보낸다.
 let fixing = false; // 신고하려고 동을 고르는 중. 판 안에 까닭을 적는다(알림이 판의 제목을 가렸다)
+let narrow = ''; // 내부가 문보다 좁다고 한 번 물어본 값
 let picked = 0; // 신고할 승강기(크기가 여러 가지일 때)
 function openKinds() {
   const g = now.group, seen = new Map();
@@ -2043,6 +2056,8 @@ function sendFix() {
   if (odd >= 0) { $(cells[odd]).parentNode.classList.add('miss'); return bad('cm로 입력했는지 확인해 주세요.'); }
   const next = v.map((n, i) => n && Math.abs(n - x.show[i]) >= .06 ? n : 0);
   if (!next.some(Boolean)) return bad('지금 표시된 치수와 같습니다.');
+  const door = v[0] || x.show[0], inside = v[2] || x.show[2];
+  if ((v[0] || v[2]) && door && inside && inside < door && narrow !== v.join()) { narrow = v.join(); return bad(v[2] ? '문보다 좁습니다. 맞으면 한 번 더 눌러 주세요.' : '내부보다 넓습니다. 맞으면 한 번 더 눌러 주세요.'); }
   // 이미 정정된 칸은 그대로 둔 채 새로 잰 칸만 바뀌게, 정정된 값도 함께 보낸다
   const now4 = next.map((n, i) => n || (Math.abs(x.show[i] - x.was[i]) >= .06 ? x.show[i] : 0)), dong = LiftSearch.pick(g, dongNow()).matched ? dongNow() : '', key = realKey(g, dong) + x.was.join(), old = told.all().find(y => y.key === key), id = old?.id || newId();
   told.put([{ key, id, t: Date.now(), name: g.name, addr: g.address, dong, was: x.was, now: now4 }, ...told.all().filter(y => y !== old && y.key !== key)]);
@@ -2068,7 +2083,7 @@ function verdict(size, box, k, bare) {
 }
 // 주소를 여러 개 붙여넣었을 때. 어디가 안 들어가는지 한 화면에서 본다. 누르면 그 건물이 열린다.
 function many() {
-  const box = boxes.get(), old = recent.all(), ready = now.items.filter(x => x.kind), found = ready.filter(x => x.kind === 'building');
+  const box = groupBox(), old = recent.all(), ready = now.items.filter(x => x.kind), found = ready.filter(x => x.kind === 'building');
   const rows = now.items.map((x, i) => {
     if (!x.kind) return site(`data-many="${i}"`, '<span class="thumb"><i class="spin" style="--w:3px;width:24px;height:24px"></i></span>', esc(x.text), '확인 중');
     if (x.kind !== 'building') return site(`data-many="${i}"`, `<span class="thumb">${PIN}</span>`, esc(x.text), x.kind === 'list' ? `비슷한 건물 ${x.n}곳이 있습니다.<br>눌러서 골라 주세요.` : x.kind === 'broken' ? '정보를 불러오지 못했습니다.<br>눌러서 다시 확인해 주세요.' : '찾지 못했습니다.<br>눌러서 다시 검색해 주세요.', '', NEXT);
@@ -2163,25 +2178,26 @@ const areaList = () => `<div class="areas">${SET.choices.map(c => `<button type=
 // 지역을 고른 적이 없으면 처음 화면에서 먼저 고르게 하고, 고른 뒤에는 위쪽 단추로 보인다.
 const where = () => chosen() ? '' : `<h2>검색할 지역을 선택해 주세요</h2><p class="soft">언제든 바꿀 수 있어요</p>${areaList()}`;
 // 눌러서 펼치는 줄. 앱 정보와 사용 방법이 함께 쓴다. 제목 아래 작은 글은 펼치지 않아도 보이는 요점이다.
+const lines = t => t.replace(/([다요]\.) (?=\S)/g, '$1<br>'); // 설명은 문장마다 줄을 바꾼다(v0.68)
 const fold = (title, sub, body) => `<details><summary><span>${title}${sub ? `<small>${sub}</small>` : ''}</span>${DOWN}</summary><div class="fold">${body}</div></details>`;
 // 사용 방법. 네 단계는 화면을 쓰는 차례 그대로이고, 그림은 실제 화면과 같은 색과 모양으로 그린다. 화면을 바꾸면 여기도 함께 고친다.
 function help() {
   const tv = { w: 1200, h: 800, t: 200 }, size = [900, 2100, 1600, 1500], j = LiftView.judge(tv, [0, 0, 0, 0, 0, 0, ...size]);
   const first = [
-    ['검색', '복사한 주소가 있으면 <b>붙여넣기</b>만 누르면 됩니다. 직접 입력할 때는 아파트 이름이나 주소 뒤에 동을 써 주세요.', `<span class="fake">${FIND}<span>아파트 이름이나 주소</span><b>붙여넣기</b></span>`],
+    ['검색', '복사한 주소가 있으면 <b>붙여넣기</b>만 누르면 됩니다. 직접 입력할 때는 이름 뒤에 동을 써 주세요.', `<span class="fake">${FIND}<span>아파트 이름이나 주소</span><b>붙여넣기</b></span>`],
     ['동 선택', '아파트 이름 옆의 버튼에서 동을 고를 수 있습니다. 동마다 승강기 크기가 다를 수 있습니다.', `<span class="pair"><b>푸른아파트</b><span class="chip">3동${DOWN}</span></span>`],
-    ['박스 입력', '화면 아래의 <b>박스 입력</b>을 누르고 박스에 적힌 크기를 입력해 주세요. 박스를 못 봤다면 TV 인치나 냉장고를 눌러 대표 크기로 먼저 확인할 수 있습니다.', `<span class="trio">${[['가로', tv.w], ['높이', tv.h], ['두께', tv.t]].map(([t, v]) => `<span>${t}<b>${cm(v)}</b></span>`).join('')}</span>`],
-    ['반입 확인', `승강기에 들어가는지 문장과 그림으로 알려 드립니다. <b>${LiftView.NAME}</b>를 누르면 박스가 문을 지나는 모습을 볼 수 있습니다.`, `<b class="said ${j.level}">${j.text.replace(/\.$/, '')}</b><span class="soft">박스 ${boxText(tv)}</span>${plan(size, j)}<b class="look">${LiftView.NAME}</b>`]];
+    ['박스 입력', '<b>박스 입력</b>을 눌러 크기를 입력해 주세요. 박스를 못 봤다면 제품을 눌러 주세요.', `<span class="trio">${[['가로', tv.w], ['높이', tv.h], ['두께', tv.t]].map(([t, v]) => `<span>${t}<b>${cm(v)}</b></span>`).join('')}</span>`],
+    ['반입 확인', `들어가는지 문장과 그림으로 알려 드립니다. <b>${LiftView.NAME}</b>를 누르면 문을 지나는 모습이 나옵니다.`, `<b class="said ${j.level}">${j.text.replace(/\.$/, '')}</b><span class="soft">박스 ${boxText(tv)}</span>${plan(size, j)}<b class="look">${LiftView.NAME}</b>`]];
   const more = [
     ['승강기 그림 보는 법', '승강기를 위에서 내려다본 그림입니다. 위쪽 숫자가 내부 폭, 왼쪽 숫자가 내부 깊이이고 아래쪽 열린 곳이 문입니다. 자리가 넉넉하면 박스 양옆에 남는 폭도 나옵니다. 단위는 모두 cm입니다.'],
     ['결과 색의 뜻', '<b class="good">초록</b>은 여유 있게 들어가는 크기, <b class="care">주황</b>은 빠듯하거나 방향을 바꿔야 들어가는 크기, <b class="bad">빨강</b>은 들어가지 않는 크기입니다.'],
     ['주소 여러 곳을 한 번에', '여러 주소를 줄을 바꿔 복사한 뒤 붙여넣으면 한 화면에서 함께 확인할 수 있습니다. 한 번에 12곳까지 됩니다.'],
     ['다른 지역 검색', '지역 이름을 함께 입력하면 고른 지역이 아니어도 찾을 수 있습니다. 자주 찾는 지역은 더보기의 <b>검색 지역</b>에서 바꿀 수 있습니다.'],
     ['최근 확인한 현장', '한 번 본 건물은 처음 화면에 하루 동안 남습니다. 누르면 바로 다시 열립니다.'],
-    ['실제 결과 남기기', '반입을 마친 뒤 <b>들어갔습니다</b>나 <b>안 들어갔습니다</b>를 눌러 두면, 다음에 같은 건물을 찾을 때 알려 드립니다. 남긴 것은 더보기의 <b>내가 남긴 기록</b>에 모입니다. ' + (feed.on ? OTHERS + '가 남긴 결과도 운영자가 확인하면 이름 없이 함께 보입니다. 결과는 계산을 고치는 데도 쓰입니다.' : outbox.on ? '결과는 앱 운영자에게도 전달되어 계산을 고치는 데 쓰입니다.' : '이 휴대폰에만 저장됩니다.')],
-    ['치수가 실제와 다를 때', '건물 화면 맨 아래의 <b>잘못된 정보 신고</b>를 눌러 주세요. ' + (feed.on ? '직접 잰 치수를 입력하면 운영자가 확인한 뒤 모두의 화면에 반영됩니다. 이용자가 잰 값으로 바뀐 숫자에는 <mark>색</mark>을 칠해 보여 드립니다.' : '신고 내용이 복사되면 카카오톡 채팅창에 붙여넣어 보내 주세요.')],
+    ['실제 결과 남기기', '반입한 뒤 화면 아래의 버튼을 눌러 주세요. 다음에 같은 건물을 찾을 때 알려 드립니다. 남긴 것은 <b>내가 남긴 기록</b>에 모입니다. ' + (feed.on ? OTHERS + '의 결과도 함께 보입니다.' : outbox.on ? '결과는 앱 운영자에게도 전달되어 계산을 고치는 데 쓰입니다.' : '이 휴대폰에만 저장됩니다.')],
+    ['치수가 실제와 다를 때', '화면 맨 아래의 <b>잘못된 정보 신고</b>를 눌러 주세요. ' + (feed.on ? '운영자가 확인하면 모두의 화면에 반영됩니다. 바뀐 숫자에는 <mark>색</mark>을 칠합니다.' : '신고 내용이 복사되면 카카오톡 채팅창에 붙여넣어 보내 주세요.')],
     ...(LiftLive.app && !IOS ? [['다른 앱에서 바로 검색', '주소를 길게 눌러 선택한 뒤, 메뉴에서 <b>승강기 검색</b>을 눌러 주세요. 메뉴에 없으면 점 세 개(더보기)를 눌러 주세요.']] : [])];
-  return `${first.map(([t, how, pic], i) => `<section class="step"><h3><span class="n">${i + 1}</span>${t}</h3><p>${how}</p><div class="pic" aria-hidden="true">${pic}</div></section>`).join('')}${part('더 알아보기', `<div class="group">${more.map(([t, how]) => fold(t, '', `<p>${how}</p>`)).join('')}</div>`)}<button type="button" class="big" data-act="start">검색하러 가기</button>`;
+  return `${first.map(([t, how, pic], i) => `<section class="step"><h3><span class="n">${i + 1}</span>${t}</h3><p>${lines(how)}</p><div class="pic" aria-hidden="true">${pic}</div></section>`).join('')}${part('더 알아보기', `<div class="group">${more.map(([t, how]) => fold(t, '', `<p>${lines(how)}</p>`)).join('')}</div>`)}<button type="button" class="big" data-act="start">검색하러 가기</button>`;
 }
 // 내가 남긴 기록. 로그인이 없으므로 이 휴대폰에서 남긴 것만 보인다. 반영됐는지는 시트에서 받은 것 가운데 내 번호가 있는지로 안다.
 // 반영하지 않기로 한 것은 따로 알 수 없어, 2주가 지나면 '확인 중' 대신 '전달됨'으로 적는다.
@@ -2215,12 +2231,12 @@ const part = (title, body) => `<section class="part"><h3>${title}</h3>${body}</s
 const facts = list => `<dl class="facts">${list.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
 const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-link><span>${text}</span>${NEXT}</a>`;
 // 앱 정보. 맨 위에 이름과 버전, 그 아래에 승강기 정보와 개인정보. 앱 문의처와 기록 모두 삭제는 더보기 판에 있어 여기에 되풀이하지 않는다.
-const about = () => { const v = window.LiftNative?.version?.() || '0.67', app = !!window.LiftNative?.version;
+const about = () => { const v = window.LiftNative?.version?.() || '0.68', app = !!window.LiftNative?.version;
   return `<section class="about"><img src="${document.querySelector('#brand img').src}" width="76" height="76" alt=""><h2>엘베핏</h2><p class="soft">${STORE ? '버전' : app ? '시험용 앱' : '시험용 웹'} ${esc(v)}</p>${app ? `<button type="button" class="chip" data-act="check"${checking === 'wait' ? ' disabled' : ''}>업데이트 확인</button><p class="soft" role="status">${checking === 'wait' ? '확인 중입니다.' : checking || '승강기 정보는 자동으로 업데이트됩니다.'}</p>` : ''}</section>`; };
 const info = () => about() +
-  part('승강기 정보', `<div class="group">${facts([['제공', '한국승강기안전공단'], ['기준일', gotDates()], ['지역', esc(LABEL)]])}${STORE ? link(SOURCE, '승강기 정보 출처 보기') : ''}</div><p class="sub">공공데이터로 만든 앱이며 공공기관의 공식 앱이 아닙니다. 승강기 내부 높이는 정보에 없고, 표시된 크기도 실제와 다를 수 있으니 반입 전 현장에서 확인해 주세요.</p>`) +
+  part('승강기 정보', `<div class="group">${facts([['제공', '한국승강기안전공단'], ['기준일', gotDates()], ['지역', esc(LABEL)]])}${STORE ? link(SOURCE, '승강기 정보 출처 보기') : ''}</div><p class="sub">공공데이터로 만든 앱입니다.<br>공공기관의 공식 앱이 아닙니다.<br>승강기 내부 높이는 정보에 없습니다.<br>실제와 다를 수 있으니 현장에서 확인해 주세요.</p>`) +
   part('개인정보', `<p class="lead">${outbox.on ? '이름과 전화번호, 호수는 보내지 않습니다. ' : ''}${LiftLive.app && (!STORE || LiftLive.builtIn) ? '' : outbox.on ? '검색하려고 입력한 주소도 외부로 보내지 않습니다.' : '입력한 주소는 외부로 보내지 않습니다.'}</p><div class="group">` +
-    fold('이 휴대폰에 남는 것', feed.on ? '최근 검색, 박스 크기, 남긴 기록' : '최근 검색, 박스 크기, 반입 결과', `<p>최근 검색은 하루 뒤 삭제됩니다. ${STORE ? '최근 검색에 호수는 남기지 않습니다.' : '호수는 저장하지 않습니다.'}</p><p>입력한 박스 크기와 실제로 들어갔는지 누른 결과는 직접 삭제할 때까지 남습니다. 더보기의 <b>기록 모두 삭제</b>로 한 번에 지울 수 있습니다.</p>${feed.on ? '<p>치수를 신고하면 건물 이름과 주소, 입력한 치수도 함께 남습니다.</p>' : ''}`) +
+    fold('이 휴대폰에 남는 것', feed.on ? '최근 검색, 박스 크기, 남긴 기록' : '최근 검색, 박스 크기, 반입 결과', `<p>최근 검색은 하루 뒤 삭제됩니다.<br>${STORE ? '최근 검색에 호수는 남기지 않습니다.' : '호수는 저장하지 않습니다.'}</p><p>입력한 박스 크기와 실제로 들어갔는지 누른 결과는 직접 삭제할 때까지 남습니다.<br>더보기의 <b>기록 모두 삭제</b>로 한 번에 지울 수 있습니다.</p>${feed.on ? '<p>치수를 신고하면 건물 이름과 주소, 입력한 치수도 함께 남습니다.</p>' : ''}`) +
     (outbox.on ? fold('앱 운영자에게 전달되는 것', feed.on ? '반입 결과나 치수를 남길 때만' : '반입 결과를 남길 때만', `<p>결과를 누르면 건물 주소와 동, 승강기와 박스 크기, 선택한 제품(TV 인치 등), 앱의 판단, 결과, 날짜가 전달됩니다.</p>${feed.on ? `<p>치수를 신고하면 건물 주소와 동, 입력한 치수, 날짜가 전달됩니다.</p><p>운영자가 확인한 반입 결과와 치수는 ${OTHERS}에게도 누가 남겼는지 표시하지 않고 보입니다.</p>` : ''}<p>이미 전달된 결과는 앱에서 기록을 삭제해도 남습니다.</p>`) : '') +
     (LiftLive.app && (!STORE || LiftLive.builtIn) ? fold('최신 정보를 확인할 때', '건물 이름만 전송', `<p>최신 정보를 확인할 때는 건물 이름만 ${STORE ? '조회' : '공공데이터'} 서버로 보냅니다.</p>`) : '') +
     `${STORE && LiftNative.privacy() ? link(LiftNative.privacy(), '개인정보처리방침') : ''}</div>`) +
@@ -2384,7 +2400,7 @@ function paint(still) {
   else if (r.kind === 'list') out.innerHTML = list(r);
   else if (st.v === 'q' && !st.done && (r.kind === 'none' || r.kind === 'region')) out.innerHTML = `<p class="soft">${LiftLive.hasKey() ? '검색을 누르면 전국에서 찾습니다.' : '입력을 마치면 검색을 눌러 주세요.'}</p>`;
   else if (r.kind === 'region') out.innerHTML = blank('아직 검색할 수 없는 지역입니다', [`검색할 수 있는 지역: ${esc(LABEL)}`, NAME()].filter(Boolean));
-  else if (r.kind === 'short') out.innerHTML = '<p class="soft">두 글자 이상 입력해 주세요.</p>';
+  else if (r.kind === 'short') out.innerHTML = LiftSearch.flat(q.value).length < 2 ? '<p class="soft">두 글자 이상 입력해 주세요.</p>' : st.v === 'q' && !st.done ? '<p class="soft">아파트 이름이나 도로명도 입력해 주세요.</p>' : blank('조금 더 입력해 주세요', ['아파트 이름이나 도로명 주소가 필요합니다.']); // 지역이나 동만 적었을 때
   else if (r.kind === 'none') out.innerHTML = blank('검색 결과가 없습니다', [r.p.lot ? '도로명 주소나 아파트 이름으로<br>다시 검색해 주세요.' : '이름이나 주소를 바꿔 다시 검색해 주세요.', ONSITE, r.p.road || r.p.lot ? NAME() : ''].filter(Boolean)) + elsewhere();
   // 화면 읽어 주기에서 제목의 단계가 건너뛰지 않게 한다. 보이는 모습은 그대로다.
   for (const e of document.querySelectorAll('#out h2,#out h3,#where h2')) e.setAttribute('aria-level', e.tagName === 'H2' ? 1 : 2);
@@ -2482,12 +2498,12 @@ q.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !
 // 위쪽 틀. 처음 화면에서 글자를 넣기 시작해도(st.top) 검색을 누르거나 건물을 고를 때까지 검색칸 자리를 그대로 둔다.
 // 건물 화면(.res)에서는 검색칸을 감추고, 아래 막대의 돋보기를 누르면(.seek) 꺼낸다.
 // 글씨를 크게 쓰는 휴대폰에서 검색칸의 안내가 잘리면 짧은 말로 바꾼다. 화면 읽기에는 늘 온전한 이름(aria-label)이 쓰인다.
-const ASKS = ['아파트 이름이나 주소', '이름이나 주소', '이름, 주소'];
+const ASKS = ['아파트 이름이나 주소', '이름이나 주소', '이름, 주소', '검색'];
 let asksPen;
 function shorten() {
   const wide = q.clientWidth; asksPen = asksPen || document.createElement('canvas').getContext('2d'); if (!wide || !asksPen) return;
   const c = getComputedStyle(q); asksPen.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
-  const t = ASKS.find(x => asksPen.measureText(x).width <= wide) || ASKS[2]; if (q.placeholder !== t) q.placeholder = t;
+  const t = ASKS.find(x => asksPen.measureText(x).width <= wide) || ASKS[3]; if (q.placeholder !== t) q.placeholder = t;
 }
 document.fonts?.ready.then(shorten);
 function frame() {
@@ -2772,7 +2788,8 @@ out.addEventListener('click', e => {
   }
   else if (d.many) {
     const x = now.items[d.many];
-    if (x.kind === 'building') { q.value = x.text; go({ v: 'b', id: x.id, q: x.text, dong: x.dong, floor: x.floor }); render(true); }
+    // 목록에 적힌 답 그대로 열리게, 그 줄이 쓴 박스를 지금 박스로 삼는다
+    if (x.kind === 'building') { const own = recent.all().find(y => y.id === x.id && y.dong === (x.dong || null))?.b; if (own) boxes.put({ ...own, at: x.id }); q.value = x.text; go({ v: 'b', id: x.id, q: x.text, dong: x.dong, floor: x.floor }); render(true); }
     else { q.value = x.text; go({ v: 'q', q: x.text, done: true }); render(true); }
   }
   else if (d.real) setReal(!!+d.real);
@@ -2780,7 +2797,7 @@ out.addEventListener('click', e => {
   else if (d.recent) {
     const r = recent.all()[d.recent]; if (!r) return render();
     const text = r.name + (r.dong ? ` ${r.dong}동` : '');
-    q.value = text;
+    q.value = text; if (r.b) boxes.put({ ...r.b, at: r.id }); // 줄에 적힌 박스로 연다. 마지막에 넣은 다른 박스로 열면 답이 달라졌다(v0.68)
     if (r.id.startsWith('live ') && !liveGroups.has(r.id)) return submit(text + (r.floor ? ` ${r.floor}층` : ''));
     go({ v: 'b', id: r.id, q: text, dong: r.dong, floor: r.floor }); render();
   }
@@ -2837,6 +2854,8 @@ const sheet = (() => {
   const VIEWS = { box: boxSheet, real: boxSheet, dongs: dongSheet, size: sizeSheet, area: () => `<div class="grab"><h3>검색 지역</h3></div><p class="soft" style="padding:0 8px">자주 찾는 지역을 선택해 주세요.<br>다른 지역은 이름을 함께 입력하면 됩니다.</p>${areaList()}`, more: moreSheet, add: addSheet, hello: addHello };
   function open(kind) {
     if (busy && !$('pop').hidden) popup(false);
+    // 판을 새로 열면 앞의 알림은 거둔다. 가로 화면에서는 판의 첫 줄을 가린다.
+    if (!on() && kind !== 'size') hint('');
     if (!on()) from = document.activeElement;
     clearTimeout(timer); e.classList.remove('cut', 'low', 'slim', 'bare', 'choose'); $('dim').classList.remove('cut'); e.innerHTML = VIEWS[kind](); e.dataset.kind = kind; e.style.removeProperty('--tall'); e.classList.toggle('find', !!$('dong')); e.scrollTop = 0; if (kind === 'more' && [...e.querySelectorAll('[data-mode]')].some(b => b.scrollWidth > b.clientWidth)) e.querySelector('.modes').classList.add('tight'); // 글씨가 커서 못 들어가면 '시스템'으로 줄인다
     e.style.removeProperty('--pull');
@@ -2876,7 +2895,7 @@ function moreSheet() {
   const item = (act, i, t, s = '') => `<button type="button" data-do="${act}">${i}<span>${t}</span>${s ? `<small>${s}</small>` : ''}</button>`;
   const group = (...l) => `<div class="group">${l.join('')}</div>`;
   // 자주 쓰는 것, 안내, 삭제로 나눈다. 되돌릴 수 없는 삭제는 다른 것을 누르다 잘못 누르지 않게 맨 아래에 따로 둔다.
-  return `<div class="grab"><h3>더보기</h3></div><div class="menu">${group(item('area', PIN, '검색 지역', esc(chosen() ? AREA(myArea()) : '선택 안 함')), item('mine', NOTE, TITLE.mine, myNews()), LiftAdd.kind() ? item('add', PLUS, '홈 화면에 추가') : '')}${modes()}${group(item('help', HELP, '사용 방법'), `<a href="${CHAT}" target="_blank" rel="noopener noreferrer" data-chat>${TALK}<span>앱 문의처</span><small>카카오톡</small></a>`, item('info', INFO, '앱 정보', esc(window.LiftNative?.version ? LiftNative.version() : '0.67')))}${group(item('wipe', BIN, '기록 모두 삭제'))}</div>`;
+  return `<div class="grab"><h3>더보기</h3></div><div class="menu">${group(item('area', PIN, '검색 지역', esc(chosen() ? AREA(myArea()) : '선택 안 함')), item('mine', NOTE, TITLE.mine, myNews()), LiftAdd.kind() ? item('add', PLUS, '홈 화면에 추가') : '')}${modes()}${group(item('help', HELP, '사용 방법'), `<a href="${CHAT}" target="_blank" rel="noopener noreferrer" data-chat>${TALK}<span>앱 문의처</span><small>카카오톡</small></a>`, item('info', INFO, '앱 정보', esc(window.LiftNative?.version ? LiftNative.version() : '0.68')))}${group(item('wipe', BIN, '기록 모두 삭제'))}</div>`;
 }
 function dongSheet() {
   const g = now.group, on = dongNow(), chip = (v, t) => `<button type="button" data-dong="${esc(v)}" aria-pressed="${!!v && v === on}">${esc(t)}</button>`;
@@ -2896,7 +2915,7 @@ let cell = 'boxw', whole = true; // 지금 칸, 다음 숫자가 칸을 새로 �
 const fitCells = () => { const l = cells.map($).filter(Boolean); if (!l.length) return; const box = l[0].closest('.cells'); box.style.removeProperty('--f'); const f = Math.min(...l.map(e => e.scrollWidth > e.clientWidth ? e.clientWidth / e.scrollWidth : 1)); if (f < 1) box.style.setProperty('--f', (f * .96).toFixed(3)); };
 addEventListener('resize', () => { if (document.body.classList.contains('sheeting')) fitCells(); });
 // 박스 판이 화면보다 길면 숫자판을 낮추고, 그래도 길면 제품을 옆으로 미는 한 줄로 바꾼다. 확인 버튼은 늘 판 아래에 붙어 있다(v0.63).
-const slim = () => { const e = sheet.el, long = () => e.scrollHeight > e.clientHeight + 1; if (e.dataset.kind === 'dongs') return; for (const c of ['low', 'slim', 'bare']) if (!e.classList.contains(c) && long()) e.classList.add(c); };
+const slim = () => { const e = sheet.el, long = () => e.scrollHeight > e.clientHeight + 1; if (e.dataset.kind === 'dongs') return; const h = e.querySelector('.grab h3'), u = h?.querySelector('.soft'); if (u && u.offsetTop > h.offsetTop + 8) h.classList.add('tight'); /* 큰 글씨에서 cm만 둘째 줄로 떨어지지 않게 */ for (const c of ['low', 'slim', 'bare']) if (!e.classList.contains(c) && long()) e.classList.add(c); };
 // 칸의 숫자가 고른 제품의 대표 크기 그대로인지
 const rough = () => { const b = good || boxes.get(); return b?.p && BOXES.every((k, i) => $(k).value === cm([b.w, b.h, b.t][i])) ? b.p : ''; };
 const boxLabel = () => {
@@ -2907,6 +2926,8 @@ const boxLabel = () => {
   $('boxfrom').textContent = asking ? '저장했습니다. 숫자가 다르면 고쳐 주세요.' : p ? '대표 크기입니다. 다르면 고쳐 주세요.' : '가로, 높이, 두께를 입력해 주세요.';
   $('boxgo').textContent = i < 2 && cells.slice(i + 1).some(k => !$(k).value) ? '다음' : asking ? p ? '이 크기가 맞습니다' : '저장' : p ? '대표 크기로 확인' : '확인';
   slim();
+  // 옆으로 미는 한 줄일 때 고른 제품이 밖에 있으면 보이게 민다
+  const good_ = sheet.el.querySelector('.quick [aria-pressed=true]'), row = good_?.parentNode; if (row && row.scrollWidth > row.clientWidth) { const a = good_.getBoundingClientRect(), b = row.getBoundingClientRect(); if (a.right > b.right || a.left < b.left) row.scrollLeft += a.left - b.left - (b.width - a.width) / 2; }
 };
 function boxReady(ids) {
   cells = ids;
@@ -2947,7 +2968,7 @@ sheet.el.addEventListener('click', e => {
     // 두 번 톡 치면 묻는 글을 읽기 전에 지워지므로, 글이 바뀌고 잠깐은 눌러도 지우지 않는다(v0.63)
     if (b.at && performance.now() - b.at < 700) return;
     if (!b.classList.contains('bad')) { b.at = performance.now(); b.classList.add('bad'); b.querySelector('span').innerHTML = '한 번 더 누르면 모두 삭제합니다'; return; }
-    recent.put([]); used.put([]); real.put([]); told.put([]); outbox.clear(); boxes.put(null); seen = null; undo = null; sheet.shut(); if (st.v === 'home' || now?.kind === 'building' || now?.kind === 'many' || st.v === 'mine') redraw(); hint('기록을 모두 삭제했습니다');
+    recent.put([]); used.put([]); real.put([]); told.put([]); outbox.clear(); boxes.put(null); wiped = Date.now(); seen = null; undo = null; sheet.shut(); if (st.v === 'home' || now?.kind === 'building' || now?.kind === 'many' || st.v === 'mine') redraw(); hint('기록을 모두 삭제했습니다');
   }
 });
 sheet.el.addEventListener('submit', e => {
@@ -2971,7 +2992,7 @@ function useBox(x, stay) {
   const typed = x;
   if (x) x = LiftFit.lay(x);
   if (x && !x.p) used.add(x);
-  boxes.put(x && { ...x, at: now.group ? now.group.id : 'many' });
+  boxes.put(x && { ...x, at: now.group ? now.group.id : 'many' }); if (now.kind === 'many') keepBox(boxes.get());
   // 지우면 이 건물의 최근 검색에 적어 둔 박스도 지운다
   if (now.group) { if (!x) recent.put(recent.all().map(r => r.id === now.group.id ? { ...r, b: null } : r)); remember(now.group, dongNow(), floorNow()); }
   const at = stay ? -1 : boxAt; boxAt = -1;
