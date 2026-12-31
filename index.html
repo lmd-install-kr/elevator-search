@@ -23,9 +23,9 @@ matchMedia('(prefers-color-scheme:dark)').addListener(function () { liftMode(); 
 </script>
 <meta name="robots" content="noindex">
 <!-- 카카오톡 등에서 링크를 공유할 때 나오는 미리보기. 그림을 바꾸면 파일 이름의 숫자를 올린다(예전 그림이 남아 보이지 않게). -->
-<meta name="description" content="아파트 이름이나 주소만 입력하면 승강기 문 폭과 내부 크기가 바로 나와요.">
+<meta name="description" content="건물 이름이나 주소만 입력하면 승강기 문 폭과 내부 크기가 바로 나와요.">
 <meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="엘베핏"><meta property="og:url" content="https://lmd-install-kr.github.io/elevator-search/">
-<meta property="og:title" content="엘베핏 - 전국 승강기 크기 검색"><meta property="og:description" content="아파트 이름이나 주소만 입력하면 승강기 문 폭과 내부 크기가 바로 나와요.">
+<meta property="og:title" content="엘베핏 - 전국 승강기 크기 검색"><meta property="og:description" content="건물 이름이나 주소만 입력하면 승강기 문 폭과 내부 크기가 바로 나와요.">
 <meta property="og:image" content="https://lmd-install-kr.github.io/elevator-search/share-1.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="600"><meta property="og:image:alt" content="출발 전에 엘베핏, 전국 승강기 크기 검색">
 <meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'self' https://script.google.com https://script.googleusercontent.com;img-src 'self' data:;font-src 'self';manifest-src 'self';worker-src 'self'">
@@ -293,6 +293,28 @@ body.sim{overflow:hidden}
 @media(max-height:680px){#simview{flex-basis:196px}#simsay{min-height:72px;padding-top:4px}#simplay{margin:8px 0}}@media(max-height:480px){#simview{flex:1 0 150px}#simsay{min-height:0}#simsay.verdict{font-size:21px}}
 @media(max-height:480px) and (min-width:560px){#sim>div{display:block;position:relative;max-width:900px;padding-left:calc(50% + 8px);min-height:0}#simview{position:fixed;left:16px;left:max(16px,calc(50% - 434px));right:calc(50% + 8px);top:calc(16px + env(safe-area-inset-top));bottom:calc(16px + env(safe-area-inset-bottom));margin:0}#simplay{display:block;margin:12px auto}}
 
+/* 첫 실행 체험(tour.js) */
+#tour{position:fixed;inset:0;z-index:12;touch-action:none}#tour svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#tour path{fill:#0b0b10;fill-opacity:.66;pointer-events:none}
+/* 안내가 보일 때는 뚫린 곳만 눌린다. 화면이 넘어가는 동안에는 아무 데도 눌리지 않는다. */
+#tour.show{pointer-events:none}#tour.show path{pointer-events:fill}
+#tour>*{opacity:0;transition:opacity .2s}#tour.show>*{opacity:1}
+#tour .cover{position:absolute;pointer-events:auto}
+#tour .ring{position:absolute;box-shadow:0 0 0 3px #fff,0 0 0 5px #0b0b1066;pointer-events:none}#tour .ring::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:3px solid #fff;animation:ripple 1.6s ease-out infinite}
+@keyframes ripple{from{transform:none;opacity:.9}70%,to{transform:scale(1.14,1.32);opacity:0}}
+#tour section{position:absolute;left:16px;right:16px;max-width:440px;margin:auto;padding:18px 20px;border-radius:28px;background:var(--sheet);color:var(--ink);pointer-events:none}#tour.show section{pointer-events:auto}
+#tour h3{font-size:21px;line-height:1.35}#tour p{margin-top:2px;font-size:16px;color:var(--soft2)}
+#tour small{display:flex;gap:5px;margin:3px 0 13px}#tour small i{width:20px;height:5px;border-radius:3px;background:var(--fill2)}#tour small i.on{background:var(--key)}
+#tour .text{position:absolute;right:8px;top:0;padding:0 14px;color:var(--soft2)}
+#tour section::after{content:"";position:absolute;left:var(--at);width:20px;height:20px;margin-left:-10px;border-radius:4px;background:inherit;transform:rotate(45deg);display:none}#tour [data-tail=up]::after{display:block;top:-7px}#tour [data-tail=down]::after{display:block;bottom:-7px}
+#tour .big{margin-top:14px;min-height:52px}#tour .last{text-align:center}
+/* 치수 이름. 원래 숫자는 자리를 두고 감춘다. 움직임은 투명도만. */
+.sized .lift .plan text,.sized .lift .put{opacity:0}.touring #simplay{visibility:hidden}#tour section:focus{outline:none}
+/* 작은 화면에서도 지역이 한눈에 다 보이게 한다. 안내하는 동안에는 화면을 내릴 수 없다. */
+@media(max-width:350px){.touring #where .areas{grid-template-columns:repeat(3,1fr);gap:8px}.touring #where .areas button{padding:0 2px;font-size:15px}}#tour .dims text{font:700 17px ElvFit,system-ui,sans-serif;letter-spacing:-.02em;fill:var(--ink)}#tour .dims .nm{font-weight:500;font-size:15px;fill:var(--soft2)}
+#tour .dims path{fill:none;stroke:var(--soft);stroke-width:1.500;stroke-linecap:round;fill-opacity:0;pointer-events:none}
+#tour .dims g{animation:in .3s calc(var(--i)*.18s) ease-out both}@keyframes in{from{opacity:0}}
+#tour .nudge{animation:nudge .34s}@keyframes nudge{30%{transform:scale(1.07)}60%{transform:scale(.98)}}
+@media(prefers-reduced-motion:reduce){#tour>*{transition:none}#tour .ring::after,#tour .nudge,#tour .dims g{animation:none}}
 </style></head><body class="home">
 <script>
 if (navigator.standalone === true && !matchMedia('(prefers-reduced-motion:reduce)').matches) (() => {
@@ -303,11 +325,11 @@ if (navigator.standalone === true && !matchMedia('(prefers-reduced-motion:reduce
 })();
 </script>
 <div id="top" class="in"><b id="brand"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOmE0NmE4MDkyLWY5OTktNDZiNC1iMTc0LTQ3YzI2NTAzNzRlMgAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNoqCQoKzppSQmsLXNhobohvwAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6OTA2MDQxZmItNzY0Ni00MGM2LTg0OWMtODNiODNkMjMxOTVlbHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaNZy2J2rrHwhir8U5TcpaFUAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIHS+qQdIhkkzvzr3Z5hCKFEKhlmitGQREG49iQApLGGYpGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2gczcjFYa6jMcO8dlpxnvGqAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFggIOEO01uRJLAf1kYwVYHVsQJMx4+LHCmaY1T1RIfUzKpkbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTphNDZhODA5Mi1mOTk5LTQ2YjQtYjE3NC00N2MyNjUwMzc0ZTIvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDo5ODM4MzNlNS01N2U1LTRjMjEtOTY5Zi1lZGY2OWQ5Y2QyNGVyY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggdL6pB0iGSTO/OvdnmEIoUQqGWaK0ZBEQbj2JACksYZiiY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYIAUwFp+8+sz1TYK7h/ySqFEeZcE00Q61eWDWQVgT4OZaomN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYIFzBfy6iMEMzdNGkPX1h9Um0hMKE7btt3fT5zUQ/ZvswdGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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" alt="" width="32" height="32">엘베핏</b><button type="button" class="chip glass" id="area" data-act="area" hidden></button><button type="button" class="round glass" data-act="more" aria-label="더보기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 16h14"/></svg></button></div>
-<div id="hero" class="in"><h1>어느 현장으로 가세요?</h1><p>승강기 문과 내부 크기를 알려 드립니다.</p></div>
+<div id="hero" class="in"><h1>어느 건물을 찾으세요?</h1><p>승강기 문과 내부 크기를 알려 드립니다.</p></div>
 <div id="where" class="in" hidden></div>
 <header id="bar"><div class="tools"><div id="drop" aria-hidden="true"><u></u><u></u><i></i><i class="m"></i><i></i><span></span><b></b></div>
 <button id="back" type="button" class="round glass" aria-label="뒤로"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button><h2 id="title" class="glass" aria-level="1"></h2><div id="mid" class="glass"><button type="button" id="midname"></button><button type="button" class="chip" id="midpick" aria-haspopup="dialog"></button></div>
-<div class="field glass"><button type="button" id="look" aria-label="검색칸으로 이동" tabindex="-1"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.200 16.200L20.500 20.500M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"/></svg></button><input id="q" type="search" aria-label="아파트 이름이나 주소" placeholder="아파트 이름이나 주소" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="clear" type="button" aria-label="입력 내용 삭제" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="paste" type="button">붙여넣기</button><button id="search" type="button">검색</button></div>
+<div class="field glass"><button type="button" id="look" aria-label="검색칸으로 이동" tabindex="-1"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.200 16.200L20.500 20.500M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"/></svg></button><input id="q" type="search" aria-label="건물 이름이나 주소" placeholder="건물 이름이나 주소" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"><button id="clear" type="button" aria-label="입력 내용 삭제" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button id="paste" type="button">붙여넣기</button><button id="search" type="button">검색</button></div>
 <button type="button" id="more" class="round glass" data-act="more" aria-label="더보기"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 16h14"/></svg></button></div></header>
 <main class="in" id="out"></main>
 <nav id="dock" aria-label="도구" hidden><div class="skin glass"><button type="button" id="dockbox"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.300v9.400L12 21l-8-4.300V7.300zM4.300 7.500L12 11.700l7.700-4.200M12 11.700V21M8 5.200l8 4.400"/></svg><b>박스 입력</b></button><button type="button" id="docksearch"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.200 16.200L20.500 20.500M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"/></svg><b>검색</b></button><button type="button" id="dockpaste" aria-label="붙여넣기, 복사한 주소로 검색"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 4.500A1.500 1.500 0 0 1 10.500 3h3A1.500 1.500 0 0 1 15 4.500V6H9zM9 12h6M9 16h4"/></svg><b>붙여넣기</b></button></div></nav>
@@ -1708,8 +1730,8 @@ let skip = null; // 되돌린 칸에서 다시 그리지 않고 할 일
 let extra = false; // 저절로 올라온 시트를 위해 넣은 한 칸. 뒤로 가기가 웹을 닫지 않고 시트만 닫게 한다(invite)
 let viewOut = false; // 반입 모습 화면이 닫히는 중
 // 웹에서 판을 연 채 뒤로 가면 앱처럼 판만 닫는다. 앱의 뒤로 버튼은 appBack이 먼저 받는다.
-addEventListener('popstate', e => { const f = skip; skip = null; if (f) { LiftView.hide(); return f(); } if (LiftView.on() && !viewOut) { viewOut = true; return motion.sim(() => { viewOut = false; LiftView.hide(); }); } LiftView.hide(); if (sheet.on()) { if (extra) extra = false; else history.pushState(st, ''); return void sheet.shut(); } motion.swiped(e.hasUAVisualTransition); save(); st = e.state || { v: 'home', d: 0 }; if (q.value !== (st.q || '')) { q.value = st.q || ''; q.blur(); } render(); });
-window.appBack = () => { if (LiftView.on()) { history.back(); return true; } if (sheet.shut() || seek(false)) return true; if (st.v === 'home' && aim) { q.blur(); return true; } if (st.d > 0) { history.back(); return true; } if (st.v !== 'home') { back(); return true; } return false; };
+addEventListener('popstate', e => { const f = skip; skip = null; if (f) { LiftView.hide(); return f(); } if (LiftView.on() && !viewOut) { viewOut = true; return motion.sim(() => { viewOut = false; LiftView.hide(); }); } LiftView.hide(); if (sheet.on()) { if (extra) extra = false; else history.pushState(st, ''); return void sheet.shut(); } motion.swiped(e.hasUAVisualTransition); save(); st = e.state || { v: 'home', d: 0 }; if (st.id === tour.ID && !tour.on) history.replaceState(st = { v: 'home', d: st.d }, ''); if (q.value !== (st.q || '')) { q.value = st.q || ''; q.blur(); } render(); });
+window.appBack = () => { if (tour.back()) return true; if (LiftView.on()) { history.back(); return true; } if (sheet.shut() || seek(false)) return true; if (st.v === 'home' && aim) { q.blur(); return true; } if (st.d > 0) { history.back(); return true; } if (st.v !== 'home') { back(); return true; } return false; };
 
 // 최근 검색. 이 휴대폰에만 두고 하루가 지나면 지운다. 호수는 남기지 않는다.
 const DAY = 864e5;
@@ -2100,7 +2122,11 @@ const oneLine = t => { pen = pen || document.createElement('canvas').getContext(
 function pickExamples() {
   const old = examples;
   examples = SET.examples[AREA(myArea())].map(list => { const ok = list.filter(oneLine), rest = (ok.length > 1 ? ok : list).filter(x => !old.includes(x)); return rest[Math.floor(Math.random() * rest.length)]; });
+  // 셋째 줄은 아파트가 아닌 건물로 보여, 빌딩과 병원도 찾을 수 있다는 것을 알린다(v0.70)
+  const l = LANDMARKS[AREA(myArea())], rest = l && l.filter(x => !old.includes(x)); if (l) examples[2] = rest[Math.floor(Math.random() * rest.length)];
 }
+// 이름만 넣으면 바로 그 건물이 열리는 곳들. 자료를 새로 받으면 tour-test.js가 다시 확인한다
+const LANDMARKS = { '서울, 경기': ['LX광화문빌딩', '서울아산병원', '롯데월드타워'], '인천': ['부영송도타워', '송도아이비에스타워'], '강원': ['강릉아산병원', '강원대학교병원'], '대전': ['대전성모병원', '대전보훈병원'], '세종': ['세종충남대학교병원', '세종비즈니스센터'], '충북': ['청주엔포드호텔', '제천명지병원'], '충남': ['천안자이타워', '단국대학교의과대학부속병원'], '대구': ['대구파티마병원', '계명대학교동산병원'], '경북': ['포항성모병원', '안동성소병원'], '부산': ['부산대학교병원', '동아대학교병원'], '울산': ['울산전시컨벤션센터', '울산타니베이호텔'], '전북': ['전북대학교병원', '원광대학교병원'], '전남광주': ['전남대학교병원', '광주롯데백화점'], '경남': ['창원파티마병원', '양산부산대학교병원'], '제주': ['제주드림타워', '제주신라호텔'] };
 // 새 앱 안내. 앱(AppUpdate.report)이 준 소식을 처음 화면 맨 위에 보인다. 웹에는 나오지 않는다.
 const WHY = { network: '다운로드하지 못했습니다. 인터넷 연결을 확인해 주세요.', space: '저장 공간이 부족합니다. 사진이나 앱을 정리한 뒤 다시 시도해 주세요.',
   blocked: '휴대폰 보안 설정 때문에 설치할 수 없습니다. 이 화면을 캡처해 앱 문의처로 보내 주세요.', file: '다운로드한 파일에 문제가 있습니다. 잠시 후 다시 시도해 주세요.', install: '설치하지 못했습니다. 다시 시도해도 안 되면 이 화면을 캡처해 앱 문의처로 보내 주세요.' };
@@ -2156,7 +2182,7 @@ let saw = false, inviting;
 function invite() {
   clearTimeout(inviting);
   if (st.v === 'many' || st.v === 'b' || st.v === 'q') { if (now?.kind === 'many' || (now?.kind === 'building' && now.group.rows)) saw = true; }
-  if (st.v !== 'home' || !saw || !chosen() || !LiftAdd.again) return;
+  if (tour.on || st.v !== 'home' || !saw || !chosen() || !LiftAdd.again) return;
   // 화면이 넘어오는 움직임이 끝난 뒤에 올린다. 그사이 다른 것을 누르거나 검색칸에 넣기 시작했으면 다음에 돌아왔을 때 보인다.
   inviting = setTimeout(() => {
     if (st.v !== 'home' || aim || q.value || document.activeElement === q || sheet.on() || document.hidden || !LiftAdd.again) return;
@@ -2185,8 +2211,8 @@ const fold = (title, sub, body) => `<details><summary><span>${title}${sub ? `<sm
 function help() {
   const tv = { w: 1200, h: 800, t: 200 }, size = [900, 2100, 1600, 1500], j = LiftView.judge(tv, [0, 0, 0, 0, 0, 0, ...size]);
   const first = [
-    ['검색', '복사한 주소가 있으면 <b>붙여넣기</b>만 누르면 됩니다. 직접 입력할 때는 이름 뒤에 동도 입력해 주세요.', `<span class="fake">${FIND}<span>아파트 이름이나 주소</span><b>붙여넣기</b></span>`],
-    ['동 선택', '아파트 이름 옆의 버튼에서 동을 고를 수 있습니다. 동마다 승강기 크기가 다를 수 있습니다.', `<span class="pair"><b>푸른아파트</b><span class="chip">3동${DOWN}</span></span>`],
+    ['검색', '복사한 주소가 있으면 <b>붙여넣기</b>만 누르면 됩니다. 직접 입력할 때는 이름 뒤에 동도 입력해 주세요.', `<span class="fake">${FIND}<span>건물 이름이나 주소</span><b>붙여넣기</b></span>`],
+    ['동 선택', '건물 이름 옆의 버튼에서 동을 고를 수 있습니다. 동마다 승강기 크기가 다를 수 있습니다.', `<span class="pair"><b>푸른아파트</b><span class="chip">3동${DOWN}</span></span>`],
     ['박스 입력', '<b>박스 입력</b>을 눌러 크기를 입력해 주세요. 크기를 모르면 TV 인치나 냉장고를 눌러 주세요.', `<span class="trio">${[['가로', tv.w], ['높이', tv.h], ['두께', tv.t]].map(([t, v]) => `<span>${t}<b>${cm(v)}</b></span>`).join('')}</span>`],
     ['반입 확인', `들어가는지 문장과 그림으로 알려 드립니다. <b>${LiftView.NAME}</b>를 누르면 문을 지나는 모습이 나옵니다.`, `<b class="said ${j.level}">${j.text.replace(/\.$/, '')}</b><span class="soft">박스 ${boxText(tv)}</span>${plan(size, j)}<b class="look">${LiftView.NAME}</b>`]];
   const more = [
@@ -2198,7 +2224,7 @@ function help() {
     ['실제 결과 남기기', '반입한 뒤 <b>들어갔습니다</b>나 <b>안 들어갔습니다</b>를 눌러 주세요. 다음에 같은 건물을 검색하면 알려 드립니다. 더보기의 <b>내가 남긴 기록</b>에서 볼 수 있습니다. ' + (feed.on ? OTHERS + '의 결과도 함께 보입니다.' : outbox.on ? '결과는 앱 운영자에게도 전달되어 계산을 고치는 데 쓰입니다.' : '이 휴대폰에만 저장됩니다.')],
     ['치수가 실제와 다를 때', '화면 맨 아래의 <b>잘못된 정보 신고</b>를 눌러 주세요. ' + (feed.on ? '운영자가 확인하면 모두의 화면에 반영됩니다. 바뀐 숫자는 <mark>색</mark>으로 표시합니다.' : '신고 내용이 복사되면 카카오톡 채팅창에 붙여넣어 보내 주세요.')],
     ...(LiftLive.app && !IOS ? [['다른 앱에서 바로 검색', '주소를 길게 눌러 선택한 뒤, 메뉴에서 <b>승강기 검색</b>을 눌러 주세요. 메뉴에 없으면 점 세 개를 눌러 주세요.']] : [])];
-  return `${first.map(([t, how, pic], i) => `<section class="step"><h3><span class="n">${i + 1}</span>${t}</h3><p>${lines(how)}</p><div class="pic" aria-hidden="true">${pic}</div></section>`).join('')}${part('더 알아보기', `<div class="group">${more.map(([t, how]) => fold(t, '', `<p>${lines(how)}</p>`)).join('')}</div>`)}<button type="button" class="big" data-act="start">검색하러 가기</button>`;
+  return `<button type="button" class="big" data-tour="start" style="margin:0 0 20px">예시로 해 보기</button>${first.map(([t, how, pic], i) => `<section class="step"><h3><span class="n">${i + 1}</span>${t}</h3><p>${lines(how)}</p><div class="pic" aria-hidden="true">${pic}</div></section>`).join('')}${part('더 알아보기', `<div class="group">${more.map(([t, how]) => fold(t, '', `<p>${lines(how)}</p>`)).join('')}</div>`)}<button type="button" class="big" data-act="start">검색하러 가기</button>`;
 }
 // 내가 남긴 기록. 로그인이 없으므로 이 휴대폰에서 남긴 것만 보인다. 반영됐는지는 시트에서 받은 것 가운데 내 번호가 있는지로 안다.
 // 반영하지 않기로 한 것은 따로 알 수 없어, 2주가 지나면 '확인 중' 대신 '전달됨'으로 적는다.
@@ -2232,7 +2258,7 @@ const part = (title, body) => `<section class="part"><h3>${title}</h3>${body}</s
 const facts = list => `<dl class="facts">${list.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
 const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-link><span>${text}</span>${NEXT}</a>`;
 // 앱 정보. 맨 위에 이름과 버전, 그 아래에 승강기 정보와 개인정보. 앱 문의처와 기록 모두 삭제는 더보기 판에 있어 여기에 되풀이하지 않는다.
-const about = () => { const v = window.LiftNative?.version?.() || '0.69', app = !!window.LiftNative?.version;
+const about = () => { const v = window.LiftNative?.version?.() || '0.70', app = !!window.LiftNative?.version;
   return `<section class="about"><img src="${document.querySelector('#brand img').src}" width="76" height="76" alt=""><h2>엘베핏</h2><p class="soft">${STORE ? '버전' : app ? '시험용 앱' : '시험용 웹'} ${esc(v)}</p>${app ? `<button type="button" class="chip" data-act="check"${checking === 'wait' ? ' disabled' : ''}>업데이트 확인</button><p class="soft" role="status">${checking === 'wait' ? '확인 중입니다.' : checking || '승강기 정보는 자동으로 업데이트됩니다.'}</p>` : ''}</section>`; };
 const info = () => about() +
   part('승강기 정보', `<div class="group">${facts([['제공', '한국승강기안전공단'], ['기준일', gotDates()], ['지역', esc(LABEL)]])}${STORE ? link(SOURCE, '승강기 정보 출처 보기') : ''}</div><p class="sub">공공데이터로 만든 앱입니다.<br>공공기관의 공식 앱이 아닙니다.<br>승강기 내부 높이는 정보에 없습니다.<br>실제와 다를 수 있으니 현장에서 확인해 주세요.</p>`) +
@@ -2246,7 +2272,7 @@ const info = () => about() +
   `<div class="group rights">${fold('오픈소스 라이선스', '', `<p>이 앱의 글꼴은 Pretendard를 앱에 맞게 줄인 것입니다.</p><small lang="en">${esc($('rights').textContent.replace(/(.{45,})\n(?=\S)/g, '$1 ')).replace(/-{20,}/g, '<i class="cut">$&</i>')}</small>`)}</div>`;
 
 const blank = (title, text, act, label) => `<div class="empty"><h2>${title}</h2>${text.map(t => `<p>${t}</p>`).join('')}${act ? `<button class="big" data-act="${act}">${label}</button>` : ''}${asks(text.join())}</div>`;
-const NAME = () => LiftLive.hasKey() ? '아파트 이름으로 검색하면 전국에서 찾을 수 있습니다.' : '';
+const NAME = () => LiftLive.hasKey() ? '건물 이름으로 검색하면 전국에서 찾을 수 있습니다.' : '';
 // 실시간으로만 찾을 수 있을 때, 기다리는 동안 보여줄 화면
 const searching = () => `<div class="seeking" role="status"><i class="spin"></i><h2>전국에서 검색 중</h2><p class="soft"><span id="slow">잠시만 기다려 주세요.</span> <span id="sec" aria-hidden="true">0초</span></p><button class="big calm" data-act="stop">취소</button></div>`;
 const FAIL = {
@@ -2403,8 +2429,8 @@ function paint(still) {
   else if (r.kind === 'list') out.innerHTML = list(r);
   else if (st.v === 'q' && !st.done && (r.kind === 'none' || r.kind === 'region')) out.innerHTML = `<p class="soft">${LiftLive.hasKey() ? '검색을 누르면 전국에서 찾습니다.' : '입력을 마치면 검색을 눌러 주세요.'}</p>`;
   else if (r.kind === 'region') out.innerHTML = blank('아직 검색할 수 없는 지역입니다', [`검색할 수 있는 지역: ${esc(LABEL)}`, NAME()].filter(Boolean));
-  else if (r.kind === 'short') out.innerHTML = LiftSearch.flat(q.value).length < 2 ? '<p class="soft">두 글자 이상 입력해 주세요.</p>' : st.v === 'q' && !st.done ? '<p class="soft">아파트 이름이나 도로명도 입력해 주세요.</p>' : blank('조금 더 입력해 주세요', ['아파트 이름이나 도로명 주소가 필요합니다.']); // 지역이나 동만 적었을 때
-  else if (r.kind === 'none') out.innerHTML = blank('검색 결과가 없습니다', [r.p.lot ? '도로명 주소나 아파트 이름으로<br>다시 검색해 주세요.' : '이름이나 주소를 바꿔 다시 검색해 주세요.', ONSITE, r.p.road || r.p.lot ? NAME() : ''].filter(Boolean)) + elsewhere();
+  else if (r.kind === 'short') out.innerHTML = LiftSearch.flat(q.value).length < 2 ? '<p class="soft">두 글자 이상 입력해 주세요.</p>' : st.v === 'q' && !st.done ? '<p class="soft">건물 이름이나 도로명도 입력해 주세요.</p>' : blank('조금 더 입력해 주세요', ['건물 이름이나 도로명 주소가 필요합니다.']); // 지역이나 동만 적었을 때
+  else if (r.kind === 'none') out.innerHTML = blank('검색 결과가 없습니다', [r.p.lot ? '도로명 주소나 건물 이름으로<br>다시 검색해 주세요.' : '이름이나 주소를 바꿔 다시 검색해 주세요.', ONSITE, r.p.road || r.p.lot ? NAME() : ''].filter(Boolean)) + elsewhere();
   // 화면 읽어 주기에서 제목의 단계가 건너뛰지 않게 한다. 보이는 모습은 그대로다.
   for (const e of document.querySelectorAll('#out h2,#out h3,#where h2')) e.setAttribute('aria-level', e.tagName === 'H2' ? 1 : 2);
   frame(); dock(); roomy();
@@ -2501,7 +2527,7 @@ q.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !
 // 위쪽 틀. 처음 화면에서 글자를 넣기 시작해도(st.top) 검색을 누르거나 건물을 고를 때까지 검색칸 자리를 그대로 둔다.
 // 건물 화면(.res)에서는 검색칸을 감추고, 아래 막대의 돋보기를 누르면(.seek) 꺼낸다.
 // 글씨를 크게 쓰는 휴대폰에서 검색칸의 안내가 잘리면 짧은 말로 바꾼다. 화면 읽기에는 늘 온전한 이름(aria-label)이 쓰인다.
-const ASKS = ['아파트 이름이나 주소', '이름이나 주소', '이름, 주소', '검색'];
+const ASKS = ['건물 이름이나 주소', '이름이나 주소', '이름, 주소', '검색'];
 let asksPen;
 function shorten() {
   const wide = q.clientWidth; asksPen = asksPen || document.createElement('canvas').getContext('2d'); if (!wide || !asksPen) return;
@@ -2728,7 +2754,7 @@ function submit(text) {
   const list = text != null && /[\r\n]/.test(text) ? LiftSearch.several(text) : [];
   if (list.length > 1) { q.blur(); q.value = ''; go({ v: 'many', list: [...list], total: list.total }, true); return render(); }
   if (text != null) q.value = LiftSearch.clean(list[0] || text);
-  if (!q.value.trim()) { grab(); return hint('아파트 이름이나 주소를 입력해 주세요'); }
+  if (!q.value.trim()) { grab(); return hint('건물 이름이나 주소를 입력해 주세요'); }
   q.blur();
   go({ v: 'q', q: q.value, done: true, ...fromHome() }, st.v !== 'q'); render(true);
 }
@@ -2898,7 +2924,7 @@ function moreSheet() {
   const item = (act, i, t, s = '') => `<button type="button" data-do="${act}">${i}<span>${t}</span>${s ? `<small>${s}</small>` : ''}</button>`;
   const group = (...l) => `<div class="group">${l.join('')}</div>`;
   // 자주 쓰는 것, 안내, 삭제로 나눈다. 되돌릴 수 없는 삭제는 다른 것을 누르다 잘못 누르지 않게 맨 아래에 따로 둔다.
-  return `<div class="grab"><h3>더보기</h3></div><div class="menu">${group(item('area', PIN, '검색 지역', esc(chosen() ? AREA(myArea()) : '선택 안 함')), item('mine', NOTE, TITLE.mine, myNews()), LiftAdd.kind() ? item('add', PLUS, '홈 화면에 추가') : '')}${modes()}${group(item('help', HELP, '사용 방법'), `<a href="${CHAT}" target="_blank" rel="noopener noreferrer" data-chat>${TALK}<span>앱 문의처</span><small>카카오톡</small></a>`, item('info', INFO, '앱 정보', esc(window.LiftNative?.version ? LiftNative.version() : '0.69')))}${group(item('wipe', BIN, '기록 모두 삭제'))}</div>`;
+  return `<div class="grab"><h3>더보기</h3></div><div class="menu">${group(item('area', PIN, '검색 지역', esc(chosen() ? AREA(myArea()) : '선택 안 함')), item('mine', NOTE, TITLE.mine, myNews()), LiftAdd.kind() ? item('add', PLUS, '홈 화면에 추가') : '')}${modes()}${group(item('help', HELP, '사용 방법'), `<a href="${CHAT}" target="_blank" rel="noopener noreferrer" data-chat>${TALK}<span>앱 문의처</span><small>카카오톡</small></a>`, item('info', INFO, '앱 정보', esc(window.LiftNative?.version ? LiftNative.version() : '0.70')))}${group(item('wipe', BIN, '기록 모두 삭제'))}</div>`;
 }
 function dongSheet() {
   const g = now.group, on = dongNow(), chip = (v, t) => `<button type="button" data-dong="${esc(v)}" aria-pressed="${!!v && v === on}">${esc(t)}</button>`;
@@ -3061,8 +3087,139 @@ sheet.el.addEventListener('keydown', e => {
   if (v && hits.length) setDong((hits.find(c => c.dataset.dong === v) || hits[0]).dataset.dong);
 });
 
+// 첫 실행 체험(v0.70). 처음 켰을 때 한 번, 실제 화면을 눌러 보며 지역 선택, 검색, 치수 보기, 박스 입력, View를 해 본다.
+// ui.js의 끝(처음 그리기 바로 앞)에 끼워 넣어 같은 묶음 안에서 돈다(build.js). 모양은 tour.css.
+// 지금 어느 단계인지 따로 세지 않고 화면의 상태에서 읽는다. 뒤로 가거나 판을 닫아도 알맞은 안내로 돌아온다.
+// 움직임은 transform과 opacity만 쓴다. 화면이 넘어가는 동안에는 안내를 감췄다가 자리가 멈추면 보인다.
+const tour = (() => {
+  const TEXT = '예시아파트 101동', KEEP = ['recent', 'used', 'box'], ID = 'demo';
+  const one = s => () => document.querySelector(s);
+  // 지어낸 건물. 실제 건물에 예시를 붙이지 않으려고 따로 두고, 체험하는 동안에만 찾을 수 있게 한다.
+  const demo = LiftSearch.build([['예시아파트', '서울특별시 강남구 예시로 1', '1', '101-1', '엘리베이터', '승객용', 1100, 2100, 1600, 1500, 1000, 15, '1-15', '운행중', '0000001'], ['예시아파트', '서울특별시 강남구 예시로 1', '2', '102-1', '엘리베이터', '승객용', 900, 2100, 1600, 1350, 1000, 15, '1-15', '운행중', '0000002']], '서울').groups[0]; demo.id = ID;
+  const FRIDGE = { w: 960, h: 1890, t: 980, p: '냉장고' };
+  // tap은 누를 곳, see는 밝게 보일 곳
+  const STEPS = {
+    area: { tap: one('#where .areas'), wide: true, t: '처음 오셨네요, 반갑습니다', s: '자주 찾는 지역을 눌러 주세요.' },
+    find: { tap: one('#search'), see: one('.field'), t: '검색을 눌러 주세요', s: '건물 이름이나 주소로 찾습니다.' },
+    read: { see: one('.lift .stage'), t: '승강기 크기입니다', s: '숫자는 모두 cm입니다.', go: '다음' },
+    more: { tap: one('.lift .put'), see: one('.lift .stage'), t: '내 짐도 들어갈까요?', s: '박스 입력을 눌러 주세요.' },
+    view: { tap: one('.lift .see'), see: one('.lift .stage'), t: 'View를 눌러 주세요', s: '냉장고를 넣어 본 예시입니다.' },
+    seen: { t: '이제 직접 찾아보세요', s: '', go: '시작하기' } };
+  const ORDER = ['area', 'find', 'read', 'more', 'view'];
+  const root = document.createElement('div'); root.id = 'tour'; root.hidden = true;
+  root.innerHTML = `<svg aria-hidden="true"><path fill-rule="evenodd"/></svg><i class="cover"></i><i class="ring"></i><svg class="dims" aria-hidden="true"></svg><section role="dialog" tabindex="-1" aria-label="사용 방법 체험"><div class="say" role="status"></div><div class="ways"></div></section>`;
+  document.body.append(root);
+  const path = root.querySelector('path'), cover = root.querySelector('.cover'), ring = root.querySelector('.ring'), dims = root.querySelector('.dims'), card = root.querySelector('section'), say = card.querySelector('.say'), ways = card.querySelector('.ways');
+  let on = false, kept, at = '', last = '', calmed = 0, read = false, viewed = false, first = 0, timer;
+  const phase = () => {
+    if (document.documentElement.dataset.way) return '';
+    if (LiftView.on()) { viewed = true; return +$('simslide').value > 995 ? 'seen' : ''; } // 박스가 다 들어간 뒤에 마무리 말을 보인다
+    if (viewed) return 'seen';
+    if (sheet.on()) return '';
+    if (st.v === 'home') return !chosen() ? 'area' : 'find';
+    return now?.kind === 'building' && now.group.rows ? !read ? 'read' : boxes.get() ? 'view' : 'more' : '';
+  };
+  const round = (x, y, w, h, r) => { r = Math.min(r, w / 2, h / 2); return `M${x + r},${y}h${w - 2 * r}a${r},${r} 0 0 1 ${r},${r}v${h - 2 * r}a${r},${r} 0 0 1 ${-r},${r}h${2 * r - w}a${r},${r} 0 0 1 ${-r},${-r}v${2 * r - h}a${r},${r} 0 0 1 ${r},${-r}z`; };
+  const put = (e, b) => Object.assign(e.style, { left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px', borderRadius: b.r + 'px' });
+  const area = (e, pad) => { if (!e) return null; const b = e.getBoundingClientRect(), r = parseFloat(getComputedStyle(e).borderRadius) || 14; return b.width ? { x: b.left - pad, y: b.top - pad, w: b.width + 2 * pad, h: b.height + 2 * pad, r: r + pad } : null; };
+  // 그림에 무엇의 치수인지 적는다. 원래 숫자는 잠깐 감추고, 도면처럼 가는 치수선과 이름, 숫자를 그린다.
+  function label() {
+    const cab = document.querySelector('.lift .plan path[fill="var(--cab)"]'), size = shown[0]?.slice(6, 10); if (!cab || !size) return;
+    const b = cab.getBoundingClientRect(), k = b.width / size[2], half = size[0] * k / 2, mx = b.left + b.width / 2, my = b.top + b.height / 2, T = b.top - 13, L = b.left - 13, B = b.bottom + 13;
+    const text = (x, y, name, n, end = 'middle') => `<text x="${x}" y="${y}" text-anchor="${end}"><tspan class="nm">${name}</tspan> ${cm(n)}</text>`;
+    const items = [[size[2], '내부 폭', b.left, T, b.right, T, mx, T - 9], [size[3], '내부 깊이', L, b.top, L, b.bottom, L - 8, my], [size[0], '문 폭', mx - half, B, mx + half, B, mx, B + 22]];
+    dims.innerHTML = items.map(([n, name, x1, y1, x2, y2, tx, ty], i) => {
+      const up = x1 === x2, end = (x, y) => up ? `M${x - 4},${y}h8` : `M${x},${y - 4}v8`;
+      return `<g style="--i:${i}"><path d="M${x1},${y1}L${x2},${y2}${end(x1, y1)}${end(x2, y2)}"/>${up ? `<text class="deep" x="${tx}" y="${ty - 5}" text-anchor="end"><tspan class="nm" x="${tx}">${name}</tspan><tspan x="${tx}" dy="21">${cm(n)}</tspan></text>` : text(tx, ty, name, n)}</g>`;
+    }).join('');
+    // 좁은 화면이나 큰 글씨에서 '내부 깊이'가 판 밖으로 나가면 승강기 안쪽에 적는다
+    const deep = dims.querySelector('.deep'); if (deep && deep.getBoundingClientRect().left < document.querySelector('.lift .stage').getBoundingClientRect().left + 6) for (const e of [deep, ...deep.children]) { e.setAttribute('x', b.left + 14); e.setAttribute('text-anchor', 'start'); }
+  }
+  function place(k) {
+    const s = STEPS[k], tap = area(s.tap?.(), s.wide ? 10 : 4), see = s.see ? area(s.see(), k === 'find' ? 4 : 0) : null, main = see || tap;
+    if ((s.tap && !tap) || (s.see && !see)) return false;
+    path.setAttribute('d', k === 'seen' && LiftView.on() ? '' : `M0,0H${innerWidth}V${innerHeight}H0z` + (main ? round(main.x, main.y, main.w, main.h, s.wide ? 28 : main.r) : ''));
+    ring.hidden = !tap || !!s.wide; cover.hidden = !see; if (tap) put(ring, tap); if (see) put(cover, see);
+    dims.innerHTML = ''; document.documentElement.classList.toggle('sized', k === 'read'); if (k === 'read') label();
+    // 말은 밝은 곳 바로 아래에 둔다. 자리가 없으면 위, 그것도 없으면 화면 맨 아래에 둔다.
+    const h = card.offsetHeight, low = innerHeight - h - 8, under = main ? main.y + main.h + 14 : low, over = main ? main.y - 14 - h : -1;
+    card.style.top = (under <= low ? under : s.wide ? Math.max(8, over) : low) + 'px';
+    card.dataset.tail = k === 'find' ? 'up' : ''; if (tap) card.style.setProperty('--at', Math.min(card.offsetWidth - 34, tap.x + tap.w / 2 - card.offsetLeft) + 'px');
+    return true;
+  }
+  function fill(k) {
+    const s = STEPS[k], b = (way, t, c) => `<button type="button" class="${c}" data-tour="${way}">${t}</button>`, l = ORDER.slice(first), n = l.indexOf(k);
+    say.innerHTML = `${n < 0 ? '' : `<small aria-label="${l.length}단계 중 ${n + 1}단계">${l.map((_, i) => `<i${i <= n ? ' class="on"' : ''}></i>`).join('')}</small>`}<h3>${s.t}</h3>${s.s ? `<p>${s.s}</p>` : ''}`;
+    ways.innerHTML = (n < 0 ? '' : b('skip', '건너뛰기', 'text')) + (s.go ? b(k === 'seen' ? 'done' : 'next', s.go, 'big') : '');
+    card.classList.toggle('last', n < 0);
+  }
+  function look() {
+    if (!on) return;
+    root.inert = false; root.removeAttribute('aria-hidden'); // 판이나 View가 뒤의 화면을 막을 때 함께 막히지 않게
+    const k = phase();
+    if (k === 'find' && q.value !== TEXT) { q.value = TEXT; $('clear').hidden = true; document.querySelector('.field').classList.add('has'); }
+    if (k !== at) { at = k; calmed = 0; last = ''; root.classList.remove('show'); document.documentElement.classList.remove('sized'); }
+    if (!k) return;
+    if (STEPS[k].see && k !== 'find' && !root.classList.contains('show') && !last) { fill(k); const b = STEPS[k].see().getBoundingClientRect(), over = b.bottom + 22 + card.offsetHeight - innerHeight; if (over > 0) scrollBy(0, Math.min(over, Math.max(0, b.top - 60))); } // 작은 화면에서 안내가 그림을 가리면 그만큼 올린다
+    // 누를 곳의 자리가 두 번 이어서 같으면 멈춘 것으로 본다
+    const e = (STEPS[k].tap || STEPS[k].see || (() => card))(), b = e?.getBoundingClientRect(), key = b ? [b.left, b.top, b.width, innerWidth, innerHeight].map(Math.round).join() : '';
+    if (key && key === last) { if (!root.classList.contains('show') && ++calmed >= 2) { fill(k); if (place(k)) { root.classList.add('show'); card.focus({ preventScroll: true }); } } }
+    else { last = key; calmed = 0; if (root.classList.contains('show')) place(k); }
+  }
+  // 체험하는 동안의 기록은 앱이 도중에 꺼져도 되돌릴 수 있게 하기 전의 것을 함께 적어 둔다(heal). 끝까지 했거나 건너뛰었으면 1
+  const mark = v => { try { localStorage.setItem('tour', v); } catch {} };
+  const restore = l => { try { for (const [k, v] of l) if (KEEP.includes(k)) v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+  const saved = () => { try { return localStorage.getItem('tour'); } catch { return '1'; } };
+  // 앱을 켰을 때: 체험하다 꺼졌으면 예시에서 넣은 것을 지운다. 지역도 고르기 전이었으면 처음부터 다시 한다.
+  function heal() { const v = saved(); if (!v || v === '1') return; try { restore(JSON.parse(v)); } catch {} if (chosen()) mark('1'); else localStorage.removeItem('tour'); }
+  // 처음 화면까지 되돌아간다. 예시 화면이 뒤로 가기에 남지 않게 새 칸을 넣지 않고 온 만큼 돌아간다.
+  function toRoot(fn) {
+    clearTimeout(seenTimer); seen = null;
+    const n = (st.d || 0) + (history.state?.sim ? 1 : 0), end = () => { clearTimeout(late); LiftView.hide(); st = { v: 'home', d: 0 }; history.replaceState(st, ''); q.value = ''; document.querySelector('.field').classList.remove('has'); fn(); };
+    const late = n ? setTimeout(() => { if (skip === end) { skip = null; end(); } }, 800) : 0;
+    if (!n) return end();
+    skip = end; history.go(-n);
+  }
+  function start() {
+    if (on) return;
+    kept = KEEP.map(k => { try { return [k, localStorage.getItem(k)]; } catch { return [k, null]; } }); mark(JSON.stringify(kept)); liveGroups.set(ID, demo);
+    sheet.shut(); boxes.put(null); read = viewed = false; first = chosen() ? 1 : 0; at = last = '';
+    on = true; root.hidden = false; document.documentElement.classList.add('touring');
+    const go_ = () => { if (on) timer = setInterval(look, 60); };
+    if (st.v === 'home' && !st.d) go_(); else toRoot(() => { render(); go_(); });
+  }
+  // 예시에서 넣은 것은 남기지 않고, 하기 전의 기록으로 되돌린다. then은 끝난 뒤에 할 일
+  function stop(then) {
+    if (!on) return;
+    on = false; clearInterval(timer); root.hidden = true; root.classList.remove('show'); document.documentElement.classList.remove('touring', 'sized');
+    toRoot(() => { restore(kept); mark('1'); liveGroups.delete(ID); saw = false; if (then) return then(); render(); setTimeout(() => hint('사용 방법은 더보기에 있습니다'), 500); });
+  }
+  // 첫 단계의 검색은 고른 지역과 인터넷에 상관없이 늘 예시아파트를 연다
+  document.addEventListener('click', e => { if (on && st.v === 'home' && e.target.closest('#search')) { e.stopPropagation(); e.preventDefault(); go({ v: 'b', id: ID, q: TEXT, dong: '101', floor: null }); render(); }
+    // 박스 입력을 누르면 숫자를 넣게 하지 않고 냉장고 예시로 바로 보여 준다
+    if (on && at === 'more' && e.target.closest('.lift .put')) { e.stopPropagation(); e.preventDefault(); boxAt = -1; useBox(FRIDGE); } }, true);
+  root.addEventListener('click', e => {
+    const w = e.target.closest('[data-tour]')?.dataset.tour;
+    if (w === 'skip' || w === 'done') stop();
+    else if (w === 'next') read = true;
+    else if (e.target === cover && document.elementsFromPoint(e.clientX, e.clientY).includes(STEPS[at]?.tap?.())) STEPS[at].tap().click();
+    else if (!e.target.closest('section') && root.classList.contains('show')) { const x = ring.hidden ? card : ring; x.classList.remove('nudge'); x.offsetWidth; x.classList.add('nudge'); } // 다른 곳을 누르면 누를 곳을 한 번 더 알린다
+  });
+  document.addEventListener('keydown', e => {
+    if (!on || e.key !== 'Tab' || !root.classList.contains('show')) return;
+    const t = STEPS[at]?.tap?.(), l = [...(STEPS[at]?.wide ? t.querySelectorAll('button') : [t]), ...ways.querySelectorAll('button')].filter(Boolean), i = l.indexOf(document.activeElement);
+    e.preventDefault(); e.stopPropagation(); l[(i + (e.shiftKey ? l.length - 1 : 1)) % l.length].focus({ preventScroll: true });
+  }, true);
+  addEventListener('resize', () => { last = ''; });
+  return { start, stop, heal, ID, get on() { return on; }, get fresh() { return !chosen() && saved() !== '1'; },
+    // 휴대폰의 뒤로 버튼. 검색 단계나 마무리 말에서는 체험을 끝내고, 나머지는 한 단계 돌아간다. 지역을 고르기 전이면 앱이 닫힌다.
+    back() { if (!on || LiftView.on() || !(viewed || st.v === 'home' && chosen())) return false; stop(); return true; } };
+})();
+
+out.addEventListener('click', e => { if (e.target.closest('[data-tour=start]')) tour.start(); });
+tour.heal();
 const left = !!history.state?.sim;
-st = history.state?.v ? { ...history.state } : st; delete st.sim;
+st = history.state?.v ? { ...history.state } : st; delete st.sim; if (st.id === tour.ID) st = { v: 'home', d: st.d }; // 체험하다 꺼졌으면 예시 건물 대신 처음 화면을 연다
 // 안드로이드가 앱을 닫았다가 되살리면 실시간으로 받은 결과가 없다. '못 찾음'으로 보이지 않게 다시 찾는다.
 const again = LiftLive.hasKey() && ((st.v === 'q' && !!st.done) || (st.v === 'b' && String(st.id).startsWith('live ')));
 const adding = location.hash === '#add'; // 카카오톡에서 브라우저로 넘어온 것(add.js)
@@ -3073,10 +3230,12 @@ outbox.flush(); feed.ask();
 render(again);
 // 다른 앱에서 글자를 골라 이 앱을 누르면 그 글자로 바로 찾는다. 앱이 켜져 있을 때는 앱이 appText를 부른다.
 // 반입 모습이 열려 있으면 그 칸을 먼저 닫는다. 그대로 두면 예전 건물의 그림이 새 결과를 덮는다.
-window.appText = () => { const t = window.LiftNative?.shared?.(); if (!t) return; if (LiftView.on()) { skip = () => submit(t); history.back(); } else submit(t); };
+window.appText = () => { const t = window.LiftNative?.shared?.(); if (!t) return; if (tour.on) return tour.stop(() => submit(t)); if (LiftView.on()) { skip = () => submit(t); history.back(); } else submit(t); };
 // 반입 모습을 연 채 앱이 닫혔다가 되살아났으면 그 칸을 걷어 낸다. 그대로 두면 뒤로 버튼이 한 번 헛돈다.
 if (left) { skip = appText; history.back(); } else appText();
 if (adding && LiftAdd.kind()) sheet.open('add');
+// 처음 켠 것이면 지역을 고르는 것부터 함께 한다. 다른 앱에서 주소를 들고 왔으면 그 답이 먼저이고, 홈 화면에 추가하는 안내가 떠 있으면 닫은 뒤에 시작한다.
+(function first() { if (!tour.fresh || st.v !== 'home') return; if (sheet.on()) setTimeout(first, 400); else tour.start(); })();
 }
 </script>
 <script>
