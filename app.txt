@@ -1,5 +1,5 @@
-code=63
-name=0.63
+code=64
+name=0.64
 min=26
-note=여러 주소를 붙여넣을 때 빠지던 현장을 바로잡고, 화면을 더 보기 쉽게 다듬었습니다. 
-file=elevator-0.63.apk 14428954 b929855b9207d39f13521cfaa853d7200fae6f345c76526d7642b7f6aa852e38
+note=결과와 같은 자세로 반입 모습을 보여 주고, 여러 주소를 더 정확히 나눕니다. 
+file=elevator-0.64.apk 14428954 b68e6b6ad34f3f4f6ba462b647d8cdbc4a072334542187a8d041a1158a5ea364
