@@ -1,5 +1,5 @@
-code=73
-name=0.73
+code=74
+name=0.74
 min=26
-note=지도 앱에서 복사한 주소와 건물 이름을 더 잘 찾습니다. 
-file=elevator-0.73.apk 14445338 eb999039e094c1a674ac12bccc6cf0a83daf1ac4a87ed1d0500bf9f1f021d980
+note=이름과 주소를 두 줄로 붙여넣어도 바로 찾습니다. 
+file=elevator-0.74.apk 14445338 c00bc1421b97481ef0ec182d7423217df0233f0ec2e3ebe933e00673aa7677c6
