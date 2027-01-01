@@ -1,5 +1,5 @@
-code=71
-name=0.71
+code=72
+name=0.72
 min=26
-note=큰 글씨에서도 첫 안내가 잘 보이고, 병원 이름을 더 잘 찾습니다. 
-file=elevator-0.71.apk 14441242 86c9e52cd5b74f3c7e315290af5ef2b8cafb36a790b84f41c3685bdb757d08b3
+note=큰 글씨에서도 줄이 잘 맞고, 건물 이름을 더 잘 찾습니다. 
+file=elevator-0.72.apk 14441242 cfc20cccc67825d5b2353cad59b8c303c6fb28f8d197253d764c9b3b6b18e094
