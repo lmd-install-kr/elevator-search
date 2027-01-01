@@ -1,5 +1,5 @@
-code=74
-name=0.74
+code=76
+name=0.76
 min=26
-note=이름과 주소를 두 줄로 붙여넣어도 바로 찾습니다. 
-file=elevator-0.74.apk 14445338 c00bc1421b97481ef0ec182d7423217df0233f0ec2e3ebe933e00673aa7677c6
+note=켤 때 움직이는 새 이름 글자를 넣었습니다. 
+file=elevator-0.76.apk 14453530 b7c3f618c4bb50bc3217ce4a7b0f0bb4a40325d0700471c3967b6cebb307a2df
