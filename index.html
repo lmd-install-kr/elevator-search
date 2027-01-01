@@ -51,7 +51,7 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;transition:transform .28s cubic-bezier(.3,1.4,.5,1),background-color .2s,color .2s,opacity .2s}
 /* 누르는 순간 바로 바뀌고, 뗄 때만 부드럽게 돌아온다. */
 button:active{transform:scale(.96);transition-duration:.05s}
-:focus-visible{outline:3px solid var(--ink);outline-offset:2px}::selection{background:#e62c5b33}
+h2[tabindex="-1"]:focus{outline:none}:focus-visible{outline:3px solid var(--ink);outline-offset:2px}::selection{background:#e62c5b33}
 h1,h2,h3,p{margin:0}
 h1{font-size:30px;line-height:1.25;font-weight:700;letter-spacing:-.035em}h2{font-size:26px;line-height:1.28;font-weight:700;letter-spacing:-.035em}h3{font-size:19px;line-height:1.4;font-weight:700;letter-spacing:-.025em}
 h1,h2,p,small{text-wrap:pretty}b{font-weight:650}
@@ -107,7 +107,7 @@ body.res #bar::before{height:56px;background:linear-gradient(var(--bg),transpare
 #midname{flex:0 1 auto;min-width:0;height:48px;padding:0 10px 0 18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:650}#mid .chip{flex:none;min-height:44px;padding:0 12px 0 16px;font-size:15px}
 /* 물방울. 막대가 검색칸으로 늘고 줄 때만 두 칸의 바탕과 옛 글자를 대신한다(.pour).
    사파리는 오려 내기(clip-path), 흐림(filter), 유리(backdrop-filter)를 함께 움직이면 네모난 잔상을 남긴다. 여기서는 바탕색과 그림자뿐인 둥근 판의 자리와 크기, 글자의 투명도만 움직인다. */
-#drop{display:none;position:absolute;left:0;top:0;width:100%;height:0;margin:0;pointer-events:none}.pour #drop{display:block}#drop>*{position:absolute;left:0;top:0;transform-origin:0 0}#drop u{border-radius:26px;box-shadow:0 8px 28px var(--shade)}#drop i{width:52px;height:52px;border-radius:26px;background:var(--drop)}#drop i.m{border-radius:0}
+#drop{display:none;position:absolute;left:0;top:0;width:100%;height:0;overflow-x:clip;overflow-y:visible;margin:0;pointer-events:none}.pour #drop{display:block}#drop>*{position:absolute;left:0;top:0;transform-origin:0 0}#drop u{border-radius:26px;box-shadow:0 8px 28px var(--shade)}#drop i{width:52px;height:52px;border-radius:26px;background:var(--drop)}#drop i.m{border-radius:0}
 #drop span{line-height:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:650}#drop.out span{font-size:17px;font-weight:500}
 #drop b{display:flex;align-items:center;gap:4px;padding:0 12px 0 16px;border-radius:24px;font-size:15px;font-weight:650;white-space:nowrap;background:var(--fill)}#drop b.need{background:var(--key);color:var(--onkey)}#drop.out b{padding:0 14px;font-size:16px}#drop b .i{width:20px;height:20px}
 .pour .field,.pour #mid,.pour #more{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:1}.pour .field,.pour #mid{background:none;box-shadow:none}.pour #more{background:var(--drop)}
@@ -337,7 +337,7 @@ if (navigator.standalone === true && !matchMedia('(prefers-reduced-motion:reduce
 <nav id="dock" aria-label="도구" hidden><div class="skin glass"><button type="button" id="dockbox"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.300v9.400L12 21l-8-4.300V7.300zM4.300 7.500L12 11.700l7.700-4.200M12 11.700V21M8 5.200l8 4.400"/></svg><b>박스 입력</b></button><button type="button" id="docksearch"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.200 16.200L20.500 20.500M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0z"/></svg><b>검색</b></button><button type="button" id="dockpaste" aria-label="붙여넣기, 복사한 주소로 검색"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 4.500A1.500 1.500 0 0 1 10.500 3h3A1.500 1.500 0 0 1 15 4.500V6H9zM9 12h6M9 16h4"/></svg><b>붙여넣기</b></button></div></nav>
 <div id="pop" class="glass" role="status" hidden><div class="plate"><i class="spin"></i><div><b>검색 중 <span id="popsec" aria-hidden="true"></span></b><span id="poptext"></span></div><button type="button" id="popstop">취소</button></div></div>
 <div id="dim"></div><section id="sheet" role="dialog" aria-modal="true" aria-label="선택"></section>
-<p id="hint" role="status" hidden></p>
+<p id="hint" role="status" hidden></p><p id="heard" class="hear" role="status"></p>
 <script type="text/plain" id="rights">Copyright (c) 2021, Kil Hyung-jin (https://github.com/orioncactus/pretendard),
 with Reserved Font Name Pretendard.
 
@@ -518,6 +518,13 @@ const LiftSearch = (() => {
   const latin = w => LETTER.reduce((t, [a, b]) => t.split(a).join(b), w);
   // 널리 부르는 이름과 자료에 적힌 이름이 다른 곳. 값은 그 건물의 도로명 주소다(v0.72).
   const FAMOUS = { 더현대서울: '서울 영등포구 여의대로 108', 국회의사당: '서울 영등포구 의사당대로 1', 신촌세브란스: '서울 서대문구 연세로 50-1', 신촌세브란스병원: '서울 서대문구 연세로 50-1', 잠실주공5단지: '서울 송파구 송파대로 567' };
+  // 다시 지으면서 이름이 바뀐 단지. '둔촌주공'으로 둔촌주공 파출소가 열렸다(v0.73).
+  for (const [now, ...old] of [['서울 강동구 양재대로 1300', '둔촌주공', '둔촌주공1단지', '둔촌주공2단지', '둔촌주공3단지', '둔촌주공4단지'], ['서울 송파구 송파대로 345', '가락시영', '가락시영1차', '가락시영2차'], ['서울 송파구 올림픽로 435', '잠실시영'], ['서울 송파구 올림픽로 99', '잠실주공1단지'], ['서울 송파구 올림픽로 135', '잠실주공2단지'], ['서울 송파구 잠실로 62', '잠실주공3단지'], ['서울 송파구 잠실로 88', '잠실주공4단지'],
+    ['서울 강남구 개포로 310', '개포주공1단지'], ['서울 강남구 삼성로 14', '개포주공4단지'], ['서울 강동구 고덕로 333', '고덕주공2단지'], ['서울 강동구 고덕로 360', '고덕주공3단지'], ['서울 서초구 반포대로 333', '신반포3차'], ['경기 과천시 별양로 110', '과천주공6단지'], ['경기 광명시 시청로 70', '철산주공8단지', '철산주공9단지']]) for (const x of old) FAMOUS[x] = now;
+  // 흔히 한 곳만 떠올리지만 둘 이상인 이름. 하나를 바로 열지 않고 고르게 한다(v0.73).
+  const SEVERAL = { 삼성병원: ['삼성서울병원', '강북삼성병원', '삼성창원병원'] };
+  // 단지 이름 뒤에 붙는 딸린 건물. '청담삼익'으로 청담삼익상가가 바로 열리지 않게 한다(v0.73).
+  const ANNEX = /^(파출소|지구대|치안센터|(종합|단지내|중심)?상가|주차장|주차타워|유치원|어린이집|교회|주민센터|경로당|관리(동|사무소)|노인정)/;
   // 한 곳만 나왔어도 그 건물의 이름이 아니라 역 이름이거나, 대표 이름과 다르면 바로 열지 않고 고르게 한다(v0.72).
   // '국회의사당'으로 국회의사당역이, '롯데호텔'로 롯데월드몰이 말없이 열렸다.
   const elsewhere = (g, p) => {
@@ -525,6 +532,7 @@ const LiftSearch = (() => {
     const at = flat(g.address), words = p.words.filter(w => !at.includes(w)), a = words.join(''), both = [a, latin(a)], names = [...g.names.keys()].map(flat); // '롯데호텔 서울'의 '서울'은 뺀다
     if (!a || names.some(n => both.includes(n))) return false;
     if (!/역$|호선|선 /.test(p.raw) && names.every(n => both.some(x => n.includes(x + '역')))) return true;
+    if (words.length && !names.includes(flat(p.raw)) && !ANNEX.test(p.words.slice(-1)[0].replace(/^.*?(?=파출소|지구대|치안|상가|주차|유치원|어린이집|교회|주민센터|경로당|관리|노인정)/, '')) && names.every(n => both.some(x => n.includes(x) && ANNEX.test(n.slice(n.indexOf(x) + x.length))))) return true;
     return a.length < 8 && words.length === 1 && both.every(x => !flat(g.name).includes(x));
   };
   const roadKey = m => 'R' + m[1] + '|' + (m[2] ? '지하' : '') + m[3];
@@ -758,7 +766,27 @@ const LiftSearch = (() => {
     return tidy(s.replace(/([가-힣A-Za-z)])(제?\d{1,4}\s*동)(?=$|[\s,)\d])/g, '$1 $2').replace(/([가-힣)])(\d{2,4}-\d{3,4})$/, '$1 $2').replace(/동(?!\d+(?:번?길|로))(\d)/g, '동 $1'));
   }
   // 적힌 그대로 먼저 찾고, 딱 맞는 곳이 없을 때만 나눠서 다시 찾는다. '개포2동' 같은 동네 이름을 건드리지 않기 위해서다.
-  function search(index, q) {
+  // '리센츠 201', '리센츠 305/1201'처럼 '동'을 빼고 적은 번호(v0.73). 그 동이 정말 있는 건물일 때만 동으로 읽는다.
+  // 한두 자리 번호는 '3차', '2단지'일 수도 있어, 이름만으로 한 곳이 정해질 때만 동으로 본다.
+  const digits = t => String(t ?? '').replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248));
+  function search(index, q0) {
+    const q = digits(q0), m = /^(.*[가-힣A-Za-z)]\d{0,2})\s+제?(\d{1,4})(?:(?:\s*\/\s*|\s+)제?(\d{3,4})\s*호?)?$/.exec(tidy(q)), name = m && parse(m[1]);
+    // '송파대로 345 305'처럼 주소 뒤에 띄어 쓴 번호
+    const all = parse(q), tail = (all.road || all.lot) && !all.dong && /\d\s+제?(\d{3,4})$/.exec(q.trim());
+    if (tail) { const x = seek(index, q.trim() + '동'); if (x.kind === 'building' && x.group.dongList.includes(tail[1])) return x; }
+    if (!m || name.road || name.lot || name.dong || name.words.join('').length < 2) return seek(index, slash(q));
+    const plain = seek(index, slash(q)), whole = flat(q), named = (plain.groups || [plain.group]).filter(Boolean).some(g => [...g.names.keys()].some(n => flat(n) === whole || flat(n).startsWith(flat(m[1]) + m[2])));
+    // '포레나 신길 101', '동탄 센트로 101'은 길 이름처럼 보이지만 그런 주소가 없으면 단지 이름이다
+    if (plain.p?.dong && plain.kind === 'building' || named || (all.road || all.lot) && plain.kind !== 'none' && plain.why !== 'similar') return plain;
+    const ho = m[3] ? ` ${m[3]}호` : ''; let x = seek(index, `${m[1]} ${m[2]}동${ho}`);
+    if (x.kind !== 'building' && x.why !== 'words') { x = seek(index, m[1]); x = { ...x, p: { ...x.p, dong: m[2], floor: m[3] ? Math.floor(m[3] / 100) : null } }; } // '원주자이센트로 101'은 '센트로 101'이 길 이름으로 읽힌다
+    const hit = x.kind === 'building' ? [x.group] : x.kind === 'list' && x.why === 'words' ? x.groups.filter(g => g.dongList.includes(m[2])) : [], ok = hit.filter(g => g.dongList.includes(m[2]));
+    if (!ok.length || m[2].length < 3 && x.kind !== 'building') return plain;
+    return ok.length === 1 ? { kind: 'building', p: x.p, group: ok[0] } : { kind: 'list', p: x.p, why: 'words', groups: ok };
+  }
+  // 주소 뒤의 '305/1201'은 305동 1201호다
+  const slash = q => q.replace(/(\s제?\d{1,4})\s*\/\s*(\d{3,4})(?=$|\s)/, '$1-$2');
+  function seek(index, q) {
     const good = r => r.kind === 'building' || (r.kind === 'list' && r.why !== 'similar' && r.why !== 'name');
     const known = FAMOUS[flat(parse(q).words.join(''))], at = known && find(index, known);
     if (at?.kind === 'building') return { ...at, p: parse(q) };
@@ -775,13 +803,15 @@ const LiftSearch = (() => {
   }
 
   // 붙여넣은 글에서 전화번호와 우편번호를 빼고 한 줄로 만든다.
-  const clean = t => tidy(String(t ?? '').slice(0, 400).replace(/[\ud800-\udfff\u2600-\u27bf\ufe0f\u200b-\u200d"'“”‘’「」『』<>]/g, ' ').replace(/(?<!\d)0\d{1,2}[-. )]?\d{3,4}[-. ]?\d{4}(?!\d)/g, ' ')
+  // 지도 앱과 문자의 이름표('[네이버 지도]', '[Web발신]')와 링크도 뺀다(v0.73).
+  const TAG = /[\[【][^\]】]{0,20}(맵|지도|MAP|발신|배송|알림|안내|공유|택배|주문)[^\]】]{0,10}[\]】]/gi, LINK = /(?:https?:\/\/|www\.)\S+|(?<![\w.])(?:kko\.to|naver\.me|tmap\.life)\/\S+/gi;
+  const clean = t => tidy(digits(t).slice(0, 1200).replace(TAG, ' ').replace(LINK, ' ').slice(0, 400).replace(/[\ud800-\udfff\u2600-\u27bf\ufe0f\u200b-\u200d"'“”‘’「」『』<>]/g, ' ').replace(/(?<!\d)0\d{1,2}[-. )]?\d{3,4}[-. ]?\d{4}(?!\d)/g, ' ')
     .replace(/[\[(]\s*(우편번호\s*:?\s*)?\d{5}\s*[\])]/g, ' ').replace(/^\s*\d{5}\s+/, '').replace(/(배송지|주소|도로명|지번)\s*[:：]/g, ' ')).slice(0, 200);
 
   // 입력을 보고 어느 시도를 찾을지 정한다. active는 사용자가 고른 지역.
   // use: 찾을 시도들, missing: 자료가 없는 시도, choose: 이름이 겹쳐 골라야 하는 시도들
-  function where(q, active) {
-    const p = parse(q), open = n => !!placeOf(n)?.open, u = !p.sido && !p.areas.length && !p.road && !p.lot && careAt(p.words.join(''));
+  function where(q0, active) {
+    const q = digits(q0), p = parse(q), open = n => !!placeOf(n)?.open, u = !p.sido && !p.areas.length && !p.road && !p.lot && careAt(p.words.join(''));
     const holds = areas => PLACES.filter(x => areas.every(a => x.cities.includes(a) || x.gus[a])).map(x => x.name);
     const more = list => ({ use: [...new Set([...active, ...list.filter(open)])] });
     // 고른 지역에 그 병원이 있으면 그대로 찾는다. '충남대병원'의 본원은 대전이라 세종을 골랐어도 함께 찾고, '세종충남대병원'은 세종에서만 찾는다.
@@ -790,7 +820,8 @@ const LiftSearch = (() => {
     if (!c.length) {
       if (p.hints.length) return more(p.hints);
       if (p.gus?.length && !p.gus.some(x => active.includes(x))) return more(p.gus); // 고른 지역에도 그 구가 있으면('강서') 그대로 찾는다
-      if (!p.road && !p.lot && FAMOUS[flat(p.words.join(''))]) return more(['서울']);
+      const famous = !p.road && !p.lot && FAMOUS[flat(p.words.join(''))]; if (famous) return more([famous.split(' ')[0]]);
+      if (SEVERAL[p.words.join('')]) return more(['서울', '경남']);
       // 붙여 쓴 지역 이름은 확실하지 않으니 고른 지역에 더해서 찾는다.
       const t = parse(split(q)), guess = t.sido ? [t.sido] : t.areas.length ? holds(t.areas) : [];
       return guess.length === 1 ? more(guess) : { use: active };
@@ -836,6 +867,8 @@ const LiftSearch = (() => {
     const pool = inArea(index.groups), u = univOf(p.words.join(''));
     const look = l => pool.filter(g => l.every(x => x.some(w => g.text.includes(w)))), cares = p.words.map(w => CARE.test(w) ? [w, care(w)] : [w]);
     let found = look(cares);
+    const many = !p.dong && SEVERAL[p.words.join('')], both = many && pool.filter(g => many.some(n => g.nameText.includes(n)));
+    if (both?.length) return answer([...new Set([...both, ...found])], both.length > 1 ? 'words' : 'similar');
     // 적힌 그대로의 이름이 없을 때만 'LG', 'SK'로도 찾는다. '케이티'만 적으면 KTX역까지 나와 그대로 둔다
     const all1 = p.words.join(''), spelled = p.words.map((w, i) => [...new Set([...cares[i], latin(w)])]);
     if (latin(all1) !== all1 && !LETTER.some(x => x[0] === all1 && x[1].length < 3) && !found.some(g => [...g.names.keys()].some(n => flat(n) === all1))) found = look(spelled);
@@ -914,7 +947,19 @@ const LiftSearch = (() => {
   const PERSON = /^[김이박최정강조윤장임한오서신권황안송전홍][가-힣]{2}$/;
   const alone = p => !p.road && !p.lot && p.words.join('').length > 1 && !/^([가-힣\d]+(시|도|구|군|읍|면|동)\s*)+$/.test(p.raw);
   const apart = (p, was, t) => alone(p) && alone(was) && !NOTE.test(t) && !PERSON.test(t) && (!!p.dong || HOME.test(t) || was.floor == null && (!was.dong || /^\S{4,}$/.test(t)));
+  // 첫 줄의 인사말과 받는 분. 주소가 따로 있으면 현장으로 세지 않는다(v0.73).
+  const HELLO = /안녕|입니다|드립니다|드려요|감사|부탁|받는\s*(분|사람)|보내는\s*(분|사람)|주문\s*번호|고객|님$/, PLACE3 = /역$|점$|^(이마트|신세계|한아름|한신|한양|강변|강남|강동|강서|강북|서울|안양|안산|안성|오산|오류|김포|김해|전주|정자|조선|황금|신도림|임학|최고|윤슬)/;
   function several(text) {
+    const s = String(text ?? ''), shared = s.search(TAG) >= 0 || s.search(LINK) >= 0, all = pieces(s), p = all.map(t => parse(split(t))), sure = p.map(x => !!(x.road || x.lot)), n = sure.filter(Boolean).length;
+    if (all.length < 2) return all;
+    let out = all;
+    // 지도 앱에서 공유한 글은 건물 이름과 주소가 줄로 나뉘어 있어도 한 곳이다. 이름은 주소를 못 찾을 때를 위해 뒤에 붙인다.
+    if (shared && n === 1) { const i = sure.indexOf(true), bare = !p[i].name && (p[i].extra || '동') === '동', name = bare && all.find((t, j) => j !== i && alone(p[j]) && !HELLO.test(t) && !PERSON.test(t)); out = [tidy(all[i] + (name ? ' ' + name : ''))]; }
+    else if (!sure[0] && !p[0].dong && (n || p.slice(1).some(x => x.dong)) && (HELLO.test(all[0]) || n && PERSON.test(all[0]) && !PLACE3.test(all[0]))) out = all.slice(1);
+    if (out === all) return all;
+    out.total = Math.max(out.length, all.total - (all.length - out.length)); return out;
+  }
+  function pieces(text) {
     const out = [];
     for (const line of String(text ?? '').slice(0, 6000).split(/[\r\n]+/)) {
       const t = clean(line.replace(/^\s*(\d{1,2}[.)]|[-*•·])\s+/, '')); if (!t) continue;
@@ -1493,7 +1538,7 @@ const LiftView = (() => {
     const k = Object.keys(at).filter(k => at[k][0] < at[k][1]).sort((a, b) => at[a][0] - at[b][0])[0];
     // 박스가 1cm만 커도 들어가지 않는 크기. 들어간다고 적지 않고, 카드(card)는 옆으로 세운 쪽이 여유 있으면 그쪽을 적는다.
     if ((!k || at[k][0] >= 10) && !passes(L + 10, T + 10, r)) return { level: 'tight', go: true, barely: true, text: '돌릴 공간 여유가 거의 없습니다.', why: turn };
-    if (!k) return { level: 'tight', go: true, text: '들어가지만 돌릴 공간이 좁습니다.', why: turn };
+    if (!k) return { level: 'tight', go: true, text: '돌리면 겨우 들어갑니다.', why: turn };
     return { level: 'tight', go: true, barely: k === '내부 깊이' && at[k][0] < 10, text: `${k} 여유가 ${at[k][0] < 10 ? '거의 없습니다.' : (k === '내부 깊이' ? Math.floor(at[k][0] / 10) : cm(at[k][0])) + 'cm뿐입니다.'}`, why: at[k][2] };
   }
 
@@ -1547,9 +1592,11 @@ const LiftView = (() => {
     addEventListener('liftmode', () => { if (on()) { paint(); draw(); } });
   }
   const short = () => !pose && box.w < box.t ? '가로' : '두께'; // 문을 지나는 짧은 쪽의 이름
+  // 카드가 '옆으로 세우면 들어갑니다'라고 한 크기는 여기서도 같은 말과 색으로 적는다(v0.73). 조건이 사라진 듯 보였다.
+  const same = v => v.level === 'ok' && judge(box, row).side ? { ...v, level: 'tight', text: '옆으로 세우면 들어갑니다.' } : v;
   function plan() {
     const L = pose ? box.h : Math.max(box.w, box.t), H = pose ? box.w : box.h, T = Math.min(box.w, box.t), dh = row[7], lean = pose ? (side(box, row) || {}).lean : null, high = H > dh && !lean, wide = T > row[6], F = lean ? lean.wide : T;
-    const v = lean ? { level: 'tight', text: '기울어진 채 들어갑니다.', why: `세운 높이 ${cm(H)}cm, 문 높이 ${cm(dh)}cm입니다.<br>안에서도 기울어진 상태입니다.` } : pose ? tell(box.h, box.w, box.t, row, true) : tell(box.w, box.h, box.t, row), go = !high && !wide && straight(L, row[9], v.level), w = go ? { inside: true, left: 0 } : way(L, F, row, false);
+    const v = lean ? { level: 'tight', text: '기울어진 채 들어갑니다.', why: `세운 높이 ${cm(H)}cm, 문 높이 ${cm(dh)}cm입니다.<br>안에서도 기울어진 상태입니다.` } : pose ? same(tell(box.h, box.w, box.t, row, true)) : tell(box.w, box.h, box.t, row), go = !high && !wide && straight(L, row[9], v.level), w = go ? { inside: true, left: 0 } : way(L, F, row, false);
     if (pose && high && v.level) v.why += '<br>기울여도 들어가지 않습니다.';
     let p = go ? path(L, row[9]) : LiftSim.smooth(w);
     // 박스가 문보다 높으면 문 앞에서 멈춘다
@@ -1680,7 +1727,9 @@ const LiftAdd = (() => {
 const $ = id => document.getElementById(id), out = $('out'), q = $('q');
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // 건물 이름. 긴 이름은 '아파트' 앞에서 줄이 바뀌게 한다(아파/트로 갈라지지 않게).
-const named = v => esc(v).replace(/^(.{6,})아파트/, '$1<wbr>아파트').replace(/(\d-)(?=\d)/g, '$1\u2060'); // 이름 속 번지(2778-4)도 두 줄로 갈라지지 않게 한다
+// 이름에 붙은 공사 관리 번호('중부-Prime 상진건설(탑평리184-7)-2024F 1374R01')는 보일 때만 뗀다(v0.73). 찾기와 기록에는 원래 이름을 쓴다.
+const neat = v => { const s = String(v ?? ''), t = s.replace(/[-_\s]*\d{4}F\s*\d{3,4}R\d+(\.\d+)?$/i, '').replace(/_R\d+(\.\d+)?$/i, ''); return t === s ? s : t.replace(/^(중부|남부|북부|동부|서부)[-_\s]*prime\s*/i, '').replace(/^(.{2,}?)\(([가-힣]+\d*[가-힣]*)\s*\d[\d-]*\)$/, '$1').trim() || s; };
+const named = v => esc(neat(v)).replace(/^(.{6,})아파트/, '$1<wbr>아파트').replace(/(\d-)(?=\d)/g, '$1\u2060'); // 이름 속 번지(2778-4)도 두 줄로 갈라지지 않게 한다
 const num = v => v == null ? null : String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 const cm = v => String(Math.round(v) / 10); // 화면의 크기는 모두 cm로 적는다
 const size = (a, b) => a && b ? cm(a) + '×' + cm(b) + 'cm' : '정보 없음';
@@ -1701,9 +1750,11 @@ const lit = text => {
 const marked = h => h.replace(/\u0001/g, '<mark>').replace(/\u0002/g, '</mark>');
 // 주소 끝 괄호에서 제목과 같은 이름을 뺀다. 목록에서는 법정동만 남긴다.
 const brief = v => { const p = SET.places.find(x => v.startsWith(x.full + ' ')); return p ? p.name + v.slice(p.full.length) : v; };
-const place = (g, list, f = v => v) => addr(f((list ? brief(g.address) : g.address).replace(/\s*\(([^()]*)\)/g, (_, t) => { const keep = t.split(/[，,]/).map(x => x.trim()).filter(x => x && LiftSearch.flat(x) !== LiftSearch.flat(g.name) && (!list || /^[가-힣\d]+[동리가]$/.test(x))); return keep.length ? ` (${keep.join(', ')})` : ''; })));
+// 자료에 두 번 적힌 주소('…덕은동 425-32 경기도 고양시 …덕은동 425-32')는 한 번만 보인다(v0.73).
+const once = v => v.replace(/(^| )(\S+(?: \S+)+) \2(?=$| )/, '$1$2');
+const place = (g, list, f = v => v) => addr(f((list ? brief(once(g.address)) : once(g.address)).replace(/\s*\(([^()]*)\)/g, (_, t) => { const keep = t.split(/[，,]/).map(x => x.trim()).filter(x => x && LiftSearch.flat(x) !== LiftSearch.flat(g.name) && (!list || /^[가-힣\d]+[동리가]$/.test(x))); return keep.length ? ` (${keep.join(', ')})` : ''; })));
 // 최근 검색에 한 줄로 적는 주소. '서울 강남구 삼성로 212'
-const short = v => { const a = LiftSearch.split1(v); return addr((a.sido ? [a.sido, a.city, a.rest].filter(Boolean).join(' ') : v).replace(/\s*\(.*$/, '')); };
+const short = t => { const v = once(t), a = LiftSearch.split1(v); return addr((a.sido ? [a.sido, a.city, a.rest].filter(Boolean).join(' ') : v).replace(/\s*\(.*$/, '')); };
 // 목록에서 단지를 구분하는 말. 동이 숫자나 글자 한 종류일 때만 범위로 적는다.
 const spread = g => { const l = g.dongList, n = l.filter(d => /^\d+$/.test(d)).length; return l.length < 2 ? `승강기 ${num(g.n)}대` : n && n < l.length ? `${l.length}개 동` : `${esc(l[0])}동~${esc(l[l.length - 1])}동`; };
 const icon = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -1725,6 +1776,7 @@ const LABEL = SET.missing.length ? `전국(${SET.missing.join(', ')} 제외)` : 
 // 찾는 지역. 한 번 고르면 이 휴대폰에 남는다.
 const AREA = list => list.join(', ');
 const chosen = () => { try { return SET.choices.some(c => AREA(c) === localStorage.getItem('area')); } catch { return true; } }; // 지역을 고른 적이 있는지
+const thisArea = () => st.a && SET.choices.find(c => AREA(c) === st.a) || myArea(); // 지금 화면의 검색이 쓴 지역
 const myArea = () => { let k; try { k = localStorage.getItem('area'); } catch {} return SET.choices.find(c => AREA(c) === k) || SET.choices[0]; };
 
 const PAGE = 30; // 목록에 한 번에 보이는 건물 수
@@ -1778,7 +1830,8 @@ function go(next, push = true) {
   save();
   // 목록에서 건물을 열었다가 돌아오면 보던 자리로 간다.
   if (push && now?.kind === 'list') history.replaceState({ ...st, y: Math.round(scrollY) }, '');
-  st = { ...next, d: push ? st.d + 1 : st.d };
+  // 어느 지역에서 찾았는지 함께 적어, 지역을 바꾼 뒤 뒤로 가도 보던 목록이 그대로 나온다(v0.73).
+  st = { ...(next.v === 'q' || next.v === 'many' ? { a: AREA(myArea()) } : {}), ...next, d: push ? st.d + 1 : st.d };
   history[push ? 'pushState' : 'replaceState'](st, '');
 }
 const back = () => seek(false) || (st.d > 0 ? history.back() : (go({ v: 'home' }, false), q.value = '', render()));
@@ -2144,14 +2197,14 @@ function sendFix() {
   outbox.add({ type: 'size', id, day: today(), name: g.name, addr: g.address, dong: dong || '', was: x.was, now: now4, app: window.LiftNative?.version?.() || '웹' });
 }
 const dateOf = r => DATE[(r.group || r.groups?.[0])?.sido] || SET.places[0].open;
-const elsewhere = () => now.sure && (now.kind !== 'none' || now.p.sido) ? '' : `<div class="else"><p class="soft">${esc(AREA(now.sidos || myArea()))}에서 검색한 결과입니다.</p><button type="button" class="big calm" data-act="area">다른 지역에서 검색</button></div>`;
+const elsewhere = () => now.sure && (now.kind !== 'none' || now.p.sido) ? '' : `<div class="else"><p class="soft">${esc(AREA(now.sidos || thisArea()))}에서 검색한 결과입니다.</p><button type="button" class="big calm" data-act="area">다른 지역에서 검색</button></div>`;
 function list(r) {
   const n = num(r.groups.length), shown = st.more || PAGE, left = r.groups.length - shown, [head, sub] = r.why === 'address' ? [`같은 주소의 건물 ${n}곳`] : r.why === 'name' ? [`이름이 비슷한 건물 ${n}곳`, '입력한 주소는 찾지 못했습니다.'] : r.why === 'similar' ? [`이름이 비슷한 건물 ${n}곳`, '똑같은 이름은 찾지 못했습니다.'] : [`검색 결과 ${n}곳`];
   const lost = r.p.dong && !r.groups.some(g => g.dongList.includes(r.p.dong)); // 말한 동이 어느 곳에도 없으면 먼저 알린다(v0.64)
   const more = lost ? `${esc(r.p.dong)}동이 있는 곳은 찾지 못했습니다.` : r.groups.length > PAGE ? '구 이름이나 번지를 함께 입력해 보세요.' : sub;
   const f = lit(q.value), h = v => marked(v);
   return `<div><h2>${head}</h2>${more ? `<p class="sub">${more}</p>` : ''}${line()}</div><div class="listed">` +
-    r.groups.slice(0, shown).map(g => site(`data-id="${esc(g.id)}"`, '', h(named(f(g.name))), h(place(g, true, f)), `<small>${spread(g)}${r.p.dong && g.dongList.includes(r.p.dong) ? `, <mark>${esc(r.p.dong)}동</mark> 있음` : ''}</small>`, NEXT)).join('') + '</div>' + (left > 0 ? `<button type="button" class="big calm" data-act="more-list">${Math.min(left, PAGE)}곳 더 보기</button>` : '') + (st.done && !liveGroups.has(r.groups[0].id) ? elsewhere() : '');
+    r.groups.slice(0, shown).map(g => site(`data-id="${esc(g.id)}"`, '', h(named(f(neat(g.name)))), h(place(g, true, f)), `<small>${spread(g)}${r.p.dong && g.dongList.includes(r.p.dong) ? `, <mark>${esc(r.p.dong)}동</mark> 있음` : ''}</small>`, NEXT)).join('') + '</div>' + (left > 0 ? `<button type="button" class="big calm" data-act="more-list">${Math.min(left, PAGE)}곳 더 보기</button>` : '') + (st.done && !liveGroups.has(r.groups[0].id) ? elsewhere() : '');
 }
 // 현장이나 건물 한 줄. 처음 화면, 검색 목록, 주소 여러 개가 모두 같은 모양을 쓴다.
 const site = (data, pic, name, sub, note = '', end = '', del = '') => `<div class="row"><button type="button" class="go" ${data}><span class="cell">${pic}<span><b>${name}</b><small>${sub}</small>${note}</span>${end}</span></button>${del}</div>`;
@@ -2314,7 +2367,7 @@ const part = (title, body) => `<section class="part"><h3>${title}</h3>${body}</s
 const facts = list => `<dl class="facts">${list.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
 const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-link><span>${text}</span>${NEXT}</a>`;
 // 앱 정보. 맨 위에 이름과 버전, 그 아래에 승강기 정보와 개인정보. 앱 문의처와 기록 모두 삭제는 더보기 판에 있어 여기에 되풀이하지 않는다.
-const about = () => { const v = window.LiftNative?.version?.() || '0.72', app = !!window.LiftNative?.version;
+const about = () => { const v = window.LiftNative?.version?.() || '0.73', app = !!window.LiftNative?.version;
   return `<section class="about"><img src="${document.querySelector('#brand img').src}" width="76" height="76" alt=""><h2>엘베핏</h2><p class="soft">${STORE ? '버전' : app ? '시험용 앱' : '시험용 웹'} ${esc(v)}</p>${app ? `<button type="button" class="chip" data-act="check"${checking === 'wait' ? ' disabled' : ''}>업데이트 확인</button><p class="soft" role="status">${checking === 'wait' ? '확인 중입니다.' : checking || '승강기 정보는 자동으로 업데이트됩니다.'}</p>` : ''}</section>`; };
 const info = () => about() +
   part('승강기 정보', `<div class="group">${facts([['제공', '한국승강기안전공단'], ['기준일', gotDates()], ['지역', esc(LABEL)]])}${STORE ? link(SOURCE, '승강기 정보 출처 보기') : ''}</div><p class="sub">공공데이터로 만든 앱입니다.<br>공공기관의 공식 앱이 아닙니다.<br>승강기 내부 높이는 정보에 없습니다.<br>실제와 다를 수 있으니 현장에서 확인해 주세요.</p>`) +
@@ -2445,7 +2498,7 @@ function stick() {
     document.body.classList.toggle('stuck', on);
   };
   if (!b || !window.IntersectionObserver) return put(false);
-  $('midname').textContent = now.group.name; $('midname').setAttribute('aria-label', now.group.name + ', 다시 검색'); $('midpick').innerHTML = b.innerHTML; $('midpick').className = b.className;
+  $('midname').textContent = neat(now.group.name); $('midname').setAttribute('aria-label', neat(now.group.name) + ', 다시 검색'); $('midpick').innerHTML = b.innerHTML; $('midpick').className = b.className;
   // 자리를 직접 재면 화면을 넘길 때 배치를 한 번 더 계산해 느려지므로 휴대폰이 알려 주는 값을 쓴다
   stuck = new IntersectionObserver(l => put(l[l.length - 1].boundingClientRect.top < 14), { rootMargin: '-14px 0px 0px 0px', threshold: 1 }); stuck.observe(b);
 }
@@ -2480,7 +2533,7 @@ function paint(still) {
   else if (r.kind === 'broken') out.innerHTML = blank('승강기 정보를 불러오지 못했습니다', unread(r.why), 'reload', '다시 시도');
   else if (r.kind === 'load') out.innerHTML = loading(`${esc(AREA(r.sidos))} 정보를 불러오는 중`, !(r.p.dong || r.p.road || r.p.lot), true);
   else if (r.kind === 'choose') out.innerHTML = `<h2>지역을 선택해 주세요</h2><p class="sub">같은 이름의 지역이 여러 곳 있습니다.</p><div class="areas">${r.sidos.map(x => `<button type="button" data-sido="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
-  else if (r.failed) out.innerHTML = blank('승강기 정보를 불러오지 못했습니다', [esc(r.group.name), ...unread(r.why)], 'reload', '다시 시도');
+  else if (r.failed) out.innerHTML = blank('승강기 정보를 불러오지 못했습니다', [named(r.group.name), ...unread(r.why)], 'reload', '다시 시도');
   else if (r.kind === 'busy') out.innerHTML = searching();
   else if (r.kind === 'fail') { const [t, how, label] = FAIL[r.code]; out.innerHTML = blank(t, [how].filter(Boolean), label && (r.code === 'key' ? 'info' : 'live'), label); }
   else if (r.kind === 'building') out.innerHTML = building(r.group, dongNow(), floorNow());
@@ -2615,7 +2668,7 @@ function seek(on, cut) {
   let a = flow && (on ? small() : box(f)), b;
   if (flow) { // 옛 글자는 물방울 안에서 옅어진다. 단추는 물방울의 오른쪽 끝을 따라간다
     const [,,,,, t, k] = pill.children; pill.className = on ? '' : 'out';
-    t.textContent = on ? held && !mid.classList.contains('only') ? now.group.name : '' : q.value;
+    t.textContent = on ? held && !mid.classList.contains('only') ? neat(now.group.name) : '' : q.value;
     const m = $('midname'), g = on && held && m.scrollWidth > m.clientWidth ? getComputedStyle(m) : 0; t.style.width = g ? m.clientWidth - parseFloat(g.paddingLeft) - parseFloat(g.paddingRight) + 'px' : on ? 'auto' : box(q).width + 'px'; // 실제 막대와 같은 자리에서 줄인다
     k.innerHTML = on ? held ? $('midpick').innerHTML : '' : '검색'; k.className = !on || $('midpick').classList.contains('need') ? 'need' : ''; k.hidden = on && !held;
   }
@@ -2662,22 +2715,25 @@ async function show(live) {
   scrollTo(0, 0);
   if (renew()) return;
   if (st.v !== 'info') checking = null;
-  if (plain) { if (st.v === 'home') { pickExamples(); view(myArea()); } return draw(); }
+  if (plain) { if (st.v === 'home') { pickExamples(); view(myArea()); } draw(); return told1(); }
   if (st.v === 'many') return findMany(mine);
   if (!(await find(mine))) return;
   if (now.kind === 'building' && !(await showRows(mine))) return;
   if (mine !== turn) return;
   if (now.kind === 'building' && !liveGroups.has(now.group.id)) status = LiftLive.hasKey() && !live ? saved() : { text: dateOf(now) + ' 기준' };
-  draw();
+  draw(); told1();
   if (now.kind === 'list' && st.y) { scrollTo(0, st.y); mini(false); }
   if (now.kind === 'building') remember(now.group, dongNow(), floorNow());
   if (live && LiftLive.hasKey()) askLive(mine);
 }
+// 화면이 바뀌면 초점을 새 화면의 제목에 둔다(v0.73). 소리로 듣는 분에게 무엇이 열렸는지 읽어 준다. 보이는 모습은 그대로다.
+// 검색칸에 적는 중이거나 판, 체험이 떠 있으면 건드리지 않는다.
+const told1 = () => { const e = st.v in TITLE ? $('title') : st.v === 'home' ? null : out.querySelector('h2'); if (!e || document.activeElement === q || st.v === 'q' && !st.done || sheet.on() || LiftView.on() || tour.on) return; e.tabIndex = -1; e.focus({ preventScroll: true }); };
 // 어느 시도인지 정해 목록을 읽고 now를 채운다. 그사이 다른 화면으로 갔으면 false
 async function find(mine) {
   const live = liveGroups.get(st.id), text = st.v === 'b' ? st.q || '' : q.value, asked = st.v === 'b' && !live ? String(st.id).split(' ')[0] : '';
   if (st.v === 'b' && live) { now = { kind: 'building', group: live, p: { dong: st.dong, floor: st.floor, raw: text } }; return true; }
-  const at = DATE[asked] ? { use: [asked] } : LiftSearch.where(text, myArea()), p = LiftSearch.parse(text);
+  const at = DATE[asked] ? { use: [asked] } : LiftSearch.where(text, thisArea()), p = LiftSearch.parse(text);
   if (at.missing) { now = { kind: 'region', p, area: at.missing.join(', ') }; return true; }
   if (at.choose) { now = { kind: 'choose', p, sidos: at.choose, area: at.area }; return true; }
   let v = view(at.use);
@@ -2707,7 +2763,7 @@ async function findMany(mine) {
   if (items.length < now.items.length) { now.items = items; draw(true); }
 }
 async function findOne(text) {
-  const at = LiftSearch.where(text, myArea()); if (!at.use) return { kind: 'none' };
+  const at = LiftSearch.where(text, thisArea()); if (!at.use) return { kind: 'none' };
   const v = view(at.use); if (!v.ready) await v.wait;
   const r = LiftSearch.search(view(at.use).ready || await view(at.use).wait.then(() => view(at.use).ready), text), g = r.group;
   if (r.kind !== 'building') return { kind: r.kind === 'list' ? 'list' : 'none', n: r.groups?.length };
@@ -2848,11 +2904,12 @@ $('back').addEventListener('click', back);
 let anew = false;
 function pickArea(name) {
   try { localStorage.setItem('area', name); } catch {}
-  if (now?.kind === 'building' && !anew) {
+  if ((now?.kind === 'building' || st.v in TITLE) && !anew) { // 사용 방법, 앱 정보, 내가 남긴 기록에서 바꿔도 보던 자리에 그대로 있는다(v0.73)
     if (st.v === 'q') go({ v: 'b', id: now.group.id, q: q.value, dong: dongNow() || null, floor: floorNow() }, false); // 다시 그려도 그 건물이 열리게
     sheet.shut(); const last = name.charCodeAt(name.length - 1) - 44032, end = last >= 0 && last % 28 && last % 28 !== 8 ? '으로' : '로';
     return hint(`검색 지역을 ${name}${end} 바꿨습니다`, '', true);
   }
+  if (st.a) history.replaceState(st = { ...st, a: name, y: 0, more: 0 }, '');
   render();
 }
 $('where').addEventListener('click', e => { const a = e.target.closest('button')?.dataset.area; if (a) pickArea(a); });
@@ -2991,7 +3048,7 @@ function moreSheet() {
   const item = (act, i, t, s = '') => `<button type="button" data-do="${act}">${i}<span>${t}</span>${s ? `<small>${s}</small>` : ''}</button>`;
   const group = (...l) => `<div class="group">${l.join('')}</div>`;
   // 자주 쓰는 것, 안내, 삭제로 나눈다. 되돌릴 수 없는 삭제는 다른 것을 누르다 잘못 누르지 않게 맨 아래에 따로 둔다.
-  return `<div class="grab"><h3>더보기</h3></div><div class="menu">${group(item('area', PIN, '검색 지역', esc(chosen() ? AREA(myArea()) : '선택 안 함')), item('mine', NOTE, TITLE.mine, myNews()), LiftAdd.kind() ? item('add', PLUS, '홈 화면에 추가') : '')}${modes()}${group(item('help', HELP, '사용 방법'), `<a href="${CHAT}" target="_blank" rel="noopener noreferrer" data-chat>${TALK}<span>앱 문의처</span><small>카카오톡</small></a>`, item('info', INFO, '앱 정보', esc(window.LiftNative?.version ? LiftNative.version() : '0.72')))}${group(item('wipe', BIN, '기록 모두 삭제'))}</div>`;
+  return `<div class="grab"><h3>더보기</h3></div><div class="menu">${group(item('area', PIN, '검색 지역', esc(chosen() ? AREA(myArea()) : '선택 안 함')), item('mine', NOTE, TITLE.mine, myNews()), LiftAdd.kind() ? item('add', PLUS, '홈 화면에 추가') : '')}${modes()}${group(item('help', HELP, '사용 방법'), `<a href="${CHAT}" target="_blank" rel="noopener noreferrer" data-chat>${TALK}<span>앱 문의처</span><small>카카오톡</small></a>`, item('info', INFO, '앱 정보', esc(window.LiftNative?.version ? LiftNative.version() : '0.73')))}${group(item('wipe', BIN, '기록 모두 삭제'))}</div>`;
 }
 function dongSheet() {
   const g = now.group, on = dongNow(), chip = (v, t) => `<button type="button" data-dong="${esc(v)}" aria-pressed="${!!v && v === on}">${esc(t)}</button>`;
@@ -3133,7 +3190,7 @@ for (const n of ['pointercancel', 'pointerup']) addEventListener(n, e => { const
 // 판단이 화면 밖이면 보이게 한다
 // 둘째 승강기부터는 그 카드에서 눌렀으면 그 카드의 판단으로 간다. 첫 승강기로 튀어 올라가지 않게(v0.65)
 function showVerdict(n) {
-  const l = out.querySelectorAll('.lift .stage'), v = l[n] || l[0], y = v ? v.getBoundingClientRect().top : 0, top = 60;
+  const l = out.querySelectorAll('.lift .stage'), v = l[n] || l[0]; $('heard').textContent = v?.querySelector('.verdict')?.textContent || ''; const y = v ? v.getBoundingClientRect().top : 0, top = 60;
   if (v && (y < top || y > innerHeight * .4)) scrollTo({ top: y + scrollY - top - 12, behavior: calm.matches || motion.on() ? 'auto' : 'smooth' });
 }
 // 블루투스 자판의 Enter도 '다음'과 '확인'으로 움직이고, 직접 친 글자도 숫자만 받는다.

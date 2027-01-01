@@ -1,5 +1,5 @@
-code=72
-name=0.72
+code=73
+name=0.73
 min=26
-note=큰 글씨에서도 줄이 잘 맞고, 건물 이름을 더 잘 찾습니다. 
-file=elevator-0.72.apk 14441242 cfc20cccc67825d5b2353cad59b8c303c6fb28f8d197253d764c9b3b6b18e094
+note=지도 앱에서 복사한 주소와 건물 이름을 더 잘 찾습니다. 
+file=elevator-0.73.apk 14445338 eb999039e094c1a674ac12bccc6cf0a83daf1ac4a87ed1d0500bf9f1f021d980
